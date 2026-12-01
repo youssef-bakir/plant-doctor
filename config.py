@@ -43,12 +43,12 @@ BACKBONES = {
     },
 }
 
-# Final active backbones chosen by Notebook 2 on val_select (multi-scale DINOv2-L + CLIP-L).
-ACTIVE_BACKBONES = ["dinov2_l_448", "clip_l_224"]
+# Final active backbones deployed by default (~9.0s/photo <= 15s on CPU).
+ACTIVE_BACKBONES = ["dinov2_l_448", "dinov2_l_224", "clip_l_224"]
 FAST_BACKBONES = ["dinov2_l_224", "clip_l_224"]
-# Switch to 224px-only pair on CPU so per-photo latency stays <= 6.0s (Section 6.7).
-USE_FAST_CPU_BACKBONES = True
-MAX_INFERENCE_SECONDS = 6.0
+# Optional fast switch (~2.6s/photo) when speed is preferred over full 3-backbone accuracy.
+USE_FAST_CPU_BACKBONES = False
+MAX_INFERENCE_SECONDS = 15.0
 
 # Dataset caps and split rules (Section 5).
 LAB_CAP_PER_CLASS = 300

@@ -11,7 +11,7 @@
   "hero_hint": "Upload one clear leaf photo in natural light. Your browser resizes large photos before upload.",
   "label_choose_photo": "Choose a leaf photo (JPG / PNG)",
   "btn_diagnose": "Run Diagnosis",
-  "btn_diagnosing": "Analyzing...",
+  "btn_diagnosing": "Analyzing with full 3-backbone model (~10s)...",
   "btn_ask_engineer": "Ask an engineer",
   "status_ok": "Preliminary Diagnosis",
   "status_uncertain_healthy": "No clear symptoms — not certain, check again or ask an engineer",

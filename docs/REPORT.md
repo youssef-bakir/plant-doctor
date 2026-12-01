@@ -31,3 +31,10 @@
   - `LogisticRegression`: CV Accuracy = 0.9985, CV Macro-F1 = 0.9985
   - `GradientBoosting`: CV Accuracy = 0.9985, CV Macro-F1 = 0.9985
 - **Honest Limitation:** ~99.9% CV accuracy reflects clean synthetic/curated feature clusters, NOT real-world Egyptian field accuracy. Inputs are N/P/K (`mg/kg` / `ppm`), temperature (`°C`), humidity (`%`), `pH`, and annual water supply incl. irrigation (`mm`). Results are estimates requiring a lab soil test.
+
+## Deployed Leaf Model Parity (Verified)
+
+- **Deployed Default (`USE_FAST_CPU_BACKBONES = False`):** `['dinov2_l_448', 'dinov2_l_224', 'clip_l_224']` (`3072`-dim), `MLP(512,ep=24,T=0.85)`, `conformal prob_cutoff = 0.0389` (`q_hat = 0.9611`, wild-only `n_cal = 1,133`), `pesticide_threshold = 0.74`, `ask_engineer_external_flag = True`.
+- **Measured Laptop CPU Latency & Accuracy:**
+  - Full 3-backbone (`dinov2_l_448 + dinov2_l_224 + clip_l_224`): **9.048s/photo** (`<= 15s` limit -> default); `test_wild_closed` Top-1 **82.61%** (eval_report.md, head seed 42/calibrated), `test_external` (PlantDoc) Top-1 **71.00%**.
+  - Fast 2-backbone switch (`dinov2_l_224 + clip_l_224`, `USE_FAST_CPU_BACKBONES = True`): **2.551s/photo**; standalone MLP benchmark `test_wild_closed` Top-1 **80.87%**, `test_external` Top-1 **66.77%**.

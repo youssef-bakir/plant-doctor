@@ -13,11 +13,11 @@
 ### CP2 Updated — Cotton & Wheat Merged + Notebook 2 Revised Gates (`90` classes)
 - Merged Kaggle `NB1b v4` (`SMOKE=False`, `165` near-dupes dropped, `5,399` new images across `4` Cotton + `14` Wheat classes, `1,440` thumbnails) -> `40,361` total (`38,611` product across `90` classes).
 - Re-ran `notebooks/2_train_and_evaluate.ipynb` (`SMOKE=False`):
-  - **Winning Product Head:** `MLP(512,ep=24,T=0.85)` on `['dinov2_l_448', 'clip_l_224']` (plus `fast_bundle` `['dinov2_l_224', 'clip_l_224']` for `<= 6s` CPU inference).
-  - **Wild-only Conformal (`alpha=0.10`, `n_cal=1,133` wild):** `q_hat=0.9434`, `prob_cutoff=0.0566`; real coverage: `test_lab` `99.91%` (1.05), `test_wild` `91.84%` (1.39), `test_external` `84.29%` (1.66).
-  - **Wild-only Pesticide Gate (`conf >= 0.72`):** `test_wild` prec `88.38%` (strict `92.36%`, `34.39%` pass), `test_external` prec `71.18%` (strict `75.20%`) -> `ask_engineer_external_flag=True`.
-  - **Closed-set `test_wild_closed` (`n=3,915`, 84 classes):** Top-1 `82.71%`, Top-3 `94.51%`, Macro-F1 `82.08%`, Crop Acc `92.67%`.
-  - **Single-source Cotton+Wheat (`test_wild_single_source`, `n=541`, 18 classes):** Top-1 `86.14%`, Macro-F1 `87.12%`, Crop Acc `97.60%` (reported separately; may be inflated).
+  - **Winning Product Head:** `MLP(512,ep=24,T=0.85)` on full 3-backbone bundle `['dinov2_l_448', 'dinov2_l_224', 'clip_l_224']` (`9.05s/photo <= 15s` on CPU; optional `USE_FAST_CPU_BACKBONES=True` switch uses `['dinov2_l_224', 'clip_l_224']` at `2.55s`).
+  - **Wild-only Conformal (`alpha=0.10`, `n_cal=1,133` wild):** `q_hat=0.9611`, `prob_cutoff=0.0389`; real coverage: `test_lab` `99.91%` (1.06), `test_wild` `92.63%` (1.50), `test_external` `86.64%` (1.83).
+  - **Wild-only Pesticide Gate (`conf >= 0.74`):** `test_wild` prec `89.09%` (strict `93.17%`, `32.40%` pass), `test_external` prec `72.81%` (strict `78.30%`) -> `ask_engineer_external_flag=True`.
+  - **Closed-set `test_wild_closed` (`n=3,915`, 84 classes):** Top-1 `82.61%`, Top-3 `94.69%`, Macro-F1 `82.04%`, Crop Acc `92.59%`.
+  - **Single-source Cotton+Wheat (`test_wild_single_source`, `n=541`, 18 classes):** Top-1 `85.58%`, Macro-F1 `86.42%`, Crop Acc `97.60%` (reported separately; may be inflated).
   - **PlantWild 89-class 5-seed official test (`3,577` imgs, `89/89` classes):** `Top-1 = 80.79% ± 0.07%`, `Macro-F1 = 78.08% ± 0.05%` (`beats Fusion3 by >1 std (+0.56 pts)`, vs Frontiers 2026 Table 9 `80.23% ± 0.41%` / p. 11 and MVPDR `76.18%` / p. 5 Table 2 footnote).
 
 ### Day 3 (`CP3`, `v0.3`) — Inference Engine, FastAPI & Bilingual Web UI
