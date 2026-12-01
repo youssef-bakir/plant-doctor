@@ -1,25 +1,26 @@
-# PROGRESS.md — Plant Doctor
+# Plant Doctor Progress Log
 
-## Current Status
-- **Active Day:** Day 1 complete — **CP1 (`v0.1`) reached!**
-- **Next Day:** Day 2 (`notebooks/2_train_and_evaluate.ipynb` — heads, validation selection, conformal prediction, kNN, PlantWild 89-class benchmark -> CP2 `v0.2`)
-- **Laptop Hardware:** `13th Gen Intel(R) Core(TM) i9-13900H` (20 logical CPUs), `15.64 GB` RAM, Python 3.11.9 (64-bit).
-- **GitHub Remote:** `https://github.com/youssef-bakir/plant-doctor.git`
-- **Kaggle Notebook:** `https://www.kaggle.com/code/youssefbakir/plant-doctor-nb1-data-features` (v5 full run complete)
+## Hardware & Environment
+- Local CPU: 13th Gen Intel i9-13900H (20 threads), 15.64 GB RAM
+- Python: `.venv` (Python 3.11.9, PyTorch 2.5.1+cpu, timm 1.0.15, scikit-learn, fastapi/pytest ready)
+- GitHub Repo: https://github.com/youssef-bakir/plant-doctor.git
 
-## Completed (Day 1 -> CP1)
-- [x] Setup git repo, `.gitignore`, `config.py`, `requirements.txt`, `README.md`, `PROGRESS.md`, `tests/test_app.py`, Python 3.11 `.venv` (`torch==2.5.1+cpu`, `timm==1.0.15`).
-- [x] Verified datasets and licenses: PlantVillage (`abdallahalidev/plantvillage-dataset`, `color/` only), PlantWild v1 (`uqtwei2/PlantWild`, 18,542 images / 89 classes), PlantDoc (`abdulhasibuddin/plant-doc-dataset`, 2,552 external test images), Natural Images (`prasunroy/natural-images`, 6 non-plant classes).
-- [x] Tested `notebooks/1_data_and_features.ipynb` locally (`nbconvert` offline SMOKE) and on Kaggle 2x T4 GPU (`SMOKE = True` v1/v2/v3, then `SMOKE = False` v5).
-- [x] Real Kaggle Full Run (`v5`, 53.4 min total, 12.19 img/s across 34,962 images):
-  - Listed 35,621 images (`plantwild`: 18,542 matched 18,542/18,542 splits, `plantvillage`: 11,227, `plantdoc`: 2,552, `natural_images`: 3,300); 160 raw labels mapped explicitly (0 auto-mapped).
-  - dHash 8x8 grouped 33,941 unique groups (`413` cross-source duplicate groups isolated; 0 leakage across splits).
-  - Final product dataset: **72 classes** (71 `crop___disease` + `unknown`): `train` 22,591 (`8,910` lab + `11,046` wild + `2,635` non_plant), `val` 3,159 (`1,116` lab + `1,715` wild + `328` non_plant), `test_lab` 1,112, `test_wild` 3,798 (`3,466` wild + `332` non_plant), `test_external` 2,552.
-  - Egyptian crops (11/15 supported, 4 below 100 train images -> `unknown`): supported (`citrus`, `cucumber`, `eggplant`, `grape`, `maize`, `pepper`, `potato`, `rice`, `squash`, `strawberry`, `tomato`); insufficient (`cotton`, `mango`, `onion`, `wheat`).
-  - Downloaded outputs into `data/` (`features.npz` 289.70 MB, `meta.csv` 9.16 MB, `class_table.csv`) and `models/` (`class_names.json`, `check_features.npz` 3.68 MB, `versions.json`, `thumbnails/` with 5,760 images).
-- [x] `pytest` passes (`3 passed`).
+## Completed Checkpoints
 
-## Key Decisions (Day 1)
-- **Skip PlantSeg (optional):** PlantWild v1 + PlantVillage + PlantDoc + Natural Images cover all requirements within the <=90 min Kaggle GPU limit.
-- **Cross-source domain isolation:** Lab (`plantvillage`) images sharing a dHash group with `test_wild` (`plantwild`) or `test_external` (`plantdoc`) are marked `excluded_overlap` so test sets stay 100% domain-pure with 0 leakage.
-- **Preserve `raw_label` & `pw_official_split`:** Kept all PlantWild images in `features.npz` (`keep_for_pw_bench=True`) so Notebook 2 can evaluate the protocol-identical 89-class PlantWild SOTA benchmark.
+### CP1 (`v0.1`) — Day 1: Data Audit, Deduplication, Feature Extraction
+- Built and ran `notebooks/1_data_and_features.ipynb` on Kaggle GPU (`v5`, `SMOKE=False`, `53.4 min`).
+- Collected `35,621` images (`18,542` PlantWild, `11,227` PlantVillage, `2,552` PlantDoc, `3,300` Natural Images).
+- Dropped `659` `excluded_overlap` images across cross-source dHash groups (`34,962` features extracted -> `data/features.npz`, `data/meta.csv`).
+- Product splits (`keep_for_product`): `33,212` images across `72` classes (`71` diseases + `unknown`); PlantWild 89-class benchmark subset (`keep_for_pw_bench`): `17,977` images; `5,760` thumbnails saved in `models/thumbnails/`.
+
+### CP2 (`v0.2`) — Day 2: Training, Calibration & Evaluation
+- Added `"How I ran Kaggle"` guide in Egyptian Arabic to `docs/HOW_IT_WORKS.md`.
+- Built and executed `notebooks/2_train_and_evaluate.ipynb` (`SMOKE=False`) locally from pre-extracted features.
+- Selected `ACTIVE_BACKBONES = ['dinov2_l_448', 'dinov2_l_224', 'clip_l_224']` (`val_select` Macro-F1 `0.8646` -> Top-1 `0.8747`).
+- Selected `Blend(MLP+LogReg, w=0.7)` (`val_select` Macro-F1 `0.8789`, Top-1 `0.8854`, Top-3 `0.9633`).
+- Separate test results:
+  - `test_lab` (`1,112` imgs, `38` classes): Top-1 `99.19%`, Macro-F1 `99.20%`, Conformal cov `99.10%`
+  - `test_wild` (`3,798` imgs, `67` classes): Top-1 `83.62%`, Macro-F1 `81.58%`, Conformal cov `84.57%`, `non_plant` rejection `100%`, `other_plant` rejection `60.9%`
+  - `test_external` (`2,552` PlantDoc imgs, `27` classes): Top-1 `70.38%`, Top-3 `92.59%`, Macro-F1 `73.99%`
+- Calibrated conformal prediction (`alpha=0.10`, `q_hat=0.7032` on disjoint `val_cal` `n=1,579` -> `90.12%` cov, avg set `1.01`), pesticide threshold `0.52` (`90.5%` val precision), healthy guard `0.85` (`96.4%` vs `61.5%` on wild), and saved `models/head.joblib`, `models/neighbors.npz` (`5,760` refs), `models/conformal.json`, `models/unknown_threshold.json`, `models/eval_tables.csv`, `models/eval_report.md`.
+- PlantWild 89-class official benchmark (`14,400` official train+val, tested once on `3,577` test): **Top-1 = `80.46%`**, **Macro-F1 = `77.22%`** (vs published MVPDR `76.18%`, Frontiers 2026 Table 3 `DINOv2-L+CLIP-L` `79.87%`, Table 9 `Fusion3` `80.23% ± 0.41%`).

@@ -60,3 +60,74 @@ def test_notebook1_structure():
             assert prev["cell_type"] == "markdown", f"Cell {idx} is code without preceding markdown"
             prev_text = "".join(prev["source"]).strip()
             assert len(prev_text) > 10
+
+
+def test_how_it_works_doc():
+    doc_path = Path(config.DOCS_DIR) / "HOW_IT_WORKS.md"
+    assert doc_path.exists()
+    txt = doc_path.read_text(encoding="utf-8")
+    assert "How I ran Kaggle" in txt
+    assert "kernels push" in txt
+
+
+def test_notebook2_structure():
+    nb_path = Path(config.BASE_DIR) / "notebooks" / "2_train_and_evaluate.ipynb"
+    assert nb_path.exists()
+    nb = json.loads(nb_path.read_text(encoding="utf-8"))
+    cells = nb["cells"]
+    assert len(cells) >= 16
+
+    # Verify SMOKE switch is present in the first code cell
+    first_code = next(c for c in cells if c["cell_type"] == "code")
+    first_src = "".join(first_code["source"])
+    assert "SMOKE =" in first_src
+
+    # Verify every code cell is immediately preceded by a markdown cell
+    for idx, cell in enumerate(cells):
+        if cell["cell_type"] == "code":
+            assert idx > 0
+            prev = cells[idx - 1]
+            assert prev["cell_type"] == "markdown", f"Cell {idx} missing markdown before code"
+            assert len("".join(prev["source"]).strip()) > 10
+
+
+def test_day2_artifacts():
+    import joblib
+    import numpy as np
+    import pandas as pd
+
+    models_dir = Path(config.MODELS_DIR)
+    required = [
+        "head.joblib",
+        "model_config.json",
+        "conformal.json",
+        "unknown_threshold.json",
+        "neighbors.npz",
+        "eval_tables.csv",
+        "eval_report.md",
+    ]
+    for fn in required:
+        assert (models_dir / fn).exists(), f"Missing Day 2 artifact: {fn}"
+
+    bundle = joblib.load(models_dir / "head.joblib")
+    assert bundle["active_backbones"] == config.ACTIVE_BACKBONES
+    assert len(bundle["class_names"]) == 72
+    assert bundle["pesticide_threshold"] > 0.0
+
+    conf = json.loads((models_dir / "conformal.json").read_text(encoding="utf-8"))
+    assert abs(conf["alpha"] - 0.10) < 1e-6
+    assert 0.0 < conf["q_hat"] < 1.0
+
+    unk = json.loads((models_dir / "unknown_threshold.json").read_text(encoding="utf-8"))
+    assert 0.0 < unk["max_known_prob_threshold"] < 1.0
+    assert unk["val_select_unknown_auc"] > 0.90
+
+    neigh = np.load(models_dir / "neighbors.npz", allow_pickle=True)
+    assert neigh["X"].shape[0] == 5760
+    assert neigh["X"].shape[1] == bundle["feature_dim"]
+    for tf in neigh["thumb_file"][:20]:
+        assert (config.THUMBNAILS_DIR / str(tf)).exists()
+
+    tbl = pd.read_csv(models_dir / "eval_tables.csv")
+    assert "plantwild_89_official_test" in set(tbl["split"])
+    assert "test_external" in set(tbl["split"])

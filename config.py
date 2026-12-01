@@ -17,7 +17,7 @@ DOCS_DIR = BASE_DIR / "docs"
 DB_PATH = DATA_DIR / "plant_doctor.db"
 THUMBNAILS_DIR = MODELS_DIR / "thumbnails"
 KNOWLEDGE_PATH = BASE_DIR / "app" / "knowledge.json"
-MODEL_VERSION = "v0.1-dev"
+MODEL_VERSION = "v0.2-cp2"
 
 # Keep backbone identifiers identical between Notebook 1 and app/ai.py.
 BACKBONES = {
@@ -43,8 +43,8 @@ BACKBONES = {
     },
 }
 
-# Default active backbones; Notebook 2 finalizes the choice on validation.
-ACTIVE_BACKBONES = ["dinov2_l_448", "clip_l_224"]
+# Final active backbones chosen by Notebook 2 on val_select (multi-scale DINOv2-L + CLIP-L).
+ACTIVE_BACKBONES = ["dinov2_l_448", "dinov2_l_224", "clip_l_224"]
 FAST_BACKBONES = ["dinov2_b_224", "clip_l_224"]
 MAX_INFERENCE_SECONDS = 6.0
 
