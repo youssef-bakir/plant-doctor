@@ -174,8 +174,12 @@ async def diagnose_leaf(request: Request, file: UploadFile = File(...)):
             return JSONResponse({"error_code": "FILE_TOO_LARGE"}, status_code=413)
         result = ai.diagnose_image_bytes(raw)
         if result.get("status") in ("ok", "uncertain_healthy", "unknown"):
-            user = _current_user(request)
-            db.log_scan(user["id"] if user else None, result["predicted_label"], result["confidence"], result["status"], config.MODEL_VERSION)
+            # Guest diagnosis must never fail if accounts/scans DB lookup has an issue.
+            try:
+                user = _current_user(request)
+                db.log_scan(user["id"] if user else None, result["predicted_label"], result["confidence"], result["status"], config.MODEL_VERSION)
+            except Exception:
+                pass
         return JSONResponse(result, status_code=200)
     except Exception:
         return JSONResponse({"error_code": "INFERENCE_FAILED"}, status_code=500)

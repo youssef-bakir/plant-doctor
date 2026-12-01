@@ -446,3 +446,87 @@ def test_day5_soil_advisor_and_pesticide_rules(tmp_path, monkeypatch):
             assert not any(b in ing["name_en"].lower() for b in banned)
         if entry.get("is_viral") or cls.startswith("cotton___diseased") or cls == "citrus___huanglongbing":
             assert entry["active_ingredients"] == []
+
+
+def test_old_schema_migration_and_guest_diagnose(tmp_path, monkeypatch):
+    import io
+    import sqlite3
+    import numpy as np
+    from PIL import Image
+    from fastapi.testclient import TestClient
+    from app import ai, db, main
+
+    old_db = tmp_path / "legacy_cp4.db"
+    with sqlite3.connect(str(old_db)) as conn:
+        conn.executescript(
+            """
+            CREATE TABLE users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL CHECK(role IN ('farmer', 'engineer')),
+                full_name TEXT NOT NULL DEFAULT '',
+                language TEXT NOT NULL DEFAULT 'ar',
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE scans (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NULL,
+                created_at TEXT NOT NULL,
+                predicted_label TEXT NOT NULL,
+                confidence REAL NOT NULL,
+                status TEXT NOT NULL,
+                model_version TEXT NOT NULL
+            );
+            """
+        )
+        conn.execute(
+            "INSERT INTO users (username, password_hash, role, full_name, language, created_at) VALUES (?, ?, 'farmer', 'Old Farmer', 'ar', '2026-12-01T00:00:00Z')",
+            ("legacy_farmer", db.PH.hash("secret123")),
+        )
+
+    monkeypatch.setattr(config, "DB_PATH", old_db)
+    monkeypatch.setattr(config, "UPLOADS_DIR", tmp_path / "uploads")
+    cls_names = json.loads((Path(config.MODELS_DIR) / "class_names.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(ai, "load_ai_models", lambda: ai.STATE)
+    monkeypatch.setitem(ai.STATE, "loaded", True)
+    monkeypatch.setitem(ai.STATE, "class_names", cls_names)
+    monkeypatch.setitem(ai.STATE, "active_backbones", ["dinov2_l_224"])
+    monkeypatch.setitem(ai.STATE, "conformal", {"alpha": 0.10, "prob_cutoff": 0.15})
+    monkeypatch.setitem(ai.STATE, "unknown", {"unknown_class_idx": len(cls_names) - 1, "max_known_prob_threshold": 0.05})
+    monkeypatch.setitem(ai.STATE, "head", {"pesticide_threshold": 0.72, "artifact": {"kind": "mock"}})
+    monkeypatch.setitem(ai.STATE, "neighbors", {"X": np.ones((1, 8), dtype=np.float16), "image_id": np.array(["id1"]), "label": np.array([cls_names[0]]), "thumb_file": np.array(["x.jpg"])})
+    monkeypatch.setitem(ai.STATE, "neighbor_feat_slices", None)
+    monkeypatch.setattr(ai, "extract_backbone_vectors", lambda im, bks: {"dinov2_l_224": np.ones(8, dtype=np.float32)})
+    monkeypatch.setattr(ai, "_predict_artifact", lambda art, feat: np.array([[0.95] + [0.0] * (len(cls_names) - 1)], dtype=np.float32))
+
+    rng = np.random.default_rng(11)
+    arr = rng.integers(30, 220, (128, 128, 3), dtype=np.uint8)
+    buf = io.BytesIO()
+    Image.fromarray(arr).save(buf, format="JPEG")
+    sharp_bytes = buf.getvalue()
+    csrf = {"X-Requested-With": "fetch"}
+
+    with TestClient(main.app) as client, TestClient(main.app) as eng_cli, TestClient(main.app) as adm_cli:
+        # Legacy farmer login + schema_version check
+        assert client.post("/api/auth/login", headers=csrf, json={"username": "legacy_farmer", "password": "secret123"}).status_code == 200
+        with sqlite3.connect(str(old_db)) as conn:
+            ver = conn.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()[0]
+            assert ver == str(db.SCHEMA_VERSION)
+
+        # Register new pending engineer + admin promotion + approval on migrated DB
+        r_eng = eng_cli.post("/api/auth/register", headers=csrf, json={
+            "username": "new_eng", "password": "secret123", "role": "engineer",
+            "full_name": "Eng Test", "credential_note": "Syn #99",
+        })
+        assert r_eng.status_code == 201
+        eng_id = r_eng.json()["user"]["id"]
+        assert adm_cli.post("/api/auth/register", headers=csrf, json={"username": "migrated_adm", "password": "secret123"}).status_code == 201
+        assert db.make_admin("migrated_adm") is True
+        assert adm_cli.post("/api/auth/login", headers=csrf, json={"username": "migrated_adm", "password": "secret123"}).status_code == 200
+        assert adm_cli.post(f"/api/admin/engineers/{eng_id}/approve", headers=csrf, json={"reason": "OK"}).status_code == 200
+
+        # Guest diagnose still succeeds even if user/scan DB logging fails
+        monkeypatch.setattr(db, "log_scan", lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("db down")))
+        r_diag = client.post("/api/diagnose", headers=csrf, files={"file": ("leaf.jpg", sharp_bytes, "image/jpeg")})
+        assert r_diag.status_code == 200 and r_diag.json()["status"] == "ok"

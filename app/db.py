@@ -22,6 +22,32 @@ if str(ROOT_DIR) not in sys.path:
 import config
 
 PH = PasswordHasher()
+SCHEMA_VERSION = 2
+
+_EXPECTED_COLUMNS = {
+    "users": {
+        "engineer_status": "TEXT NOT NULL DEFAULT 'none'",
+        "full_name": "TEXT NOT NULL DEFAULT ''",
+        "credential_note": "TEXT NOT NULL DEFAULT ''",
+        "phone": "TEXT NOT NULL DEFAULT ''",
+        "rejection_reason": "TEXT NOT NULL DEFAULT ''",
+        "is_active": "INTEGER NOT NULL DEFAULT 1",
+        "session_version": "INTEGER NOT NULL DEFAULT 1",
+        "language": "TEXT NOT NULL DEFAULT 'ar'",
+        "created_at": "TEXT NOT NULL DEFAULT ''",
+    },
+    "audit_logs": {"reason": "TEXT NOT NULL DEFAULT ''", "created_at": "TEXT NOT NULL DEFAULT ''"},
+    "scans": {"user_id": "INTEGER NULL", "model_version": "TEXT NOT NULL DEFAULT ''"},
+    "consultations": {
+        "engineer_id": "INTEGER NULL",
+        "farmer_note": "TEXT NOT NULL DEFAULT ''",
+        "verdict_label": "TEXT NULL",
+        "verdict_note": "TEXT NULL",
+    },
+    "messages": {"created_at": "TEXT NOT NULL DEFAULT ''"},
+    "soil_analyses": {"user_id": "INTEGER NULL"},
+    "login_attempts": {"fail_count": "INTEGER NOT NULL DEFAULT 0", "locked_until": "TEXT NULL"},
+}
 
 
 def utc_now_iso():
@@ -114,8 +140,56 @@ def init_db(db_path=None):
                 first_fail_at TEXT NOT NULL,
                 locked_until TEXT NULL
             );
+            CREATE TABLE IF NOT EXISTS schema_meta (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
             """
         )
+        _migrate_schema(conn)
+
+
+def _migrate_schema(conn):
+    for table, cols in _EXPECTED_COLUMNS.items():
+        existing = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+        for col, spec in cols.items():
+            if col not in existing:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {spec}")
+
+    # Rebuild users table if an older DB still enforces CHECK(role IN ('farmer', 'engineer')).
+    row = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").fetchone()
+    if row and row["sql"] and "'admin'" not in row["sql"]:
+        conn.execute("PRAGMA foreign_keys = OFF")
+        conn.executescript(
+            """
+            CREATE TABLE users_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL CHECK(role IN ('farmer', 'engineer', 'admin')),
+                engineer_status TEXT NOT NULL DEFAULT 'none' CHECK(engineer_status IN ('none', 'pending', 'approved', 'rejected')),
+                full_name TEXT NOT NULL DEFAULT '',
+                credential_note TEXT NOT NULL DEFAULT '',
+                phone TEXT NOT NULL DEFAULT '',
+                rejection_reason TEXT NOT NULL DEFAULT '',
+                is_active INTEGER NOT NULL DEFAULT 1,
+                session_version INTEGER NOT NULL DEFAULT 1,
+                language TEXT NOT NULL DEFAULT 'ar',
+                created_at TEXT NOT NULL
+            );
+            INSERT INTO users_new (id, username, password_hash, role, engineer_status, full_name, credential_note, phone, rejection_reason, is_active, session_version, language, created_at)
+            SELECT id, username, password_hash, role, engineer_status, full_name, credential_note, phone, rejection_reason, is_active, session_version, language, created_at FROM users;
+            DROP TABLE users;
+            ALTER TABLE users_new RENAME TO users;
+            """
+        )
+        conn.execute("PRAGMA foreign_keys = ON")
+
+    conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+    conn.execute(
+        "INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('schema_version', ?)",
+        (str(SCHEMA_VERSION),),
+    )
 
 
 def _serializer():
