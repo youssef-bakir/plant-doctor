@@ -134,8 +134,15 @@
       loadStats();
     });
 
-    if (!PD.state.user || PD.state.user.role !== "engineer") {
-      document.getElementById("expertDenied").classList.remove("hidden");
+    if (!PD.state.user || PD.state.user.role !== "engineer" || PD.state.user.engineer_status !== "approved") {
+      const denied = document.getElementById("expertDenied");
+      denied.classList.remove("hidden");
+      if (PD.state.user && PD.state.user.role === "engineer") {
+        const p = denied.querySelector("p");
+        p.textContent = PD.state.user.engineer_status === "pending"
+          ? PD.state.strings.engineer_pending_msg
+          : (PD.state.strings.engineer_rejected_msg + ": " + (PD.state.user.rejection_reason || "-"));
+      }
       return;
     }
 

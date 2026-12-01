@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plant Doctor — Soil Advisor</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" data-i18n="app_title">طبيب النبات الذكي</div>
+    <nav class="nav-links">
+      <a href="/" data-i18n="nav_diagnose">تشخيص الورقة</a>
+      <a href="/soil.html" class="active" data-i18n="nav_soil">مستشار التربة</a>
+      <a href="/cases.html" data-i18n="nav_cases">استشاراتي</a>
+      <a href="/expert.html" data-i18n="nav_expert">لوحة المهندس</a>
+      <a href="/admin.html" data-i18n="nav_admin">الإدارة</a>
+      <a href="/login.html" data-i18n="nav_login">الحساب</a>
+      <button type="button" id="langToggle" class="btn-lang" data-i18n="lang_switch">English</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1 data-i18n="soil_title"></h1>
+      <p class="alert alert-warn" data-i18n="soil_honest_note"></p>
+      <div class="grid-2">
+        <div class="form-field"><label for="soilN" data-i18n="soil_n"></label><input type="text" id="soilN" value="90"></div>
+        <div class="form-field"><label for="soilP" data-i18n="soil_p"></label><input type="text" id="soilP" value="42"></div>
+        <div class="form-field"><label for="soilK" data-i18n="soil_k"></label><input type="text" id="soilK" value="43"></div>
+        <div class="form-field"><label for="soilTemp" data-i18n="soil_temp"></label><input type="text" id="soilTemp" value="25"></div>
+        <div class="form-field"><label for="soilHum" data-i18n="soil_humidity"></label><input type="text" id="soilHum" value="75"></div>
+        <div class="form-field"><label for="soilPh" data-i18n="soil_ph"></label><input type="text" id="soilPh" value="6.5"></div>
+        <div class="form-field"><label for="soilWater" data-i18n="soil_water"></label><input type="text" id="soilWater" value="180"></div>
+      </div>
+      <button type="button" id="soilBtn" class="btn btn-primary" data-i18n="btn_soil_recommend"></button>
+      <p id="soilErr" class="alert alert-danger hidden"></p>
+    </section>
+
+    <section id="soilResultCard" class="card hidden">
+      <h2 data-i18n="soil_top3_title"></h2>
+      <div id="soilTop3Wrap"></div>
+    </section>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/soil.js"></script>
+</body>
+</html>

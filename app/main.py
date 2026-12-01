@@ -1,7 +1,7 @@
-# What it does: FastAPI backend serving pages, diagnosis, auth, consultations, chat, and expert stats.
+# What it does: FastAPI backend serving pages, diagnosis, auth, admin, consults, chat, and soil.
 # Input: HTTP requests, cookies, uploaded leaf images, and models/ + SQLite DB.
 # Output: JSON codes, authenticated consultation images, CSV export, and static web pages.
-# How to run: uvicorn app.main:app --host 127.0.0.1 --port 8000
+# How to run: .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 import io
 import json
@@ -15,7 +15,7 @@ from PIL import Image, ImageOps
 from pydantic import BaseModel
 
 import config
-from app import ai, db
+from app import ai, db, soil
 
 app = FastAPI(title="Plant Doctor API", version=config.MODEL_VERSION)
 
@@ -30,6 +30,9 @@ class AuthPayload(BaseModel):
     password: str
     full_name: str = ""
     language: str = "ar"
+    role: str = "farmer"
+    credential_note: str = ""
+    phone: str = ""
 
 
 class MessagePayload(BaseModel):
@@ -39,6 +42,20 @@ class MessagePayload(BaseModel):
 class VerdictPayload(BaseModel):
     verdict_label: str
     verdict_note: str = ""
+
+
+class AdminDecisionPayload(BaseModel):
+    reason: str = ""
+
+
+class SoilPayload(BaseModel):
+    N: float
+    P: float
+    K: float
+    temperature: float
+    humidity: float
+    ph: float
+    rainfall: float
 
 
 def _startup_load():
@@ -62,16 +79,27 @@ def _has_csrf(request):
 
 def _current_user(request):
     tok = db.read_session_token(request.cookies.get("pd_session"))
-    return db.get_user_by_id(tok["uid"]) if tok else None
+    if not tok:
+        return None
+    user = db.get_user_by_id(tok["uid"])
+    if not user or not int(user.get("is_active", 1)):
+        return None
+    if int(tok.get("sv", 1)) != int(user.get("session_version", 1)):
+        return None
+    return user
 
 
 def _set_session_cookie(resp, user):
-    token = db.sign_session_token(user["id"], user["role"])
+    token = db.sign_session_token(user["id"], user["role"], user.get("session_version", 1))
     resp.set_cookie("pd_session", token, httponly=True, samesite="lax", max_age=config.SESSION_MAX_AGE_SECONDS, path="/")
 
 
+def _is_approved_engineer(user):
+    return user is not None and user["role"] == "engineer" and user.get("engineer_status") == "approved"
+
+
 def _can_access_consult(user, case):
-    return user is not None and case is not None and (user["role"] == "engineer" or int(case["farmer_id"]) == int(user["id"]))
+    return user is not None and case is not None and (_is_approved_engineer(user) or int(case["farmer_id"]) == int(user["id"]))
 
 
 @app.get("/")
@@ -92,6 +120,16 @@ def cases_page():
 @app.get("/expert.html")
 def expert_page():
     return FileResponse(str(config.WEB_DIR / "expert.html"))
+
+
+@app.get("/admin.html")
+def admin_page():
+    return FileResponse(str(config.WEB_DIR / "admin.html"))
+
+
+@app.get("/soil.html")
+def soil_page():
+    return FileResponse(str(config.WEB_DIR / "soil.html"))
 
 
 @app.get("/api/health")
@@ -117,6 +155,9 @@ def list_labels():
             "en": entry.get("en") or _format_label_en(cls_name),
             "cultural_ar": entry.get("cultural_ar", ""),
             "cultural_en": entry.get("cultural_en", ""),
+            "is_viral": bool(entry.get("is_viral", False)),
+            "reviewed": bool(entry.get("reviewed", False)),
+            "active_ingredients": entry.get("active_ingredients", []),
         }
     return {"model_version": config.MODEL_VERSION, "labels": labels_out}
 
@@ -145,7 +186,10 @@ def auth_register(request: Request, payload: AuthPayload):
     if not _has_csrf(request):
         return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
     try:
-        uid = db.create_user(payload.username, payload.password, payload.full_name, payload.language)
+        uid = db.create_user(
+            payload.username, payload.password, payload.full_name,
+            payload.language, payload.role, payload.credential_note, payload.phone,
+        )
     except ValueError as err:
         return JSONResponse({"error_code": str(err)}, status_code=400)
     user = db.get_user_by_id(uid)
@@ -161,7 +205,7 @@ def auth_login(request: Request, payload: AuthPayload):
     client_ip = request.client.host if request.client else "local"
     user, err_code = db.verify_user_login(payload.username, payload.password, client_ip)
     if err_code:
-        status = 429 if err_code == "TOO_MANY_ATTEMPTS" else 401
+        status = 429 if err_code == "TOO_MANY_ATTEMPTS" else (403 if err_code == "ACCOUNT_DISABLED" else 401)
         return JSONResponse({"error_code": err_code}, status_code=status)
     resp = JSONResponse({"user": user}, status_code=200)
     _set_session_cookie(resp, user)
@@ -224,7 +268,6 @@ async def create_consult(
             clean_img = ImageOps.exif_transpose(im).convert("RGB")
         filename = f"{uuid.uuid4().hex}.jpg"
         config.UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
-        # Re-saving via Pillow strips EXIF/GPS metadata before storing on disk.
         clean_img.save(config.UPLOADS_DIR / filename, format="JPEG", quality=90)
     except Exception:
         return JSONResponse({"error_code": "INVALID_IMAGE"}, status_code=400)
@@ -243,6 +286,10 @@ def get_consults(request: Request):
     user = _current_user(request)
     if not user:
         return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    if user["role"] == "engineer" and not _is_approved_engineer(user):
+        return JSONResponse({"error_code": "ENGINEER_NOT_APPROVED"}, status_code=403)
+    if user["role"] not in ("farmer", "engineer"):
+        return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
     return {"consultations": db.list_consultations(user)}
 
 
@@ -282,7 +329,7 @@ def claim_consult(request: Request, cid: int):
     user = _current_user(request)
     if not user:
         return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
-    if user["role"] != "engineer":
+    if not _is_approved_engineer(user):
         return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
     if not db.claim_consultation(cid, user["id"]):
         return JSONResponse({"error_code": "CANNOT_CLAIM"}, status_code=400)
@@ -296,7 +343,7 @@ def verdict_consult(request: Request, cid: int, payload: VerdictPayload):
     user = _current_user(request)
     if not user:
         return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
-    if user["role"] != "engineer":
+    if not _is_approved_engineer(user):
         return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
     ai.ensure_loaded()
     if payload.verdict_label not in ai.STATE["class_names"]:
@@ -343,7 +390,7 @@ def expert_stats(request: Request):
     user = _current_user(request)
     if not user:
         return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
-    if user["role"] != "engineer":
+    if not _is_approved_engineer(user):
         return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
     return db.get_engineer_stats()
 
@@ -353,7 +400,84 @@ def expert_export_csv(request: Request):
     user = _current_user(request)
     if not user:
         return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
-    if user["role"] != "engineer":
+    if not _is_approved_engineer(user):
         return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
     csv_text = db.export_labeled_cases_csv()
     return PlainTextResponse(csv_text, media_type="text/csv", headers={"Content-Disposition": "attachment; filename=labeled_cases.csv"})
+
+
+@app.get("/api/admin/dashboard")
+def admin_dashboard(request: Request):
+    user = _current_user(request)
+    if not user:
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    if user["role"] != "admin":
+        return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    return db.get_admin_dashboard()
+
+
+@app.post("/api/admin/engineers/{uid}/approve")
+def admin_approve_engineer(request: Request, uid: int, payload: AdminDecisionPayload):
+    if not _has_csrf(request):
+        return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
+    user = _current_user(request)
+    if not user:
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    if user["role"] != "admin":
+        return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    if not db.set_engineer_decision(user["id"], uid, True, payload.reason):
+        return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
+    return {"status": "approved"}
+
+
+@app.post("/api/admin/engineers/{uid}/reject")
+def admin_reject_engineer(request: Request, uid: int, payload: AdminDecisionPayload):
+    if not _has_csrf(request):
+        return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
+    user = _current_user(request)
+    if not user:
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    if user["role"] != "admin":
+        return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    if not db.set_engineer_decision(user["id"], uid, False, payload.reason):
+        return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
+    return {"status": "rejected"}
+
+
+@app.post("/api/admin/users/{uid}/deactivate")
+def admin_deactivate_user(request: Request, uid: int, payload: AdminDecisionPayload):
+    if not _has_csrf(request):
+        return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
+    user = _current_user(request)
+    if not user:
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    if user["role"] != "admin":
+        return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    if not db.set_user_active(user["id"], uid, False, payload.reason):
+        return JSONResponse({"error_code": "CANNOT_MODIFY"}, status_code=400)
+    return {"status": "deactivated"}
+
+
+@app.post("/api/admin/users/{uid}/reactivate")
+def admin_reactivate_user(request: Request, uid: int, payload: AdminDecisionPayload):
+    if not _has_csrf(request):
+        return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
+    user = _current_user(request)
+    if not user:
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    if user["role"] != "admin":
+        return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    if not db.set_user_active(user["id"], uid, True, payload.reason):
+        return JSONResponse({"error_code": "CANNOT_MODIFY"}, status_code=400)
+    return {"status": "reactivated"}
+
+
+@app.post("/api/soil/recommend")
+def soil_recommend(request: Request, payload: SoilPayload):
+    if not _has_csrf(request):
+        return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
+    inputs = payload.model_dump()
+    result = soil.recommend_crops(inputs)
+    user = _current_user(request)
+    db.log_soil_analysis(user["id"] if user else None, inputs, result)
+    return result

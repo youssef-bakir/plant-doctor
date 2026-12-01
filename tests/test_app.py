@@ -157,11 +157,11 @@ def test_i18n_keys_match():
     assert "single_source_note" in ar
     assert "conformal_note" in ar
     html = (Path(config.WEB_DIR) / "index.html").read_text(encoding="utf-8")
-    for page in ("index.html", "login.html", "cases.html", "expert.html"):
+    for page in ("index.html", "login.html", "cases.html", "expert.html", "admin.html", "soil.html"):
         html = (Path(config.WEB_DIR) / page).read_text(encoding="utf-8")
         for k in re.findall(r'data-i18n="([^"]+)"', html):
             assert k in ar, f"Missing HTML i18n key {k} in {page}"
-    for js_name in ("common.js", "app.js", "auth.js", "cases.js", "expert.js"):
+    for js_name in ("common.js", "app.js", "auth.js", "cases.js", "expert.js", "admin.js", "soil.js"):
         js_txt = (Path(config.WEB_DIR) / js_name).read_text(encoding="utf-8")
         assert "innerHTML" not in js_txt, f"innerHTML forbidden in {js_name}"
 
@@ -334,29 +334,46 @@ def test_day4_accounts_consultations_chat_and_security(tmp_path, monkeypatch):
     leaf_bytes = buf.getvalue()
     csrf = {"X-Requested-With": "fetch"}
 
-    with TestClient(main.app) as farmer, TestClient(main.app) as engineer, TestClient(main.app) as other:
+    with TestClient(main.app) as farmer, TestClient(main.app) as engineer, TestClient(main.app) as admin_cli, TestClient(main.app) as other:
         assert farmer.post("/api/auth/register", json={"username": "f1", "password": "secret123"}).status_code == 403
+        # Admin role cannot be created via web registration
+        assert farmer.post("/api/auth/register", headers=csrf, json={"username": "bad_adm", "password": "secret123", "role": "admin"}).status_code == 400
 
-        # Register farmer + engineer (engineer starts as farmer, then promoted via CLI helper)
+        # Register farmer + pending engineer (requires full_name & credential_note)
         r_reg = farmer.post("/api/auth/register", headers=csrf, json={"username": "farmer_ali", "password": "secret123", "full_name": "Ali"})
-        assert r_reg.status_code == 201
-        assert r_reg.json()["user"]["role"] == "farmer"
+        assert r_reg.status_code == 201 and r_reg.json()["user"]["role"] == "farmer"
+        assert farmer.get("/api/admin/dashboard").status_code == 403
 
-        assert engineer.post("/api/auth/register", headers=csrf, json={"username": "eng_sara", "password": "secret123"}).status_code == 201
-        assert db.make_engineer("eng_sara") is True
+        assert engineer.post("/api/auth/register", headers=csrf, json={"username": "eng_sara", "password": "secret123", "role": "engineer"}).status_code == 400
+        r_eng = engineer.post("/api/auth/register", headers=csrf, json={
+            "username": "eng_sara", "password": "secret123", "role": "engineer",
+            "full_name": "Eng Sara", "credential_note": "Syndicate #4412, Cairo", "phone": "0100000000"
+        })
+        assert r_eng.status_code == 201 and r_eng.json()["user"]["engineer_status"] == "pending"
+        eng_id = r_eng.json()["user"]["id"]
+        # Pending engineer can check /me, but cannot access engineer routes
+        assert engineer.get("/api/auth/me").status_code == 200
+        assert engineer.get("/api/consults").status_code == 403
+        assert engineer.get("/api/expert/stats").status_code == 403
+
+        # Promote first admin via CLI helper and approve engineer in-site
+        assert admin_cli.post("/api/auth/register", headers=csrf, json={"username": "site_admin", "password": "secret123"}).status_code == 201
+        assert db.make_admin("site_admin") is True
+        assert admin_cli.post("/api/auth/login", headers=csrf, json={"username": "site_admin", "password": "secret123"}).status_code == 200
+        dash = admin_cli.get("/api/admin/dashboard").json()
+        assert len(dash["pending_engineers"]) == 1
+        assert admin_cli.post(f"/api/admin/engineers/{eng_id}/approve", headers=csrf, json={"reason": "Verified ID"}).status_code == 200
         assert engineer.post("/api/auth/login", headers=csrf, json={"username": "eng_sara", "password": "secret123"}).status_code == 200
 
         # Login throttling after 5 failed attempts
         assert other.post("/api/auth/register", headers=csrf, json={"username": "farmer_omar", "password": "secret123"}).status_code == 201
         for _ in range(5):
             assert other.post("/api/auth/login", headers=csrf, json={"username": "farmer_omar", "password": "wrong"}).status_code == 401
-        r_lock = other.post("/api/auth/login", headers=csrf, json={"username": "farmer_omar", "password": "secret123"})
-        assert r_lock.status_code == 429
+        assert other.post("/api/auth/login", headers=csrf, json={"username": "farmer_omar", "password": "secret123"}).status_code == 429
 
         # Submit consultation (consent required)
         ai_payload = json.dumps({"predicted_label": cls_names[0], "confidence": 0.91, "top3": [{"label": cls_names[0], "confidence": 0.91}]})
-        r_noconsent = farmer.post("/api/consults", headers=csrf, data={"consent": "false", "ai_result_json": ai_payload}, files={"file": ("leaf.jpg", leaf_bytes, "image/jpeg")})
-        assert r_noconsent.status_code == 400
+        assert farmer.post("/api/consults", headers=csrf, data={"consent": "false", "ai_result_json": ai_payload}, files={"file": ("leaf.jpg", leaf_bytes, "image/jpeg")}).status_code == 400
         r_case = farmer.post("/api/consults", headers=csrf, data={"consent": "true", "farmer_note": "yellow spots", "ai_result_json": ai_payload}, files={"file": ("leaf.jpg", leaf_bytes, "image/jpeg")})
         assert r_case.status_code == 201
         cid = r_case.json()["id"]
@@ -370,7 +387,7 @@ def test_day4_accounts_consultations_chat_and_security(tmp_path, monkeypatch):
         assert other.get(f"/api/consults/{cid}/image").status_code == 403
         assert farmer.get("/api/expert/stats").status_code == 403
 
-        # 2-browser flow: engineer claims, chats, closes with verdict; farmer polls messages
+        # 2-browser flow: approved engineer claims, chats, closes with verdict; farmer polls messages
         assert engineer.post(f"/api/consults/{cid}/claim", headers=csrf).status_code == 200
         assert engineer.post(f"/api/consults/{cid}/messages", headers=csrf, json={"text": "Please check underside"}).status_code == 201
         msgs = farmer.get(f"/api/consults/{cid}/messages?after=0").json()["messages"]
@@ -381,11 +398,51 @@ def test_day4_accounts_consultations_chat_and_security(tmp_path, monkeypatch):
 
         assert engineer.post(f"/api/consults/{cid}/verdict", headers=csrf, json={"verdict_label": cls_names[0], "verdict_note": "Confirmed"}).status_code == 200
         stats = engineer.get("/api/expert/stats").json()
-        assert stats["cases_answered"] == 1
-        assert stats["top1_agreement_rate"] == 1.0
+        assert stats["cases_answered"] == 1 and stats["top1_agreement_rate"] == 1.0
         csv_res = engineer.get("/api/expert/export.csv")
         assert csv_res.status_code == 200 and cls_names[0] in csv_res.text
+
+        # Rejection / deactivation ends existing sessions and writes audit rows
+        assert admin_cli.post(f"/api/admin/engineers/{eng_id}/reject", headers=csrf, json={"reason": "Expired"}).status_code == 200
+        assert engineer.get("/api/auth/me").status_code == 401
+        assert admin_cli.post(f"/api/admin/users/{eng_id}/deactivate", headers=csrf, json={"reason": "Suspended"}).status_code == 200
+        assert engineer.post("/api/auth/login", headers=csrf, json={"username": "eng_sara", "password": "secret123"}).status_code == 403
+        logs = admin_cli.get("/api/admin/dashboard").json()["audit_logs"]
+        assert [x["action"] for x in logs[:3]] == ["deactivate_user", "reject_engineer", "approve_engineer"]
 
         # Account deletion removes user and uploaded image
         assert farmer.delete("/api/auth/me", headers=csrf).status_code == 200
         assert not saved_files[0].exists()
+
+
+def test_day5_soil_advisor_and_pesticide_rules(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import ai, main
+
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "soil_test.db")
+    monkeypatch.setattr(ai, "load_ai_models", lambda: ai.STATE)
+    monkeypatch.setitem(ai.STATE, "loaded", True)
+    monkeypatch.setitem(ai.STATE, "class_names", json.loads((Path(config.MODELS_DIR) / "class_names.json").read_text(encoding="utf-8")))
+
+    assert (Path(config.MODELS_DIR) / "soil_model.joblib").exists()
+    with TestClient(main.app) as client:
+        assert client.get("/soil.html").status_code == 200
+        r = client.post(
+            "/api/soil/recommend",
+            headers={"X-Requested-With": "fetch"},
+            json={"N": 90, "P": 42, "K": 43, "temperature": 25, "humidity": 75, "ph": 6.5, "rainfall": 180},
+        )
+        assert r.status_code == 200
+        data = r.json()
+        assert len(data["top3"]) == 3
+        assert len(data["top3"][0]["checks"]) == 7
+
+    know = json.loads(Path(config.KNOWLEDGE_PATH).read_text(encoding="utf-8"))
+    banned = ("chlorpyrifos", "carbendazim", "paraquat")
+    for cls, entry in know.items():
+        assert entry["reviewed"] is False
+        for ing in entry.get("active_ingredients", []):
+            assert ing["source_name"] and ing["source_url"]
+            assert not any(b in ing["name_en"].lower() for b in banned)
+        if entry.get("is_viral") or cls.startswith("cotton___diseased") or cls == "citrus___huanglongbing":
+            assert entry["active_ingredients"] == []

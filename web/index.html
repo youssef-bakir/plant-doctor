@@ -11,8 +11,10 @@
     <div class="brand" data-i18n="app_title">طبيب النبات الذكي</div>
     <nav class="nav-links">
       <a href="/" class="active" data-i18n="nav_diagnose">تشخيص الورقة</a>
+      <a href="/soil.html" data-i18n="nav_soil">مستشار التربة</a>
       <a href="/cases.html" data-i18n="nav_cases">استشاراتي</a>
       <a href="/expert.html" data-i18n="nav_expert">لوحة المهندس</a>
+      <a href="/admin.html" data-i18n="nav_admin">الإدارة</a>
       <a href="/login.html" data-i18n="nav_login">الحساب</a>
       <button type="button" id="langToggle" class="btn-lang" data-i18n="lang_switch">English</button>
     </nav>
@@ -53,6 +55,12 @@
       </div>
 
       <div id="pesticideGateBox" class="alert"></div>
+
+      <div id="pesticideDetailBox" class="card hidden">
+        <h3 data-i18n="pesticide_title"></h3>
+        <ul id="pesticideList"></ul>
+        <p id="pesticideSafetyText" class="muted" data-i18n="pesticide_safety"></p>
+      </div>
 
       <div id="adviceBox" class="hidden">
         <h3 data-i18n="advice_title"></h3>

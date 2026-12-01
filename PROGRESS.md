@@ -29,3 +29,10 @@
 - Built `app/db.py` (plain `sqlite3` parameterized queries, `argon2-cffi` password hashing, `itsdangerous` signed `HttpOnly`/`SameSite=Lax` cookies, 5-attempt / 15-min login throttling, `make-engineer` CLI, account + image deletion, engineer stats & CSV export).
 - Extended `app/main.py` with CSRF (`X-Requested-With: fetch`), auth routes (`/api/auth/register|login|logout|me`), consultation workflow (`/api/consults`, Pillow JPEG re-save stripping EXIF/GPS, `/image`, `/claim`, `/verdict`, `/messages`), and `/api/expert/stats` + `/api/expert/export.csv`.
 - Built `web/common.js`, `web/login.html` + `web/auth.js`, `web/cases.html` + `web/cases.js`, `web/expert.html` + `web/expert.js`, and wired consultation submission on `web/index.html` + `web/app.js` with `textContent`-only rendering and identical `ar.json`/`en.json` keys.
+
+
+### Day 5 (`CP5`, `v0.5`) — Admin Approval Flow, Full Pesticide Guidance & Soil Advisor
+- Replaced `make-engineer` with in-site engineer registration (`engineer_status = 'pending'`, credential note required) and `admin` role (`web/admin.html`, `audit_logs`, `session_version` invalidation on reject/deactivate, single CLI command `.\.venv\Scripts\python.exe app/db.py make-admin <username>`).
+- Updated `README.md` and docs to use `.\.venv\Scripts\python.exe -m uvicorn ...` and `.\.venv\Scripts\python.exe -m pytest`.
+- Enriched `app/knowledge.json` across all 90 classes (`47` with cited UC IPM/FAO active ingredients, `4` viral, `7` non-curative/generic documented in `docs/REPORT.md`, zero Egypt APC banned ingredients).
+- Built `notebooks/3_soil_model.ipynb` (`RandomForest` CV Macro-F1 `0.9992` on 13 Egypt-relevant crops), `app/soil.py`, `/api/soil/recommend`, and `web/soil.html` + `web/soil.js`.

@@ -5,7 +5,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Fixed copper",
+        "name_ar": "نحاس ثابت",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Myclobutanil",
+        "name_ar": "ميكلوبوتانيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "apple___black_rot": {
     "ar": "التفاح — العفن الأسود",
@@ -13,7 +34,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Captan",
+        "name_ar": "كابتان",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Myclobutanil",
+        "name_ar": "ميكلوبوتانيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "apple___cedar_apple_rust": {
     "ar": "التفاح — صدأ التفاح",
@@ -21,7 +63,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Myclobutanil",
+        "name_ar": "ميكلوبوتانيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Sulfur",
+        "name_ar": "كبريت",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "apple___healthy": {
     "ar": "التفاح — سليم",
@@ -29,7 +92,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "apple___mosaic_virus": {
     "ar": "التفاح — فيروس الموزيك",
@@ -37,7 +106,13 @@
     "cultural_ar": "الأمراض الفيروسية لا تُعالج بالمبيدات الفطرية. أزل النباتات المصابة مبكراً وكافح الحشرات الناقلة (مثل الذبابة البيضاء أو المن) بالتنسيق مع المهندس.",
     "cultural_en": "Viral infections cannot be cured with chemical sprays. Rogue infected plants early and manage insect vectors (whiteflies/aphids) with engineer guidance.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": true,
+    "active_ingredients": []
   },
   "banana___healthy": {
     "ar": "الموز — سليم",
@@ -45,7 +120,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "banana___panama_disease": {
     "ar": "الموز — مرض بنما (الذبول)",
@@ -53,7 +134,14 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [],
+    "no_chemical_reason": "No curative chemical spray; carbendazim is banned in Egypt APC. Use quarantine and clean suckers."
   },
   "basil___healthy": {
     "ar": "الريحان — سليم",
@@ -61,7 +149,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "bean___healthy": {
     "ar": "الفاصوليا — سليم",
@@ -69,7 +163,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "bean___rust": {
     "ar": "الفاصوليا — الصدأ",
@@ -77,7 +177,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Chlorothalonil",
+        "name_ar": "كلوروثالونيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "blueberry___healthy": {
     "ar": "التوت الأزرق — سليم",
@@ -85,7 +206,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "broccoli___healthy": {
     "ar": "البروكلي — سليم",
@@ -93,7 +220,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "cabbage___healthy": {
     "ar": "الكرنب — سليم",
@@ -101,7 +234,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "cauliflower___healthy": {
     "ar": "القرنبيط — سليم",
@@ -109,7 +248,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "celery___healthy": {
     "ar": "الكرفس — سليم",
@@ -117,7 +262,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "cherry___healthy": {
     "ar": "الكرز — سليم",
@@ -125,7 +276,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "cherry___powdery_mildew": {
     "ar": "الكرز — البياض الدقيقي",
@@ -133,7 +290,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Wettable sulfur",
+        "name_ar": "كبريت ميكروني",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Myclobutanil",
+        "name_ar": "ميكلوبوتانيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "cherry___spot": {
     "ar": "الكرز — تبقع الأوراق",
@@ -141,7 +319,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Captan",
+        "name_ar": "كابتان",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Chlorothalonil",
+        "name_ar": "كلوروثالونيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "citrus___canker": {
     "ar": "الموالح — التقرح البكتيري",
@@ -149,7 +348,21 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Copper hydroxide / Fixed copper",
+        "name_ar": "هيدروكسيد النحاس / نحاس ثابت",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "citrus___huanglongbing": {
     "ar": "الموالح — التخضر (HLB)",
@@ -157,7 +370,14 @@
     "cultural_ar": "الأمراض الفيروسية لا تُعالج بالمبيدات الفطرية. أزل النباتات المصابة مبكراً وكافح الحشرات الناقلة (مثل الذبابة البيضاء أو المن) بالتنسيق مع المهندس.",
     "cultural_en": "Viral infections cannot be cured with chemical sprays. Rogue infected plants early and manage insect vectors (whiteflies/aphids) with engineer guidance.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [],
+    "no_chemical_reason": "No chemical cure for HLB; focus on certified clean trees and Asian citrus psyllid vector control."
   },
   "coffee___leaf_rust": {
     "ar": "القهوة — صدأ الأوراق",
@@ -165,7 +385,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Copper hydroxide",
+        "name_ar": "هيدروكسيد النحاس",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Tebuconazole",
+        "name_ar": "تيبوكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "cotton___diseased_leaf": {
     "ar": "القطن — ورقة مصابة",
@@ -173,7 +414,14 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [],
+    "no_chemical_reason": "Generic disease label without a specific pathogen; ask an engineer before applying any chemical."
   },
   "cotton___diseased_plant": {
     "ar": "القطن — نبات مصاب",
@@ -181,7 +429,14 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [],
+    "no_chemical_reason": "Generic disease label without a specific pathogen; ask an engineer before applying any chemical."
   },
   "cotton___healthy": {
     "ar": "القطن — سليم",
@@ -189,7 +444,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "cotton___healthy_plant": {
     "ar": "القطن — نبات سليم",
@@ -197,7 +458,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "cucumber___angular_leaf_spot": {
     "ar": "الخيار — تبقع الأوراق الزاوي",
@@ -205,7 +472,21 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Copper hydroxide / Fixed copper",
+        "name_ar": "هيدروكسيد النحاس / نحاس ثابت",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "cucumber___bacterial_wilt": {
     "ar": "الخيار — الذبول البكتيري",
@@ -213,7 +494,14 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [],
+    "no_chemical_reason": "Xylem-blocking bacteria cannot be cured by foliar sprays; remove wilted vines and control cucumber beetles."
   },
   "cucumber___healthy": {
     "ar": "الخيار — سليم",
@@ -221,7 +509,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "cucumber___powdery_mildew": {
     "ar": "الخيار — البياض الدقيقي",
@@ -229,7 +523,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Wettable sulfur",
+        "name_ar": "كبريت ميكروني قابل للبلل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "eggplant___healthy": {
     "ar": "الباذنجان — سليم",
@@ -237,7 +552,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "garlic___blight": {
     "ar": "الثوم — اللفحة",
@@ -245,7 +566,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Chlorothalonil",
+        "name_ar": "كلوروثالونيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "garlic___healthy": {
     "ar": "الثوم — سليم",
@@ -253,7 +595,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "garlic___rust": {
     "ar": "الثوم — الصدأ",
@@ -261,7 +609,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Tebuconazole",
+        "name_ar": "تيبوكونازول",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "ginger___healthy": {
     "ar": "الزنجبيل — سليم",
@@ -269,7 +638,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "grape___black_rot": {
     "ar": "العنب — العفن الأسود",
@@ -277,7 +652,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Captan",
+        "name_ar": "كابتان",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Myclobutanil",
+        "name_ar": "ميكلوبوتانيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "grape___downy_mildew": {
     "ar": "العنب — البياض الزغبي",
@@ -285,7 +681,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Copper hydroxide / Bordeaux mixture",
+        "name_ar": "هيدروكسيد النحاس / خليط بوردو",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Cymoxanil",
+        "name_ar": "سيموكسانيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "grape___esca_black_measles": {
     "ar": "العنب — مرض الإسكا",
@@ -293,7 +710,14 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [],
+    "no_chemical_reason": "Woody trunk disease with no curative foliar spray; prune dead wood and protect pruning wounds."
   },
   "grape___healthy": {
     "ar": "العنب — سليم",
@@ -301,7 +725,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "grape___leaf_blight": {
     "ar": "العنب — لفحة الأوراق",
@@ -309,7 +739,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Fixed copper",
+        "name_ar": "نحاس ثابت",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Captan",
+        "name_ar": "كابتان",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "lettuce___healthy": {
     "ar": "الخس — سليم",
@@ -317,7 +768,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "maize___common_rust": {
     "ar": "الذرة — الصدأ العادي",
@@ -325,7 +782,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Propiconazole",
+        "name_ar": "بروبيكونازول",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "maize___gray_leaf_spot": {
     "ar": "الذرة — تبقع الأوراق الرمادي",
@@ -333,7 +811,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Propiconazole",
+        "name_ar": "بروبيكونازول",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "maize___healthy": {
     "ar": "الذرة — سليم",
@@ -341,7 +840,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "maize___northern_leaf_blight": {
     "ar": "الذرة — لفحة الأوراق الشمالية",
@@ -349,7 +854,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Propiconazole",
+        "name_ar": "بروبيكونازول",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "maize___smut": {
     "ar": "الذرة — التفحم",
@@ -357,7 +883,14 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [],
+    "no_chemical_reason": "Fungicides are ineffective against smut galls; use resistant hybrids and remove galls before spores burst."
   },
   "maple___healthy": {
     "ar": "القيقب — سليم",
@@ -365,7 +898,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "peach___bacterial_spot": {
     "ar": "الخوخ — التبقع البكتيري",
@@ -373,7 +912,21 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Copper hydroxide (dormant/early)",
+        "name_ar": "هيدروكسيد النحاس (سكون/مبكر)",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "peach___curl": {
     "ar": "الخوخ — تجعد الأوراق",
@@ -381,7 +934,21 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Fixed copper / Bordeaux mixture (dormant)",
+        "name_ar": "نحاس ثابت / خليط بوردو (فترة السكون)",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "peach___healthy": {
     "ar": "الخوخ — سليم",
@@ -389,7 +956,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "pepper___bacterial_spot": {
     "ar": "الفلفل — التبقع البكتيري",
@@ -397,7 +970,21 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Copper hydroxide",
+        "name_ar": "هيدروكسيد النحاس",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "pepper___healthy": {
     "ar": "الفلفل — سليم",
@@ -405,7 +992,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "plum___healthy": {
     "ar": "البرقوق — سليم",
@@ -413,7 +1006,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "potato___early_blight": {
     "ar": "البطاطس — الندوة المبكرة",
@@ -421,7 +1020,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Chlorothalonil",
+        "name_ar": "كلوروثالونيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "potato___healthy": {
     "ar": "البطاطس — سليم",
@@ -429,7 +1049,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "potato___late_blight": {
     "ar": "البطاطس — الندوة المتأخرة",
@@ -437,7 +1063,35 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Copper hydroxide",
+        "name_ar": "هيدروكسيد النحاس",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Cymoxanil",
+        "name_ar": "سيموكسانيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Mandipropamid",
+        "name_ar": "مانديبروباميد",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "raspberry___healthy": {
     "ar": "التوت الأحمر — سليم",
@@ -445,7 +1099,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "rice___blast": {
     "ar": "الأرز — اللفحة",
@@ -453,7 +1113,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Tricyclazole",
+        "name_ar": "تراي سيكلازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "rice___healthy": {
     "ar": "الأرز — سليم",
@@ -461,7 +1142,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "rice___sheath_blight": {
     "ar": "الأرز — لفحة الغمد",
@@ -469,7 +1156,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Azoxystrobin + Difenoconazole",
+        "name_ar": "أزوكسيستروبين + ديفينوكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Flutolanil",
+        "name_ar": "فلوتولانيل",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "soybean___healthy": {
     "ar": "فول الصويا — سليم",
@@ -477,7 +1185,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "squash___healthy": {
     "ar": "الكوسة — سليم",
@@ -485,7 +1199,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "squash___powdery_mildew": {
     "ar": "الكوسة — البياض الدقيقي",
@@ -493,7 +1213,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Wettable sulfur",
+        "name_ar": "كبريت ميكروني قابل للبلل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Bacillus subtilis",
+        "name_ar": "باسيلس سبتلس حيوي",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "squash___zucchini_yellow_mosaic_virus": {
     "ar": "الكوسة — فيروس الموزيك الأصفر",
@@ -501,7 +1242,13 @@
     "cultural_ar": "الأمراض الفيروسية لا تُعالج بالمبيدات الفطرية. أزل النباتات المصابة مبكراً وكافح الحشرات الناقلة (مثل الذبابة البيضاء أو المن) بالتنسيق مع المهندس.",
     "cultural_en": "Viral infections cannot be cured with chemical sprays. Rogue infected plants early and manage insect vectors (whiteflies/aphids) with engineer guidance.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": true,
+    "active_ingredients": []
   },
   "strawberry___healthy": {
     "ar": "الفراولة — سليم",
@@ -509,7 +1256,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "strawberry___leaf_scorch": {
     "ar": "الفراولة — احتراق الأوراق",
@@ -517,7 +1270,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Captan",
+        "name_ar": "كابتان",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Difenoconazole",
+        "name_ar": "ديفينوكونازول",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "tomato___bacterial_spot": {
     "ar": "الطماطم — التبقع البكتيري",
@@ -525,7 +1299,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Copper hydroxide",
+        "name_ar": "هيدروكسيد النحاس",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Bacillus amyloliquefaciens",
+        "name_ar": "باسيلس أميلوليكويفاسينس",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "tomato___early_blight": {
     "ar": "الطماطم — الندوة المبكرة",
@@ -533,7 +1328,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Chlorothalonil",
+        "name_ar": "كلوروثالونيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Azoxystrobin + Difenoconazole",
+        "name_ar": "أزوكسيستروبين + ديفينوكونازول",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "tomato___healthy": {
     "ar": "الطماطم — سليم",
@@ -541,7 +1357,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "tomato___late_blight": {
     "ar": "الطماطم — الندوة المتأخرة",
@@ -549,7 +1371,35 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Cymoxanil",
+        "name_ar": "سيموكسانيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Mandipropamid",
+        "name_ar": "مانديبروباميد",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Fixed copper",
+        "name_ar": "نحاس ثابت",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "tomato___leaf_mold": {
     "ar": "الطماطم — عفن الأوراق",
@@ -557,7 +1407,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Chlorothalonil",
+        "name_ar": "كلوروثالونيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Fixed copper",
+        "name_ar": "نحاس ثابت",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "tomato___mosaic_virus": {
     "ar": "الطماطم — فيروس الموزيك",
@@ -565,7 +1436,13 @@
     "cultural_ar": "الأمراض الفيروسية لا تُعالج بالمبيدات الفطرية. أزل النباتات المصابة مبكراً وكافح الحشرات الناقلة (مثل الذبابة البيضاء أو المن) بالتنسيق مع المهندس.",
     "cultural_en": "Viral infections cannot be cured with chemical sprays. Rogue infected plants early and manage insect vectors (whiteflies/aphids) with engineer guidance.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": true,
+    "active_ingredients": []
   },
   "tomato___septoria_leaf_spot": {
     "ar": "الطماطم — تبقع الأوراق السبتوري",
@@ -573,7 +1450,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Chlorothalonil",
+        "name_ar": "كلوروثالونيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Fixed copper",
+        "name_ar": "نحاس ثابت",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "tomato___spider_mites": {
     "ar": "الطماطم — العنكبوت الأحمر",
@@ -581,7 +1479,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Abamectin",
+        "name_ar": "أبامكتين",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Wettable sulfur",
+        "name_ar": "كبريت ميكروني",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "tomato___target_spot": {
     "ar": "الطماطم — التبقع الحلقي",
@@ -589,7 +1508,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Chlorothalonil",
+        "name_ar": "كلوروثالونيل",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      },
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "UC IPM (University of California)",
+        "source_url": "https://ipm.ucanr.edu/"
+      }
+    ]
   },
   "tomato___yellow_leaf_curl_virus": {
     "ar": "الطماطم — فيروس تجعد واصفرار الأوراق",
@@ -597,7 +1537,13 @@
     "cultural_ar": "الأمراض الفيروسية لا تُعالج بالمبيدات الفطرية. أزل النباتات المصابة مبكراً وكافح الحشرات الناقلة (مثل الذبابة البيضاء أو المن) بالتنسيق مع المهندس.",
     "cultural_en": "Viral infections cannot be cured with chemical sprays. Rogue infected plants early and manage insect vectors (whiteflies/aphids) with engineer guidance.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": true,
+    "active_ingredients": []
   },
   "unknown": {
     "ar": "غير معروف / نبات غير مدعوم",
@@ -605,7 +1551,13 @@
     "cultural_ar": "الصورة خارج الفئات المدعومة حالياً. جرّب تصوير ورقة واضحة قريبة أو استشر مهندساً زراعياً.",
     "cultural_en": "Image falls outside currently supported classes. Capture a clearer close-up of a single leaf or ask an engineer.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "wheat___aphid": {
     "ar": "القمح — حشرة المن",
@@ -613,7 +1565,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Acetamiprid",
+        "name_ar": "أسيتاميبريد",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Flonicamid",
+        "name_ar": "فلونيكاميد",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "wheat___black_rust": {
     "ar": "القمح — الصدأ الأسود",
@@ -621,7 +1594,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Tebuconazole",
+        "name_ar": "تيبوكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Propiconazole",
+        "name_ar": "بروبيكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "wheat___blast": {
     "ar": "القمح — اللفحة",
@@ -629,7 +1623,21 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Azoxystrobin + Tebuconazole",
+        "name_ar": "أزوكسيستروبين + تيبوكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "wheat___brown_rust": {
     "ar": "القمح — الصدأ البني",
@@ -637,7 +1645,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Tebuconazole",
+        "name_ar": "تيبوكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "wheat___fusarium_head_blight": {
     "ar": "القمح — لفحة الفيوزاريوم",
@@ -645,7 +1674,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Prothioconazole",
+        "name_ar": "بروثيوكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Tebuconazole",
+        "name_ar": "تيبوكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "wheat___healthy": {
     "ar": "القمح — سليم",
@@ -653,7 +1703,13 @@
     "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
     "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": []
   },
   "wheat___leaf_blight": {
     "ar": "القمح — لفحة الأوراق",
@@ -661,7 +1717,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Propiconazole",
+        "name_ar": "بروبيكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "wheat___mite": {
     "ar": "القمح — أكاروس / حلم",
@@ -669,7 +1746,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Abamectin",
+        "name_ar": "أبامكتين",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Wettable sulfur",
+        "name_ar": "كبريت ميكروني",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "wheat___powdery_mildew": {
     "ar": "القمح — البياض الدقيقي",
@@ -677,7 +1775,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Tebuconazole",
+        "name_ar": "تيبوكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Fluxapyroxad",
+        "name_ar": "فلوكسابيروكساد",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "wheat___septoria_leaf_blotch": {
     "ar": "القمح — تبقع سبتوريا",
@@ -685,7 +1804,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Prothioconazole",
+        "name_ar": "بروثيوكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Difenoconazole",
+        "name_ar": "ديفينوكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "wheat___smut": {
     "ar": "القمح — التفحم",
@@ -693,7 +1833,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Difenoconazole (seed treatment)",
+        "name_ar": "ديفينوكونازول (معاملة بذور)",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Tebuconazole (seed treatment)",
+        "name_ar": "تيبوكونازول (معاملة بذور)",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "wheat___stem_fly": {
     "ar": "القمح — ذبابة الساق",
@@ -701,7 +1862,21 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Thiamethoxam (seed treatment)",
+        "name_ar": "ثياميثوكسام (معاملة بذور)",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "wheat___tan_spot": {
     "ar": "القمح — التبقع البني الفاتح",
@@ -709,7 +1884,28 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Propiconazole",
+        "name_ar": "بروبيكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Azoxystrobin",
+        "name_ar": "أزوكسيستروبين",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   },
   "wheat___yellow_rust": {
     "ar": "القمح — الصدأ الأصفر",
@@ -717,6 +1913,27 @@
     "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
     "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
     "pesticides": [],
-    "reviewed": false
+    "reviewed": false,
+    "informational_only_ar": "معلوماتي فقط — لم تُراجع بشرياً بعد. اتبع تعليمات الملصق واستشر مهندساً زراعياً.",
+    "informational_only_en": "Informational only — not human-reviewed. Follow the product label and consult an agricultural engineer.",
+    "safety_ar": "ارتدِ مهمات الوقاية، التزم بفترة ما قبل الحصاد، لا تتجاوز جرعة الملصق، واحفظ المبيد بعيداً عن الأطفال ومصادر المياه.",
+    "safety_en": "Wear protective gear, follow the pre-harvest interval (PHI), never exceed the label rate, and keep away from children and water.",
+    "is_viral": false,
+    "active_ingredients": [
+      {
+        "name_en": "Tebuconazole",
+        "name_ar": "تيبوكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      },
+      {
+        "name_en": "Propiconazole",
+        "name_ar": "بروبيكونازول",
+        "dose": "Follow the label",
+        "source_name": "FAO Plant Production & Protection",
+        "source_url": "https://www.fao.org/"
+      }
+    ]
   }
 }

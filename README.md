@@ -11,14 +11,20 @@ Bilingual (Arabic RTL / English LTR) plant leaf disease diagnosis, conformal pre
    pip install -r requirements.txt
    ```
 2. Place trained artifacts from Kaggle notebooks into `models/` (not tracked in git).
-3. Start the web app:
+3. Start the web app (always use the venv Python):
    ```powershell
-   uvicorn app.main:app --host 127.0.0.1 --port 8000
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
    ```
-   Register a farmer on `/login.html`, or promote an engineer via `python app/db.py make-engineer <username>`.
+   Two-browser demo:
+   - Register a farmer on `/login.html` (or an engineer with full name and credential note, starting as `pending`).
+   - Register an admin user once from `/login.html`, then promote them from the CLI:
+     ```powershell
+     .\.venv\Scripts\python.exe app/db.py make-admin <username>
+     ```
+   - Sign in as admin on `/admin.html` to approve pending engineers, manage accounts, and inspect audit logs.
 4. Run tests:
    ```powershell
-   pytest
+   .\.venv\Scripts\python.exe -m pytest -v
    ```
 
 ## Project Files
@@ -49,4 +55,4 @@ Bilingual (Arabic RTL / English LTR) plant leaf disease diagnosis, conformal pre
 - **Wheat Plant Diseases** (`kushagra3204/wheat-plant-diseases` on Kaggle, classes `>= 150` images, single-source) — **CC0-1.0**.
 - *(Optional skipped for scope)* **PlantSeg** (`weitianqi/plantseg`) — **CC BY-NC-ND 4.0**.
 
-> Note: In real-world deployment, agricultural engineer accounts would undergo formal credential verification; in this academic demo, engineers are promoted via `python app/db.py make-engineer <username>`.
+> Note: In real-world deployment, agricultural engineer accounts undergo formal syndicate/credential verification; in this academic demo, engineers register as `pending` with credentials and are approved in-site by an `admin` promoted via `.\.venv\Scripts\python.exe app/db.py make-admin <username>`.

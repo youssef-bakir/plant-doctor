@@ -98,6 +98,26 @@
       : st.strings.pesticide_gate_blocked;
 
     const info = st.labelMap[res.predicted_label];
+    const pestDetail = document.getElementById("pesticideDetailBox");
+    const pestList = document.getElementById("pesticideList");
+    pestList.textContent = "";
+    if (info && info.is_viral) {
+      pestDetail.classList.remove("hidden");
+      const li = document.createElement("li");
+      li.textContent = st.strings.pesticide_viral_note;
+      pestList.appendChild(li);
+    } else if (res.show_pesticide && info && info.active_ingredients && info.active_ingredients.length) {
+      pestDetail.classList.remove("hidden");
+      info.active_ingredients.forEach((ing) => {
+        const li = document.createElement("li");
+        const nm = st.lang === "ar" ? ing.name_ar : ing.name_en;
+        li.textContent = nm + " (" + ing.dose + " — " + ing.source_name + ")";
+        pestList.appendChild(li);
+      });
+    } else {
+      pestDetail.classList.add("hidden");
+    }
+
     if (info && info["cultural_" + st.lang]) {
       advBox.classList.remove("hidden");
       advTxt.textContent = info["cultural_" + st.lang];
