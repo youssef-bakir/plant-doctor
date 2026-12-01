@@ -17,7 +17,7 @@ DOCS_DIR = BASE_DIR / "docs"
 DB_PATH = DATA_DIR / "plant_doctor.db"
 THUMBNAILS_DIR = MODELS_DIR / "thumbnails"
 KNOWLEDGE_PATH = BASE_DIR / "app" / "knowledge.json"
-MODEL_VERSION = "v0.5-cp5"
+MODEL_VERSION = "v1.0"
 
 # Keep backbone identifiers identical between Notebook 1 and app/ai.py.
 BACKBONES = {

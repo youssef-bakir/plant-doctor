@@ -530,3 +530,13 @@ def test_old_schema_migration_and_guest_diagnose(tmp_path, monkeypatch):
         monkeypatch.setattr(db, "log_scan", lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("db down")))
         r_diag = client.post("/api/diagnose", headers=csrf, files={"file": ("leaf.jpg", sharp_bytes, "image/jpeg")})
         assert r_diag.status_code == 200 and r_diag.json()["status"] == "ok"
+
+
+def test_day6_docs_and_ui_warnings():
+    ar = json.loads((Path(config.WEB_DIR) / "ar.json").read_text(encoding="utf-8"))
+    en = json.loads((Path(config.WEB_DIR) / "en.json").read_text(encoding="utf-8"))
+    assert "pesticide_egypt_warning" in ar and "pesticide_egypt_warning" in en
+    assert "very clean, origin unclear" in en["soil_honest_note"]
+    for doc_name in ("HOW_IT_WORKS.md", "VIVA_QA.md", "REPORT.md", "DECISIONS.md", "DEMO_SCRIPT.md"):
+        p = Path(config.DOCS_DIR) / doc_name
+        assert p.exists() and p.stat().st_size > 200, f"Missing or empty doc: {doc_name}"

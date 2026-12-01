@@ -36,3 +36,9 @@
 - Updated `README.md` and docs to use `.\.venv\Scripts\python.exe -m uvicorn ...` and `.\.venv\Scripts\python.exe -m pytest`.
 - Enriched `app/knowledge.json` across all 90 classes (`47` with cited UC IPM/FAO active ingredients, `4` viral, `7` non-curative/generic documented in `docs/REPORT.md`, zero Egypt APC banned ingredients).
 - Built `notebooks/3_soil_model.ipynb` (`RandomForest` CV Macro-F1 `0.9992` on 13 Egypt-relevant crops), `app/soil.py`, `/api/soil/recommend`, and `web/soil.html` + `web/soil.js`.
+
+
+### Day 6 (`CP6`, `v1.0`) — Final Docs, Viva Q&A, Academic Report & Demo Script
+- Added Egypt local-registration warning in `web/ar.json`, `web/en.json`, `web/index.html`, and `"very clean, origin unclear"` wording on `/soil.html`.
+- Completed `docs/REPORT.md` (abstract, intro, related work with PlantVillage/PlantDoc/PlantWild/Frontiers 2026/Plantix/Conformal citations, method, results tables, 47-row pesticide URL table + uncovered classes, limitations, conclusion).
+- Finished `docs/HOW_IT_WORKS.md` with Arabic/English Glossary, created `docs/VIVA_QA.md` (one-page 8-number cheat sheet + 42 Viva Q&As), `docs/DEMO_SCRIPT.md` (5-minute demo + fallbacks), and polished `README.md`.
