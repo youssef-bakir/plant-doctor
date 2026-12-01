@@ -23,3 +23,9 @@
 ### Day 3 (`CP3`, `v0.3`) — Inference Engine, FastAPI & Bilingual Web UI
 - Built `app/ai.py` (loads `models/class_names.json` dynamically, `fast_bundle` CPU warmup `5.318s <= 6.0s`, cosine parity `> 0.99` on `models/check_features.npz`), `app/main.py` (`GET /`, `/api/health`, `/api/labels`, `POST /api/diagnose`, `/thumbnails`), `app/knowledge.json` (`90` classes), and plain RTL/LTR `web/` (`index.html`, `style.css`, `app.js`, `ar.json`, `en.json`).
 - All 13 `pytest` tests passing (`good leaf`, `non-plant`, `blurry`, safety gates, conformal/pesticide/healthy, i18n, knowledge coverage).
+
+
+### Day 4 (`CP4`, `v0.4`) — Accounts, Roles, Consultations, Chat & Engineer Dashboard
+- Built `app/db.py` (plain `sqlite3` parameterized queries, `argon2-cffi` password hashing, `itsdangerous` signed `HttpOnly`/`SameSite=Lax` cookies, 5-attempt / 15-min login throttling, `make-engineer` CLI, account + image deletion, engineer stats & CSV export).
+- Extended `app/main.py` with CSRF (`X-Requested-With: fetch`), auth routes (`/api/auth/register|login|logout|me`), consultation workflow (`/api/consults`, Pillow JPEG re-save stripping EXIF/GPS, `/image`, `/claim`, `/verdict`, `/messages`), and `/api/expert/stats` + `/api/expert/export.csv`.
+- Built `web/common.js`, `web/login.html` + `web/auth.js`, `web/cases.html` + `web/cases.js`, `web/expert.html` + `web/expert.js`, and wired consultation submission on `web/index.html` + `web/app.js` with `textContent`-only rendering and identical `ar.json`/`en.json` keys.

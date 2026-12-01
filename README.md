@@ -11,10 +11,11 @@ Bilingual (Arabic RTL / English LTR) plant leaf disease diagnosis, conformal pre
    pip install -r requirements.txt
    ```
 2. Place trained artifacts from Kaggle notebooks into `models/` (not tracked in git).
-3. Start the web app (available once Day 3-4 routes are added):
+3. Start the web app:
    ```powershell
-   uvicorn app.main:app --reload
+   uvicorn app.main:app --host 127.0.0.1 --port 8000
    ```
+   Register a farmer on `/login.html`, or promote an engineer via `python app/db.py make-engineer <username>`.
 4. Run tests:
    ```powershell
    pytest

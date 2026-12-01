@@ -1,0 +1,452 @@
+# What it does: Plain SQLite database, Argon2id auth, signed cookies, and consultation helpers.
+# Input: DB path in config.DB_PATH, user credentials, and consultation payloads.
+# Output: Initialized SQLite tables, user/case/message records, and engineer stats/CSV.
+# How to run: python app/db.py make-engineer <username>
+
+import csv
+import io
+import json
+import sqlite3
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+import config
+
+PH = PasswordHasher()
+
+
+def utc_now_iso():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def get_conn(db_path=None):
+    target = Path(db_path or config.DB_PATH)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(target), check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def init_db(db_path=None):
+    with get_conn(db_path) as conn:
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL CHECK(role IN ('farmer', 'engineer')),
+                full_name TEXT NOT NULL DEFAULT '',
+                language TEXT NOT NULL DEFAULT 'ar',
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS scans (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NULL,
+                created_at TEXT NOT NULL,
+                predicted_label TEXT NOT NULL,
+                confidence REAL NOT NULL,
+                status TEXT NOT NULL,
+                model_version TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL
+            );
+            CREATE TABLE IF NOT EXISTS consultations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                farmer_id INTEGER NOT NULL,
+                engineer_id INTEGER NULL,
+                image_file TEXT NOT NULL,
+                ai_result_json TEXT NOT NULL,
+                farmer_note TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL CHECK(status IN ('open', 'claimed', 'closed')),
+                verdict_label TEXT NULL,
+                verdict_note TEXT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY(farmer_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY(engineer_id) REFERENCES users(id) ON DELETE SET NULL
+            );
+            CREATE TABLE IF NOT EXISTS messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                consultation_id INTEGER NOT NULL,
+                sender_id INTEGER NOT NULL,
+                text TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(consultation_id) REFERENCES consultations(id) ON DELETE CASCADE,
+                FOREIGN KEY(sender_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+            CREATE TABLE IF NOT EXISTS soil_analyses (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NULL,
+                created_at TEXT NOT NULL,
+                inputs_json TEXT NOT NULL,
+                result_json TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL
+            );
+            CREATE TABLE IF NOT EXISTS login_attempts (
+                attempt_key TEXT PRIMARY KEY,
+                fail_count INTEGER NOT NULL DEFAULT 0,
+                first_fail_at TEXT NOT NULL,
+                locked_until TEXT NULL
+            );
+            """
+        )
+
+
+def _serializer():
+    return URLSafeTimedSerializer(config.get_secret_key(), salt="plant-doctor-session")
+
+
+def sign_session_token(user_id, role):
+    return _serializer().dumps({"uid": int(user_id), "role": str(role)})
+
+
+def read_session_token(token):
+    if not token:
+        return None
+    try:
+        data = _serializer().loads(token, max_age=config.SESSION_MAX_AGE_SECONDS)
+        if not isinstance(data, dict) or "uid" not in data:
+            return None
+        return data
+    except (BadSignature, SignatureExpired):
+        return None
+
+
+def create_user(username, password, full_name="", language="ar", db_path=None):
+    clean_user = str(username or "").strip().lower()
+    if len(clean_user) < 3 or len(clean_user) > 40 or not clean_user.replace("_", "").isalnum():
+        raise ValueError("INVALID_USERNAME")
+    if not password or len(password) < 6:
+        raise ValueError("WEAK_PASSWORD")
+    lang = "en" if language == "en" else "ar"
+    pw_hash = PH.hash(password)
+    now = utc_now_iso()
+    with get_conn(db_path) as conn:
+        existing = conn.execute("SELECT id FROM users WHERE username = ?", (clean_user,)).fetchone()
+        if existing:
+            raise ValueError("USERNAME_TAKEN")
+        cur = conn.execute(
+            "INSERT INTO users (username, password_hash, role, full_name, language, created_at) VALUES (?, ?, 'farmer', ?, ?, ?)",
+            (clean_user, pw_hash, str(full_name or "").strip()[:80], lang, now),
+        )
+        return int(cur.lastrowid)
+
+
+def get_user_by_id(user_id, db_path=None):
+    with get_conn(db_path) as conn:
+        row = conn.execute(
+            "SELECT id, username, role, full_name, language, created_at FROM users WHERE id = ?",
+            (int(user_id),),
+        ).fetchone()
+        return dict(row) if row else None
+
+
+def get_user_by_username(username, db_path=None):
+    clean_user = str(username or "").strip().lower()
+    with get_conn(db_path) as conn:
+        row = conn.execute(
+            "SELECT id, username, password_hash, role, full_name, language, created_at FROM users WHERE username = ?",
+            (clean_user,),
+        ).fetchone()
+        return dict(row) if row else None
+
+
+def is_login_locked(username, client_ip, db_path=None):
+    key = f"{str(username or '').strip().lower()}|{client_ip or 'local'}"
+    now = datetime.now(timezone.utc)
+    with get_conn(db_path) as conn:
+        row = conn.execute("SELECT locked_until FROM login_attempts WHERE attempt_key = ?", (key,)).fetchone()
+        if row and row["locked_until"]:
+            until = datetime.strptime(row["locked_until"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            if now < until:
+                return True
+    return False
+
+
+def record_login_failure(username, client_ip, db_path=None):
+    key = f"{str(username or '').strip().lower()}|{client_ip or 'local'}"
+    now = datetime.now(timezone.utc)
+    now_iso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    with get_conn(db_path) as conn:
+        row = conn.execute(
+            "SELECT fail_count, first_fail_at FROM login_attempts WHERE attempt_key = ?",
+            (key,),
+        ).fetchone()
+        if row:
+            first = datetime.strptime(row["first_fail_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            if now - first > timedelta(minutes=config.LOGIN_LOCK_MINUTES):
+                cnt = 1
+                first_iso = now_iso
+            else:
+                cnt = int(row["fail_count"]) + 1
+                first_iso = row["first_fail_at"]
+        else:
+            cnt = 1
+            first_iso = now_iso
+        locked_until = None
+        if cnt >= config.LOGIN_MAX_FAILURES:
+            locked_until = (now + timedelta(minutes=config.LOGIN_LOCK_MINUTES)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        conn.execute(
+            """
+            INSERT INTO login_attempts (attempt_key, fail_count, first_fail_at, locked_until)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(attempt_key) DO UPDATE SET
+                fail_count = excluded.fail_count,
+                first_fail_at = excluded.first_fail_at,
+                locked_until = excluded.locked_until
+            """,
+            (key, cnt, first_iso, locked_until),
+        )
+
+
+def clear_login_failures(username, client_ip, db_path=None):
+    key = f"{str(username or '').strip().lower()}|{client_ip or 'local'}"
+    with get_conn(db_path) as conn:
+        conn.execute("DELETE FROM login_attempts WHERE attempt_key = ?", (key,))
+
+
+def verify_user_login(username, password, client_ip, db_path=None):
+    if is_login_locked(username, client_ip, db_path=db_path):
+        return None, "TOO_MANY_ATTEMPTS"
+    user = get_user_by_username(username, db_path=db_path)
+    if not user:
+        record_login_failure(username, client_ip, db_path=db_path)
+        return None, "INVALID_CREDENTIALS"
+    try:
+        PH.verify(user["password_hash"], password or "")
+    except VerifyMismatchError:
+        record_login_failure(username, client_ip, db_path=db_path)
+        return None, "INVALID_CREDENTIALS"
+    clear_login_failures(username, client_ip, db_path=db_path)
+    user.pop("password_hash", None)
+    return user, None
+
+
+def make_engineer(username, db_path=None):
+    clean_user = str(username or "").strip().lower()
+    with get_conn(db_path) as conn:
+        cur = conn.execute("UPDATE users SET role = 'engineer' WHERE username = ?", (clean_user,))
+        return cur.rowcount > 0
+
+
+def delete_user_and_data(user_id, uploads_dir=None, db_path=None):
+    up_dir = Path(uploads_dir or config.UPLOADS_DIR)
+    with get_conn(db_path) as conn:
+        rows = conn.execute("SELECT image_file FROM consultations WHERE farmer_id = ?", (int(user_id),)).fetchall()
+        for r in rows:
+            fpath = up_dir / r["image_file"]
+            if fpath.exists():
+                fpath.unlink()
+        conn.execute("DELETE FROM users WHERE id = ?", (int(user_id),))
+
+
+def log_scan(user_id, predicted_label, confidence, status, model_version, db_path=None):
+    with get_conn(db_path) as conn:
+        conn.execute(
+            "INSERT INTO scans (user_id, created_at, predicted_label, confidence, status, model_version) VALUES (?, ?, ?, ?, ?, ?)",
+            (user_id, utc_now_iso(), str(predicted_label), float(confidence), str(status), str(model_version)),
+        )
+
+
+def create_consultation(farmer_id, image_file, ai_result, farmer_note="", db_path=None):
+    now = utc_now_iso()
+    with get_conn(db_path) as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO consultations (farmer_id, engineer_id, image_file, ai_result_json, farmer_note, status, created_at, updated_at)
+            VALUES (?, NULL, ?, ?, ?, 'open', ?, ?)
+            """,
+            (int(farmer_id), str(image_file), json.dumps(ai_result, ensure_ascii=False), str(farmer_note or "").strip()[:1000], now, now),
+        )
+        return int(cur.lastrowid)
+
+
+def _format_consult(row):
+    d = dict(row)
+    d["ai_result"] = json.loads(d.pop("ai_result_json") or "{}")
+    return d
+
+
+def list_consultations(user, db_path=None):
+    with get_conn(db_path) as conn:
+        if user["role"] == "engineer":
+            rows = conn.execute(
+                """
+                SELECT c.*, f.username AS farmer_username, e.username AS engineer_username
+                FROM consultations c
+                JOIN users f ON f.id = c.farmer_id
+                LEFT JOIN users e ON e.id = c.engineer_id
+                ORDER BY CASE c.status WHEN 'open' THEN 0 WHEN 'claimed' THEN 1 ELSE 2 END, c.updated_at DESC
+                """
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT c.*, f.username AS farmer_username, e.username AS engineer_username
+                FROM consultations c
+                JOIN users f ON f.id = c.farmer_id
+                LEFT JOIN users e ON e.id = c.engineer_id
+                WHERE c.farmer_id = ?
+                ORDER BY c.updated_at DESC
+                """,
+                (int(user["id"]),),
+            ).fetchall()
+    return [_format_consult(r) for r in rows]
+
+
+def get_consultation(cid, db_path=None):
+    with get_conn(db_path) as conn:
+        row = conn.execute(
+            """
+            SELECT c.*, f.username AS farmer_username, e.username AS engineer_username
+            FROM consultations c
+            JOIN users f ON f.id = c.farmer_id
+            LEFT JOIN users e ON e.id = c.engineer_id
+            WHERE c.id = ?
+            """,
+            (int(cid),),
+        ).fetchone()
+        return _format_consult(row) if row else None
+
+
+def claim_consultation(cid, engineer_id, db_path=None):
+    now = utc_now_iso()
+    with get_conn(db_path) as conn:
+        cur = conn.execute(
+            "UPDATE consultations SET engineer_id = ?, status = 'claimed', updated_at = ? WHERE id = ? AND status = 'open'",
+            (int(engineer_id), now, int(cid)),
+        )
+        return cur.rowcount > 0
+
+
+def close_consultation_with_verdict(cid, engineer_id, verdict_label, verdict_note="", db_path=None):
+    now = utc_now_iso()
+    with get_conn(db_path) as conn:
+        cur = conn.execute(
+            """
+            UPDATE consultations
+            SET engineer_id = COALESCE(engineer_id, ?), status = 'closed', verdict_label = ?, verdict_note = ?, updated_at = ?
+            WHERE id = ? AND status IN ('open', 'claimed')
+            """,
+            (int(engineer_id), str(verdict_label), str(verdict_note or "").strip()[:1000], now, int(cid)),
+        )
+        return cur.rowcount > 0
+
+
+def add_message(cid, sender_id, text, db_path=None):
+    clean = str(text or "").strip()[:1000]
+    if not clean:
+        raise ValueError("EMPTY_MESSAGE")
+    now = utc_now_iso()
+    with get_conn(db_path) as conn:
+        cur = conn.execute(
+            "INSERT INTO messages (consultation_id, sender_id, text, created_at) VALUES (?, ?, ?, ?)",
+            (int(cid), int(sender_id), clean, now),
+        )
+        conn.execute("UPDATE consultations SET updated_at = ? WHERE id = ?", (now, int(cid)))
+        return int(cur.lastrowid)
+
+
+def list_messages(cid, after_id=0, db_path=None):
+    with get_conn(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT m.id, m.consultation_id, m.sender_id, u.username AS sender_username, u.role AS sender_role, m.text, m.created_at
+            FROM messages m
+            JOIN users u ON u.id = m.sender_id
+            WHERE m.consultation_id = ? AND m.id > ?
+            ORDER BY m.id ASC
+            """,
+            (int(cid), int(after_id)),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+
+def get_engineer_stats(db_path=None):
+    with get_conn(db_path) as conn:
+        rows = conn.execute(
+            "SELECT ai_result_json, verdict_label, created_at, updated_at FROM consultations WHERE status = 'closed' AND verdict_label IS NOT NULL"
+        ).fetchall()
+    total = len(rows)
+    top1_agree = 0
+    top3_agree = 0
+    resp_mins = []
+    per_disease = {}
+    for r in rows:
+        ai_res = json.loads(r["ai_result_json"] or "{}")
+        pred = ai_res.get("predicted_label", "unknown")
+        top3 = [x.get("label") for x in ai_res.get("top3", [])]
+        verdict = r["verdict_label"]
+        t1 = int(pred == verdict)
+        t3 = int(verdict in top3)
+        top1_agree += t1
+        top3_agree += t3
+        dt = datetime.strptime(r["updated_at"], "%Y-%m-%dT%H:%M:%SZ") - datetime.strptime(r["created_at"], "%Y-%m-%dT%H:%M:%SZ")
+        resp_mins.append(max(0.0, dt.total_seconds() / 60.0))
+        d_entry = per_disease.setdefault(verdict, {"label": verdict, "cases": 0, "top1_agree": 0, "top3_agree": 0})
+        d_entry["cases"] += 1
+        d_entry["top1_agree"] += t1
+        d_entry["top3_agree"] += t3
+    per_list = []
+    for d in sorted(per_disease.values(), key=lambda x: -x["cases"]):
+        n = d["cases"]
+        per_list.append({
+            "label": d["label"],
+            "cases": n,
+            "top1_rate": round(d["top1_agree"] / n, 4),
+            "top3_rate": round(d["top3_agree"] / n, 4),
+        })
+    return {
+        "cases_answered": total,
+        "avg_response_minutes": round(sum(resp_mins) / total, 2) if total else 0.0,
+        "top1_agreement_rate": round(top1_agree / total, 4) if total else 0.0,
+        "top3_agreement_rate": round(top3_agree / total, 4) if total else 0.0,
+        "per_disease": per_list,
+    }
+
+
+def export_labeled_cases_csv(db_path=None):
+    with get_conn(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT c.id, c.image_file, c.ai_result_json, c.verdict_label, c.verdict_note, c.created_at, c.updated_at
+            FROM consultations c
+            WHERE c.status = 'closed' AND c.verdict_label IS NOT NULL
+            ORDER BY c.id ASC
+            """
+        ).fetchall()
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(["consultation_id", "image_file", "ai_top1", "ai_confidence", "verdict_label", "verdict_note", "created_at", "closed_at"])
+    for r in rows:
+        ai_res = json.loads(r["ai_result_json"] or "{}")
+        writer.writerow([
+            r["id"],
+            r["image_file"],
+            ai_res.get("predicted_label", ""),
+            ai_res.get("confidence", ""),
+            r["verdict_label"],
+            r["verdict_note"] or "",
+            r["created_at"],
+            r["updated_at"],
+        ])
+    return out.getvalue()
+
+
+if __name__ == "__main__":
+    init_db()
+    if len(sys.argv) == 3 and sys.argv[1] == "make-engineer":
+        ok = make_engineer(sys.argv[2])
+        print(f"Promoted {sys.argv[2]} to engineer." if ok else f"User not found: {sys.argv[2]}")
+        sys.exit(0 if ok else 1)
+    print(f"Database initialized at {config.DB_PATH}")

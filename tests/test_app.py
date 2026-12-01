@@ -157,10 +157,13 @@ def test_i18n_keys_match():
     assert "single_source_note" in ar
     assert "conformal_note" in ar
     html = (Path(config.WEB_DIR) / "index.html").read_text(encoding="utf-8")
-    for k in re.findall(r'data-i18n="([^"]+)"', html):
-        assert k in ar, f"Missing HTML i18n key {k}"
-    app_js = (Path(config.WEB_DIR) / "app.js").read_text(encoding="utf-8")
-    assert "innerHTML" not in app_js
+    for page in ("index.html", "login.html", "cases.html", "expert.html"):
+        html = (Path(config.WEB_DIR) / page).read_text(encoding="utf-8")
+        for k in re.findall(r'data-i18n="([^"]+)"', html):
+            assert k in ar, f"Missing HTML i18n key {k} in {page}"
+    for js_name in ("common.js", "app.js", "auth.js", "cases.js", "expert.js"):
+        js_txt = (Path(config.WEB_DIR) / js_name).read_text(encoding="utf-8")
+        assert "innerHTML" not in js_txt, f"innerHTML forbidden in {js_name}"
 
 
 def test_knowledge_covers_active_classes():
@@ -191,7 +194,8 @@ def test_api_labels_and_validation_no_weights(monkeypatch):
         assert r_lbl.status_code == 200
         assert len(r_lbl.json()["labels"]) == len(cls_names)
         # Reject invalid image bytes cleanly without stack trace
-        r_bad = client.post("/api/diagnose", files={"file": ("bad.jpg", b"not-an-image", "image/jpeg")})
+        csrf = {"X-Requested-With": "fetch"}
+        r_bad = client.post("/api/diagnose", headers=csrf, files={"file": ("bad.jpg", b"not-an-image", "image/jpeg")})
         assert r_bad.status_code == 200
         assert r_bad.json()["status"] == "invalid_image"
 
@@ -200,13 +204,13 @@ def test_api_labels_and_validation_no_weights(monkeypatch):
         from PIL import Image
         buf_small = io.BytesIO()
         Image.new("RGB", (32, 32), (80, 140, 70)).save(buf_small, format="JPEG")
-        r_sm = client.post("/api/diagnose", files={"file": ("small.jpg", buf_small.getvalue(), "image/jpeg")})
+        r_sm = client.post("/api/diagnose", headers=csrf, files={"file": ("small.jpg", buf_small.getvalue(), "image/jpeg")})
         assert r_sm.status_code == 200
         assert r_sm.json()["status"] == "too_small"
 
         buf_blur = io.BytesIO()
         Image.new("RGB", (256, 256), (90, 130, 80)).save(buf_blur, format="JPEG")
-        r_bl = client.post("/api/diagnose", files={"file": ("blur.jpg", buf_blur.getvalue(), "image/jpeg")})
+        r_bl = client.post("/api/diagnose", headers=csrf, files={"file": ("blur.jpg", buf_blur.getvalue(), "image/jpeg")})
         assert r_bl.status_code == 200
         assert r_bl.json()["status"] == "blurry"
 
@@ -246,7 +250,7 @@ def test_api_diagnose_end_to_end_demo():
         assert r_h.status_code == 200
         assert r_h.json()["model_loaded"] is True
 
-        r_ok = client.post("/api/diagnose", files={"file": ("leaf.jpg", good_leaf, "image/jpeg")})
+        r_ok = client.post("/api/diagnose", headers={"X-Requested-With": "fetch"}, files={"file": ("leaf.jpg", good_leaf, "image/jpeg")})
         assert r_ok.status_code == 200
         d_ok = r_ok.json()
         assert d_ok["status"] == "ok"
@@ -256,7 +260,7 @@ def test_api_diagnose_end_to_end_demo():
         thumb_res = client.get(d_ok["neighbors"][0]["thumb_url"])
         assert thumb_res.status_code == 200
 
-        r_unk = client.post("/api/diagnose", files={"file": ("nat.jpg", non_plant, "image/jpeg")})
+        r_unk = client.post("/api/diagnose", headers={"X-Requested-With": "fetch"}, files={"file": ("nat.jpg", non_plant, "image/jpeg")})
         assert r_unk.status_code == 200
         d_unk = r_unk.json()
         assert d_unk["status"] == "unknown"
@@ -307,3 +311,81 @@ def test_safety_gates_conformal_pesticide_healthy(monkeypatch):
     r3 = ai.diagnose_image_bytes(sharp_bytes)
     assert r3["show_pesticide"] is True
     assert r3["ask_engineer"] is True
+
+
+def test_day4_accounts_consultations_chat_and_security(tmp_path, monkeypatch):
+    import io
+    from PIL import Image
+    from fastapi.testclient import TestClient
+    from app import ai, db, main
+
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "test_pd.db")
+    monkeypatch.setattr(config, "UPLOADS_DIR", tmp_path / "uploads")
+    cls_names = json.loads((Path(config.MODELS_DIR) / "class_names.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(ai, "load_ai_models", lambda: ai.STATE)
+    monkeypatch.setitem(ai.STATE, "loaded", True)
+    monkeypatch.setitem(ai.STATE, "class_names", cls_names)
+
+    # Create JPEG with synthetic EXIF so we verify Pillow strips metadata on save.
+    exif = Image.Exif()
+    exif[0x010F] = "FakeCameraGPS"
+    buf = io.BytesIO()
+    Image.new("RGB", (128, 128), (60, 140, 60)).save(buf, format="JPEG", exif=exif)
+    leaf_bytes = buf.getvalue()
+    csrf = {"X-Requested-With": "fetch"}
+
+    with TestClient(main.app) as farmer, TestClient(main.app) as engineer, TestClient(main.app) as other:
+        assert farmer.post("/api/auth/register", json={"username": "f1", "password": "secret123"}).status_code == 403
+
+        # Register farmer + engineer (engineer starts as farmer, then promoted via CLI helper)
+        r_reg = farmer.post("/api/auth/register", headers=csrf, json={"username": "farmer_ali", "password": "secret123", "full_name": "Ali"})
+        assert r_reg.status_code == 201
+        assert r_reg.json()["user"]["role"] == "farmer"
+
+        assert engineer.post("/api/auth/register", headers=csrf, json={"username": "eng_sara", "password": "secret123"}).status_code == 201
+        assert db.make_engineer("eng_sara") is True
+        assert engineer.post("/api/auth/login", headers=csrf, json={"username": "eng_sara", "password": "secret123"}).status_code == 200
+
+        # Login throttling after 5 failed attempts
+        assert other.post("/api/auth/register", headers=csrf, json={"username": "farmer_omar", "password": "secret123"}).status_code == 201
+        for _ in range(5):
+            assert other.post("/api/auth/login", headers=csrf, json={"username": "farmer_omar", "password": "wrong"}).status_code == 401
+        r_lock = other.post("/api/auth/login", headers=csrf, json={"username": "farmer_omar", "password": "secret123"})
+        assert r_lock.status_code == 429
+
+        # Submit consultation (consent required)
+        ai_payload = json.dumps({"predicted_label": cls_names[0], "confidence": 0.91, "top3": [{"label": cls_names[0], "confidence": 0.91}]})
+        r_noconsent = farmer.post("/api/consults", headers=csrf, data={"consent": "false", "ai_result_json": ai_payload}, files={"file": ("leaf.jpg", leaf_bytes, "image/jpeg")})
+        assert r_noconsent.status_code == 400
+        r_case = farmer.post("/api/consults", headers=csrf, data={"consent": "true", "farmer_note": "yellow spots", "ai_result_json": ai_payload}, files={"file": ("leaf.jpg", leaf_bytes, "image/jpeg")})
+        assert r_case.status_code == 201
+        cid = r_case.json()["id"]
+
+        # Verify EXIF stripped on saved upload & route-level access control
+        saved_files = list((tmp_path / "uploads").glob("*.jpg"))
+        assert len(saved_files) == 1
+        with Image.open(saved_files[0]) as saved_im:
+            assert len(saved_im.getexif()) == 0
+        assert other.get(f"/api/consults/{cid}").status_code == 403
+        assert other.get(f"/api/consults/{cid}/image").status_code == 403
+        assert farmer.get("/api/expert/stats").status_code == 403
+
+        # 2-browser flow: engineer claims, chats, closes with verdict; farmer polls messages
+        assert engineer.post(f"/api/consults/{cid}/claim", headers=csrf).status_code == 200
+        assert engineer.post(f"/api/consults/{cid}/messages", headers=csrf, json={"text": "Please check underside"}).status_code == 201
+        msgs = farmer.get(f"/api/consults/{cid}/messages?after=0").json()["messages"]
+        assert len(msgs) == 1 and msgs[0]["sender_role"] == "engineer"
+        assert farmer.post(f"/api/consults/{cid}/messages", headers=csrf, json={"text": "Done, uploaded"}).status_code == 201
+        msgs2 = engineer.get(f"/api/consults/{cid}/messages?after={msgs[0]['id']}").json()["messages"]
+        assert len(msgs2) == 1 and msgs2[0]["sender_role"] == "farmer"
+
+        assert engineer.post(f"/api/consults/{cid}/verdict", headers=csrf, json={"verdict_label": cls_names[0], "verdict_note": "Confirmed"}).status_code == 200
+        stats = engineer.get("/api/expert/stats").json()
+        assert stats["cases_answered"] == 1
+        assert stats["top1_agreement_rate"] == 1.0
+        csv_res = engineer.get("/api/expert/export.csv")
+        assert csv_res.status_code == 200 and cls_names[0] in csv_res.text
+
+        # Account deletion removes user and uploaded image
+        assert farmer.delete("/api/auth/me", headers=csrf).status_code == 200
+        assert not saved_files[0].exists()
