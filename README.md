@@ -27,6 +27,7 @@ Bilingual (Arabic RTL / English LTR) plant leaf disease diagnosis, conformal pre
 - `config.py` — Central paths, backbone names, crop list, thresholds, and local secret management.
 - `requirements.txt` — Pinned Python 3.11 packages for app, notebooks, and tests.
 - `notebooks/1_data_and_features.ipynb` — Kaggle notebook that cleans, deduplicates (dHash), splits, and extracts frozen foundation features once.
+- `notebooks/1b_add_cotton_wheat.ipynb` — Kaggle add-on notebook that adds Cotton & Wheat (CC0) with cross-check dHash against existing `meta.csv`.
 - `notebooks/2_train_and_evaluate.ipynb` — Trains classification heads, conformal calibrator, kNN reference index, and PlantWild benchmark (Day 2).
 - `notebooks/3_soil_model.ipynb` — Trains soil crop recommendation model (Day 5).
 - `app/main.py` — FastAPI server routes (Days 3-5).
@@ -43,6 +44,8 @@ Bilingual (Arabic RTL / English LTR) plant leaf disease diagnosis, conformal pre
 - **PlantWild v1** (`uqtwei2/PlantWild` on Hugging Face, `plantwild.zip`) — **CC BY-NC-ND 4.0** (non-commercial, academic use; no derivative redistribution of the dataset).
 - **PlantDoc** (`abdulhasibuddin/plant-doc-dataset` on Kaggle / `pratikkayal/PlantDoc-Dataset` on GitHub) — **CC BY 4.0** (used strictly as an external test set).
 - **Natural Images** (`prasunroy/natural-images` on Kaggle, 6 non-plant classes only) — **CC BY-NC-SA 4.0**.
+- **Cotton Disease Dataset** (`janmejaybhoi/cotton-disease-dataset` on Kaggle, single-source) — **CC0-1.0**.
+- **Wheat Plant Diseases** (`kushagra3204/wheat-plant-diseases` on Kaggle, classes `>= 150` images, single-source) — **CC0-1.0**.
 - *(Optional skipped for scope)* **PlantSeg** (`weitianqi/plantseg`) — **CC BY-NC-ND 4.0**.
 
 > Note: In real-world deployment, agricultural engineer accounts would undergo formal credential verification; in this academic demo, engineers are promoted via `python app/db.py make-engineer <username>`.

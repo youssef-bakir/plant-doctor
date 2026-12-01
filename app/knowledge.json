@@ -1,0 +1,722 @@
+{
+  "apple___apple_scab": {
+    "ar": "التفاح — جرب التفاح",
+    "en": "Apple — Apple Scab",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "apple___black_rot": {
+    "ar": "التفاح — العفن الأسود",
+    "en": "Apple — Black Rot",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "apple___cedar_apple_rust": {
+    "ar": "التفاح — صدأ التفاح",
+    "en": "Apple — Cedar Apple Rust",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "apple___healthy": {
+    "ar": "التفاح — سليم",
+    "en": "Apple — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "apple___mosaic_virus": {
+    "ar": "التفاح — فيروس الموزيك",
+    "en": "Apple — Mosaic Virus",
+    "cultural_ar": "الأمراض الفيروسية لا تُعالج بالمبيدات الفطرية. أزل النباتات المصابة مبكراً وكافح الحشرات الناقلة (مثل الذبابة البيضاء أو المن) بالتنسيق مع المهندس.",
+    "cultural_en": "Viral infections cannot be cured with chemical sprays. Rogue infected plants early and manage insect vectors (whiteflies/aphids) with engineer guidance.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "banana___healthy": {
+    "ar": "الموز — سليم",
+    "en": "Banana — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "banana___panama_disease": {
+    "ar": "الموز — مرض بنما (الذبول)",
+    "en": "Banana — Panama Disease",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "basil___healthy": {
+    "ar": "الريحان — سليم",
+    "en": "Basil — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "bean___healthy": {
+    "ar": "الفاصوليا — سليم",
+    "en": "Bean — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "bean___rust": {
+    "ar": "الفاصوليا — الصدأ",
+    "en": "Bean — Rust",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "blueberry___healthy": {
+    "ar": "التوت الأزرق — سليم",
+    "en": "Blueberry — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "broccoli___healthy": {
+    "ar": "البروكلي — سليم",
+    "en": "Broccoli — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cabbage___healthy": {
+    "ar": "الكرنب — سليم",
+    "en": "Cabbage — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cauliflower___healthy": {
+    "ar": "القرنبيط — سليم",
+    "en": "Cauliflower — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "celery___healthy": {
+    "ar": "الكرفس — سليم",
+    "en": "Celery — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cherry___healthy": {
+    "ar": "الكرز — سليم",
+    "en": "Cherry — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cherry___powdery_mildew": {
+    "ar": "الكرز — البياض الدقيقي",
+    "en": "Cherry — Powdery Mildew",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cherry___spot": {
+    "ar": "الكرز — تبقع الأوراق",
+    "en": "Cherry — Leaf Spot",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "citrus___canker": {
+    "ar": "الموالح — التقرح البكتيري",
+    "en": "Citrus — Citrus Canker",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "citrus___huanglongbing": {
+    "ar": "الموالح — التخضر (HLB)",
+    "en": "Citrus — Huanglongbing (Citrus Greening)",
+    "cultural_ar": "الأمراض الفيروسية لا تُعالج بالمبيدات الفطرية. أزل النباتات المصابة مبكراً وكافح الحشرات الناقلة (مثل الذبابة البيضاء أو المن) بالتنسيق مع المهندس.",
+    "cultural_en": "Viral infections cannot be cured with chemical sprays. Rogue infected plants early and manage insect vectors (whiteflies/aphids) with engineer guidance.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "coffee___leaf_rust": {
+    "ar": "القهوة — صدأ الأوراق",
+    "en": "Coffee — Leaf Rust",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cotton___diseased_leaf": {
+    "ar": "القطن — ورقة مصابة",
+    "en": "Cotton — Diseased Leaf",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cotton___diseased_plant": {
+    "ar": "القطن — نبات مصاب",
+    "en": "Cotton — Diseased Plant",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cotton___healthy": {
+    "ar": "القطن — سليم",
+    "en": "Cotton — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cotton___healthy_plant": {
+    "ar": "القطن — نبات سليم",
+    "en": "Cotton — Healthy Plant",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cucumber___angular_leaf_spot": {
+    "ar": "الخيار — تبقع الأوراق الزاوي",
+    "en": "Cucumber — Angular Leaf Spot",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cucumber___bacterial_wilt": {
+    "ar": "الخيار — الذبول البكتيري",
+    "en": "Cucumber — Bacterial Wilt",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cucumber___healthy": {
+    "ar": "الخيار — سليم",
+    "en": "Cucumber — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "cucumber___powdery_mildew": {
+    "ar": "الخيار — البياض الدقيقي",
+    "en": "Cucumber — Powdery Mildew",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "eggplant___healthy": {
+    "ar": "الباذنجان — سليم",
+    "en": "Eggplant — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "garlic___blight": {
+    "ar": "الثوم — اللفحة",
+    "en": "Garlic — Blight",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "garlic___healthy": {
+    "ar": "الثوم — سليم",
+    "en": "Garlic — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "garlic___rust": {
+    "ar": "الثوم — الصدأ",
+    "en": "Garlic — Rust",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "ginger___healthy": {
+    "ar": "الزنجبيل — سليم",
+    "en": "Ginger — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "grape___black_rot": {
+    "ar": "العنب — العفن الأسود",
+    "en": "Grape — Black Rot",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "grape___downy_mildew": {
+    "ar": "العنب — البياض الزغبي",
+    "en": "Grape — Downy Mildew",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "grape___esca_black_measles": {
+    "ar": "العنب — مرض الإسكا",
+    "en": "Grape — Esca (Black Measles)",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "grape___healthy": {
+    "ar": "العنب — سليم",
+    "en": "Grape — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "grape___leaf_blight": {
+    "ar": "العنب — لفحة الأوراق",
+    "en": "Grape — Leaf Blight",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "lettuce___healthy": {
+    "ar": "الخس — سليم",
+    "en": "Lettuce — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "maize___common_rust": {
+    "ar": "الذرة — الصدأ العادي",
+    "en": "Maize — Common Rust",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "maize___gray_leaf_spot": {
+    "ar": "الذرة — تبقع الأوراق الرمادي",
+    "en": "Maize — Gray Leaf Spot",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "maize___healthy": {
+    "ar": "الذرة — سليم",
+    "en": "Maize — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "maize___northern_leaf_blight": {
+    "ar": "الذرة — لفحة الأوراق الشمالية",
+    "en": "Maize — Northern Leaf Blight",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "maize___smut": {
+    "ar": "الذرة — التفحم",
+    "en": "Maize — Smut",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "maple___healthy": {
+    "ar": "القيقب — سليم",
+    "en": "Maple — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "peach___bacterial_spot": {
+    "ar": "الخوخ — التبقع البكتيري",
+    "en": "Peach — Bacterial Spot",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "peach___curl": {
+    "ar": "الخوخ — تجعد الأوراق",
+    "en": "Peach — Leaf Curl",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "peach___healthy": {
+    "ar": "الخوخ — سليم",
+    "en": "Peach — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "pepper___bacterial_spot": {
+    "ar": "الفلفل — التبقع البكتيري",
+    "en": "Pepper — Bacterial Spot",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "pepper___healthy": {
+    "ar": "الفلفل — سليم",
+    "en": "Pepper — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "plum___healthy": {
+    "ar": "البرقوق — سليم",
+    "en": "Plum — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "potato___early_blight": {
+    "ar": "البطاطس — الندوة المبكرة",
+    "en": "Potato — Early Blight",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "potato___healthy": {
+    "ar": "البطاطس — سليم",
+    "en": "Potato — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "potato___late_blight": {
+    "ar": "البطاطس — الندوة المتأخرة",
+    "en": "Potato — Late Blight",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "raspberry___healthy": {
+    "ar": "التوت الأحمر — سليم",
+    "en": "Raspberry — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "rice___blast": {
+    "ar": "الأرز — اللفحة",
+    "en": "Rice — Blast",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "rice___healthy": {
+    "ar": "الأرز — سليم",
+    "en": "Rice — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "rice___sheath_blight": {
+    "ar": "الأرز — لفحة الغمد",
+    "en": "Rice — Sheath Blight",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "soybean___healthy": {
+    "ar": "فول الصويا — سليم",
+    "en": "Soybean — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "squash___healthy": {
+    "ar": "الكوسة — سليم",
+    "en": "Squash — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "squash___powdery_mildew": {
+    "ar": "الكوسة — البياض الدقيقي",
+    "en": "Squash — Powdery Mildew",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "squash___zucchini_yellow_mosaic_virus": {
+    "ar": "الكوسة — فيروس الموزيك الأصفر",
+    "en": "Squash — Zucchini Yellow Mosaic Virus",
+    "cultural_ar": "الأمراض الفيروسية لا تُعالج بالمبيدات الفطرية. أزل النباتات المصابة مبكراً وكافح الحشرات الناقلة (مثل الذبابة البيضاء أو المن) بالتنسيق مع المهندس.",
+    "cultural_en": "Viral infections cannot be cured with chemical sprays. Rogue infected plants early and manage insect vectors (whiteflies/aphids) with engineer guidance.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "strawberry___healthy": {
+    "ar": "الفراولة — سليم",
+    "en": "Strawberry — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "strawberry___leaf_scorch": {
+    "ar": "الفراولة — احتراق الأوراق",
+    "en": "Strawberry — Leaf Scorch",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "tomato___bacterial_spot": {
+    "ar": "الطماطم — التبقع البكتيري",
+    "en": "Tomato — Bacterial Spot",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "tomato___early_blight": {
+    "ar": "الطماطم — الندوة المبكرة",
+    "en": "Tomato — Early Blight",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "tomato___healthy": {
+    "ar": "الطماطم — سليم",
+    "en": "Tomato — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "tomato___late_blight": {
+    "ar": "الطماطم — الندوة المتأخرة",
+    "en": "Tomato — Late Blight",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "tomato___leaf_mold": {
+    "ar": "الطماطم — عفن الأوراق",
+    "en": "Tomato — Leaf Mold",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "tomato___mosaic_virus": {
+    "ar": "الطماطم — فيروس الموزيك",
+    "en": "Tomato — Mosaic Virus",
+    "cultural_ar": "الأمراض الفيروسية لا تُعالج بالمبيدات الفطرية. أزل النباتات المصابة مبكراً وكافح الحشرات الناقلة (مثل الذبابة البيضاء أو المن) بالتنسيق مع المهندس.",
+    "cultural_en": "Viral infections cannot be cured with chemical sprays. Rogue infected plants early and manage insect vectors (whiteflies/aphids) with engineer guidance.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "tomato___septoria_leaf_spot": {
+    "ar": "الطماطم — تبقع الأوراق السبتوري",
+    "en": "Tomato — Septoria Leaf Spot",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "tomato___spider_mites": {
+    "ar": "الطماطم — العنكبوت الأحمر",
+    "en": "Tomato — Spider Mites",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "tomato___target_spot": {
+    "ar": "الطماطم — التبقع الحلقي",
+    "en": "Tomato — Target Spot",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "tomato___yellow_leaf_curl_virus": {
+    "ar": "الطماطم — فيروس تجعد واصفرار الأوراق",
+    "en": "Tomato — Yellow Leaf Curl Virus",
+    "cultural_ar": "الأمراض الفيروسية لا تُعالج بالمبيدات الفطرية. أزل النباتات المصابة مبكراً وكافح الحشرات الناقلة (مثل الذبابة البيضاء أو المن) بالتنسيق مع المهندس.",
+    "cultural_en": "Viral infections cannot be cured with chemical sprays. Rogue infected plants early and manage insect vectors (whiteflies/aphids) with engineer guidance.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "unknown": {
+    "ar": "غير معروف / نبات غير مدعوم",
+    "en": "Unknown / Unsupported",
+    "cultural_ar": "الصورة خارج الفئات المدعومة حالياً. جرّب تصوير ورقة واضحة قريبة أو استشر مهندساً زراعياً.",
+    "cultural_en": "Image falls outside currently supported classes. Capture a clearer close-up of a single leaf or ask an engineer.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___aphid": {
+    "ar": "القمح — حشرة المن",
+    "en": "Wheat — Aphid",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___black_rust": {
+    "ar": "القمح — الصدأ الأسود",
+    "en": "Wheat — Black Rust",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___blast": {
+    "ar": "القمح — اللفحة",
+    "en": "Wheat — Blast",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___brown_rust": {
+    "ar": "القمح — الصدأ البني",
+    "en": "Wheat — Brown Rust",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___fusarium_head_blight": {
+    "ar": "القمح — لفحة الفيوزاريوم",
+    "en": "Wheat — Fusarium Head Blight",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___healthy": {
+    "ar": "القمح — سليم",
+    "en": "Wheat — Healthy",
+    "cultural_ar": "الأوراق تبدو سليمة. حافظ على انتظام الري والتهوية ومراقبة الحقل دورياً.",
+    "cultural_en": "Leaf appears healthy. Maintain balanced irrigation, good airflow, and routine scouting.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___leaf_blight": {
+    "ar": "القمح — لفحة الأوراق",
+    "en": "Wheat — Leaf Blight",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___mite": {
+    "ar": "القمح — أكاروس / حلم",
+    "en": "Wheat — Mite",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___powdery_mildew": {
+    "ar": "القمح — البياض الدقيقي",
+    "en": "Wheat — Powdery Mildew",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___septoria_leaf_blotch": {
+    "ar": "القمح — تبقع سبتوريا",
+    "en": "Wheat — Septoria Leaf Blotch",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___smut": {
+    "ar": "القمح — التفحم",
+    "en": "Wheat — Smut",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___stem_fly": {
+    "ar": "القمح — ذبابة الساق",
+    "en": "Wheat — Stem Fly",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___tan_spot": {
+    "ar": "القمح — التبقع البني الفاتح",
+    "en": "Wheat — Tan Spot",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  },
+  "wheat___yellow_rust": {
+    "ar": "القمح — الصدأ الأصفر",
+    "en": "Wheat — Yellow Rust",
+    "cultural_ar": "أزل الأوراق شديدة الإصابة، وتجنب الري بالرش وقت المساء لتقليل الرطوبة على الورق، واستشر مهندساً قبل اختيار أي علاج.",
+    "cultural_en": "Remove heavily affected leaves, avoid overhead evening irrigation to reduce leaf wetness, and consult an engineer before chemical treatment.",
+    "pesticides": [],
+    "reviewed": false
+  }
+}

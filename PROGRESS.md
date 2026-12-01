@@ -2,25 +2,24 @@
 
 ## Hardware & Environment
 - Local CPU: 13th Gen Intel i9-13900H (20 threads), 15.64 GB RAM
-- Python: `.venv` (Python 3.11.9, PyTorch 2.5.1+cpu, timm 1.0.15, scikit-learn, fastapi/pytest ready)
+- Python: `.venv` (Python 3.11.9, PyTorch 2.5.1+cpu, timm 1.0.15, FastAPI 0.115.6, pytest 8.3.4)
 - GitHub Repo: https://github.com/youssef-bakir/plant-doctor.git
 
-## Completed Checkpoints
+## Completed & In-Progress Checkpoints
 
 ### CP1 (`v0.1`) — Day 1: Data Audit, Deduplication, Feature Extraction
-- Built and ran `notebooks/1_data_and_features.ipynb` on Kaggle GPU (`v5`, `SMOKE=False`, `53.4 min`).
-- Collected `35,621` images (`18,542` PlantWild, `11,227` PlantVillage, `2,552` PlantDoc, `3,300` Natural Images).
-- Dropped `659` `excluded_overlap` images across cross-source dHash groups (`34,962` features extracted -> `data/features.npz`, `data/meta.csv`).
-- Product splits (`keep_for_product`): `33,212` images across `72` classes (`71` diseases + `unknown`); PlantWild 89-class benchmark subset (`keep_for_pw_bench`): `17,977` images; `5,760` thumbnails saved in `models/thumbnails/`.
+- Ran `notebooks/1_data_and_features.ipynb` on Kaggle GPU (`v5`, `SMOKE=False`, `53.4 min`): `35,621` collected -> `659` `excluded_overlap` dropped -> `34,962` in `data/features.npz` (`33,212` `keep_for_product` across `72` classes; `17,977` `keep_for_pw_bench` across `89` classes; `5,760` thumbnails).
 
-### CP2 (`v0.2`) — Day 2: Training, Calibration & Evaluation
-- Added `"How I ran Kaggle"` guide in Egyptian Arabic to `docs/HOW_IT_WORKS.md`.
-- Built and executed `notebooks/2_train_and_evaluate.ipynb` (`SMOKE=False`) locally from pre-extracted features.
-- Selected `ACTIVE_BACKBONES = ['dinov2_l_448', 'dinov2_l_224', 'clip_l_224']` (`val_select` Macro-F1 `0.8646` -> Top-1 `0.8747`).
-- Selected `Blend(MLP+LogReg, w=0.7)` (`val_select` Macro-F1 `0.8789`, Top-1 `0.8854`, Top-3 `0.9633`).
-- Separate test results:
-  - `test_lab` (`1,112` imgs, `38` classes): Top-1 `99.19%`, Macro-F1 `99.20%`, Conformal cov `99.10%`
-  - `test_wild` (`3,798` imgs, `67` classes): Top-1 `83.62%`, Macro-F1 `81.58%`, Conformal cov `84.57%`, `non_plant` rejection `100%`, `other_plant` rejection `60.9%`
-  - `test_external` (`2,552` PlantDoc imgs, `27` classes): Top-1 `70.38%`, Top-3 `92.59%`, Macro-F1 `73.99%`
-- Calibrated conformal prediction (`alpha=0.10`, `q_hat=0.7032` on disjoint `val_cal` `n=1,579` -> `90.12%` cov, avg set `1.01`), pesticide threshold `0.52` (`90.5%` val precision), healthy guard `0.85` (`96.4%` vs `61.5%` on wild), and saved `models/head.joblib`, `models/neighbors.npz` (`5,760` refs), `models/conformal.json`, `models/unknown_threshold.json`, `models/eval_tables.csv`, `models/eval_report.md`.
-- PlantWild 89-class official benchmark (`14,400` official train+val, tested once on `3,577` test): **Top-1 = `80.46%`**, **Macro-F1 = `77.22%`** (vs published MVPDR `76.18%`, Frontiers 2026 Table 3 `DINOv2-L+CLIP-L` `79.87%`, Table 9 `Fusion3` `80.23% ± 0.41%`).
+### CP2 Updated — Cotton & Wheat Merged + Notebook 2 Revised Gates (`90` classes)
+- Merged Kaggle `NB1b v4` (`SMOKE=False`, `165` near-dupes dropped, `5,399` new images across `4` Cotton + `14` Wheat classes, `1,440` thumbnails) -> `40,361` total (`38,611` product across `90` classes).
+- Re-ran `notebooks/2_train_and_evaluate.ipynb` (`SMOKE=False`):
+  - **Winning Product Head:** `MLP(512,ep=24,T=0.85)` on `['dinov2_l_448', 'clip_l_224']` (plus `fast_bundle` `['dinov2_l_224', 'clip_l_224']` for `<= 6s` CPU inference).
+  - **Wild-only Conformal (`alpha=0.10`, `n_cal=1,133` wild):** `q_hat=0.9434`, `prob_cutoff=0.0566`; real coverage: `test_lab` `99.91%` (1.05), `test_wild` `91.84%` (1.39), `test_external` `84.29%` (1.66).
+  - **Wild-only Pesticide Gate (`conf >= 0.72`):** `test_wild` prec `88.38%` (strict `92.36%`, `34.39%` pass), `test_external` prec `71.18%` (strict `75.20%`) -> `ask_engineer_external_flag=True`.
+  - **Closed-set `test_wild_closed` (`n=3,915`, 84 classes):** Top-1 `82.71%`, Top-3 `94.51%`, Macro-F1 `82.08%`, Crop Acc `92.67%`.
+  - **Single-source Cotton+Wheat (`test_wild_single_source`, `n=541`, 18 classes):** Top-1 `86.14%`, Macro-F1 `87.12%`, Crop Acc `97.60%` (reported separately; may be inflated).
+  - **PlantWild 89-class 5-seed official test (`3,577` imgs, `89/89` classes):** `Top-1 = 80.79% ± 0.07%`, `Macro-F1 = 78.08% ± 0.05%` (`beats Fusion3 by >1 std (+0.56 pts)`, vs Frontiers 2026 Table 9 `80.23% ± 0.41%` / p. 11 and MVPDR `76.18%` / p. 5 Table 2 footnote).
+
+### Day 3 (`CP3`, `v0.3`) — Inference Engine, FastAPI & Bilingual Web UI
+- Built `app/ai.py` (loads `models/class_names.json` dynamically, `fast_bundle` CPU warmup `5.318s <= 6.0s`, cosine parity `> 0.99` on `models/check_features.npz`), `app/main.py` (`GET /`, `/api/health`, `/api/labels`, `POST /api/diagnose`, `/thumbnails`), `app/knowledge.json` (`90` classes), and plain RTL/LTR `web/` (`index.html`, `style.css`, `app.js`, `ar.json`, `en.json`).
+- All 13 `pytest` tests passing (`good leaf`, `non-plant`, `blurry`, safety gates, conformal/pesticide/healthy, i18n, knowledge coverage).

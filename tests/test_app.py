@@ -91,6 +91,19 @@ def test_notebook2_structure():
             assert len("".join(prev["source"]).strip()) > 10
 
 
+def test_notebook1b_structure():
+    nb_path = Path(config.BASE_DIR) / "notebooks" / "1b_add_cotton_wheat.ipynb"
+    assert nb_path.exists()
+    nb = json.loads(nb_path.read_text(encoding="utf-8"))
+    cells = nb["cells"]
+    assert len(cells) >= 6
+    first_code = next(c for c in cells if c["cell_type"] == "code")
+    assert "SMOKE =" in "".join(first_code["source"])
+    for idx, cell in enumerate(cells):
+        if cell["cell_type"] == "code":
+            assert idx > 0 and cells[idx - 1]["cell_type"] == "markdown"
+
+
 def test_day2_artifacts():
     import joblib
     import numpy as np
@@ -110,8 +123,10 @@ def test_day2_artifacts():
         assert (models_dir / fn).exists(), f"Missing Day 2 artifact: {fn}"
 
     bundle = joblib.load(models_dir / "head.joblib")
+    cls_names = json.loads((models_dir / "class_names.json").read_text(encoding="utf-8"))
     assert bundle["active_backbones"] == config.ACTIVE_BACKBONES
-    assert len(bundle["class_names"]) == 72
+    assert bundle["class_names"] == cls_names
+    assert len(bundle["class_names"]) >= 72
     assert bundle["pesticide_threshold"] > 0.0
 
     conf = json.loads((models_dir / "conformal.json").read_text(encoding="utf-8"))
@@ -123,11 +138,172 @@ def test_day2_artifacts():
     assert unk["val_select_unknown_auc"] > 0.90
 
     neigh = np.load(models_dir / "neighbors.npz", allow_pickle=True)
-    assert neigh["X"].shape[0] == 5760
+    assert neigh["X"].shape[0] >= 5760
     assert neigh["X"].shape[1] == bundle["feature_dim"]
     for tf in neigh["thumb_file"][:20]:
         assert (config.THUMBNAILS_DIR / str(tf)).exists()
 
     tbl = pd.read_csv(models_dir / "eval_tables.csv")
-    assert "plantwild_89_official_test" in set(tbl["split"])
+    assert any("plantwild_89" in str(s) for s in tbl["split"])
     assert "test_external" in set(tbl["split"])
+
+
+def test_i18n_keys_match():
+    import re
+    ar = json.loads((Path(config.WEB_DIR) / "ar.json").read_text(encoding="utf-8"))
+    en = json.loads((Path(config.WEB_DIR) / "en.json").read_text(encoding="utf-8"))
+    assert set(ar.keys()) == set(en.keys())
+    assert len(ar) >= 20
+    assert "single_source_note" in ar
+    assert "conformal_note" in ar
+    html = (Path(config.WEB_DIR) / "index.html").read_text(encoding="utf-8")
+    for k in re.findall(r'data-i18n="([^"]+)"', html):
+        assert k in ar, f"Missing HTML i18n key {k}"
+    app_js = (Path(config.WEB_DIR) / "app.js").read_text(encoding="utf-8")
+    assert "innerHTML" not in app_js
+
+
+def test_knowledge_covers_active_classes():
+    cls_names = json.loads((Path(config.MODELS_DIR) / "class_names.json").read_text(encoding="utf-8"))
+    know = json.loads(Path(config.KNOWLEDGE_PATH).read_text(encoding="utf-8"))
+    for c in cls_names:
+        assert c in know, f"Missing knowledge entry for {c}"
+        assert know[c]["ar"] and know[c]["en"]
+
+
+def test_api_labels_and_validation_no_weights(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import ai, main
+
+    # Avoid reloading heavy ViT weights when testing static/validation endpoints fast.
+    cls_names = json.loads((Path(config.MODELS_DIR) / "class_names.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(ai, "load_ai_models", lambda: ai.STATE)
+    monkeypatch.setitem(ai.STATE, "loaded", True)
+    monkeypatch.setitem(ai.STATE, "class_names", cls_names)
+    monkeypatch.setitem(ai.STATE, "knowledge", json.loads(Path(config.KNOWLEDGE_PATH).read_text(encoding="utf-8")))
+
+    with TestClient(main.app) as client:
+        r_home = client.get("/")
+        assert r_home.status_code == 200
+        r_ar = client.get("/static/ar.json")
+        assert r_ar.status_code == 200
+        r_lbl = client.get("/api/labels")
+        assert r_lbl.status_code == 200
+        assert len(r_lbl.json()["labels"]) == len(cls_names)
+        # Reject invalid image bytes cleanly without stack trace
+        r_bad = client.post("/api/diagnose", files={"file": ("bad.jpg", b"not-an-image", "image/jpeg")})
+        assert r_bad.status_code == 200
+        assert r_bad.json()["status"] == "invalid_image"
+
+        # Reject too-small (<64px) and blurry uniform images cleanly
+        import io
+        from PIL import Image
+        buf_small = io.BytesIO()
+        Image.new("RGB", (32, 32), (80, 140, 70)).save(buf_small, format="JPEG")
+        r_sm = client.post("/api/diagnose", files={"file": ("small.jpg", buf_small.getvalue(), "image/jpeg")})
+        assert r_sm.status_code == 200
+        assert r_sm.json()["status"] == "too_small"
+
+        buf_blur = io.BytesIO()
+        Image.new("RGB", (256, 256), (90, 130, 80)).save(buf_blur, format="JPEG")
+        r_bl = client.post("/api/diagnose", files={"file": ("blur.jpg", buf_blur.getvalue(), "image/jpeg")})
+        assert r_bl.status_code == 200
+        assert r_bl.json()["status"] == "blurry"
+
+
+def test_check_features_cosine_parity():
+    import io
+    import numpy as np
+    from PIL import Image
+    from app import ai
+
+    chk_path = Path(config.MODELS_DIR) / "check_features.npz"
+    assert chk_path.exists()
+    chk = np.load(chk_path, allow_pickle=True)
+    ai.ensure_loaded()
+    for i in range(len(chk["sample_names"])):
+        raw = bytes.fromhex(str(chk["sample_bytes_hex"][i]))
+        with Image.open(io.BytesIO(raw)) as im:
+            vecs = ai.extract_backbone_vectors(im.convert("RGB"), ai.STATE["active_backbones"])
+        for bk in ai.STATE["active_backbones"]:
+            a = vecs[bk]
+            b = chk[f"X_{bk}"][i]
+            cos = float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+            assert cos > 0.99, f"Sample {i} {bk} cosine={cos:.4f} <= 0.99"
+
+
+def test_api_diagnose_end_to_end_demo():
+    import numpy as np
+    from fastapi.testclient import TestClient
+    from app import main
+
+    chk = np.load(Path(config.MODELS_DIR) / "check_features.npz", allow_pickle=True)
+    good_leaf = bytes.fromhex(str(chk["sample_bytes_hex"][0]))
+    non_plant = bytes.fromhex(str(chk["sample_bytes_hex"][3]))
+
+    with TestClient(main.app) as client:
+        r_h = client.get("/api/health")
+        assert r_h.status_code == 200
+        assert r_h.json()["model_loaded"] is True
+
+        r_ok = client.post("/api/diagnose", files={"file": ("leaf.jpg", good_leaf, "image/jpeg")})
+        assert r_ok.status_code == 200
+        d_ok = r_ok.json()
+        assert d_ok["status"] == "ok"
+        assert d_ok["predicted_label"] != "unknown"
+        assert len(d_ok["conformal_set"]) >= 1
+        assert len(d_ok["neighbors"]) == 3
+        thumb_res = client.get(d_ok["neighbors"][0]["thumb_url"])
+        assert thumb_res.status_code == 200
+
+        r_unk = client.post("/api/diagnose", files={"file": ("nat.jpg", non_plant, "image/jpeg")})
+        assert r_unk.status_code == 200
+        d_unk = r_unk.json()
+        assert d_unk["status"] == "unknown"
+        assert d_unk["predicted_label"] == "unknown"
+        assert d_unk["neighbors"] == []
+
+
+def test_safety_gates_conformal_pesticide_healthy(monkeypatch):
+    import io
+    import numpy as np
+    from PIL import Image
+    from app import ai
+
+    # Create a sharp synthetic texture so blur filter passes in 1ms.
+    rng = np.random.default_rng(7)
+    arr = rng.integers(30, 220, (128, 128, 3), dtype=np.uint8)
+    buf = io.BytesIO()
+    Image.fromarray(arr).save(buf, format="JPEG")
+    sharp_bytes = buf.getvalue()
+
+    cls = ["apple___healthy", "apple___apple_scab", "unknown"]
+    monkeypatch.setitem(ai.STATE, "loaded", True)
+    monkeypatch.setitem(ai.STATE, "class_names", cls)
+    monkeypatch.setitem(ai.STATE, "active_backbones", ["dinov2_l_224"])
+    monkeypatch.setitem(ai.STATE, "conformal", {"alpha": 0.10, "prob_cutoff": 0.15})
+    monkeypatch.setitem(ai.STATE, "unknown", {"unknown_class_idx": 2, "max_known_prob_threshold": 0.30})
+    monkeypatch.setitem(ai.STATE, "head", {"pesticide_threshold": 0.85, "artifact": {"kind": "mock"}})
+    monkeypatch.setitem(ai.STATE, "neighbors", {"X": np.ones((1, 8), dtype=np.float16), "image_id": np.array(["id1"]), "label": np.array(["apple___apple_scab"]), "thumb_file": np.array(["x.jpg"])})
+    monkeypatch.setitem(ai.STATE, "neighbor_feat_slices", None)
+    monkeypatch.setattr(ai, "extract_backbone_vectors", lambda im, bks: {"dinov2_l_224": np.ones(8, dtype=np.float32)})
+
+    # 1) Healthy below 0.85 -> uncertain_healthy
+    monkeypatch.setitem(ai.STATE, "ask_engineer_external_flag", False)
+    monkeypatch.setattr(ai, "_predict_artifact", lambda art, feat: np.array([[0.72, 0.20, 0.08]], dtype=np.float32))
+    r1 = ai.diagnose_image_bytes(sharp_bytes)
+    assert r1["status"] == "uncertain_healthy"
+    assert r1["ask_engineer"] is True
+
+    # 2) Disease with 2 classes in conformal set -> show_pesticide blocked even if external flag False
+    monkeypatch.setattr(ai, "_predict_artifact", lambda art, feat: np.array([[0.16, 0.83, 0.01]], dtype=np.float32))
+    r2 = ai.diagnose_image_bytes(sharp_bytes)
+    assert r2["status"] == "ok" and len(r2["conformal_set"]) == 2
+    assert r2["show_pesticide"] is False
+
+    # 3) Single-class conformal + high conf, BUT ask_engineer_external_flag=True -> still asks engineer
+    monkeypatch.setitem(ai.STATE, "ask_engineer_external_flag", True)
+    monkeypatch.setattr(ai, "_predict_artifact", lambda art, feat: np.array([[0.05, 0.93, 0.02]], dtype=np.float32))
+    r3 = ai.diagnose_image_bytes(sharp_bytes)
+    assert r3["show_pesticide"] is True
+    assert r3["ask_engineer"] is True

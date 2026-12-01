@@ -17,7 +17,7 @@ DOCS_DIR = BASE_DIR / "docs"
 DB_PATH = DATA_DIR / "plant_doctor.db"
 THUMBNAILS_DIR = MODELS_DIR / "thumbnails"
 KNOWLEDGE_PATH = BASE_DIR / "app" / "knowledge.json"
-MODEL_VERSION = "v0.2-cp2"
+MODEL_VERSION = "v0.3-cp3"
 
 # Keep backbone identifiers identical between Notebook 1 and app/ai.py.
 BACKBONES = {
@@ -44,8 +44,10 @@ BACKBONES = {
 }
 
 # Final active backbones chosen by Notebook 2 on val_select (multi-scale DINOv2-L + CLIP-L).
-ACTIVE_BACKBONES = ["dinov2_l_448", "dinov2_l_224", "clip_l_224"]
-FAST_BACKBONES = ["dinov2_b_224", "clip_l_224"]
+ACTIVE_BACKBONES = ["dinov2_l_448", "clip_l_224"]
+FAST_BACKBONES = ["dinov2_l_224", "clip_l_224"]
+# Switch to 224px-only pair on CPU so per-photo latency stays <= 6.0s (Section 6.7).
+USE_FAST_CPU_BACKBONES = True
 MAX_INFERENCE_SECONDS = 6.0
 
 # Dataset caps and split rules (Section 5).
