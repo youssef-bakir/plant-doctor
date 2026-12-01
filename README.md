@@ -1,0 +1,48 @@
+# Plant Doctor (طبيب النبات)
+
+Bilingual (Arabic RTL / English LTR) plant leaf disease diagnosis, conformal prediction guarantees, soil crop advisor, and farmer-engineer consultation web app built for an academic graduation project.
+
+## How to Run (Clean Clone)
+
+1. Install Python 3.11 and create a virtual environment:
+   ```powershell
+   py -3.11 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
+2. Place trained artifacts from Kaggle notebooks into `models/` (not tracked in git).
+3. Start the web app (available once Day 3-4 routes are added):
+   ```powershell
+   uvicorn app.main:app --reload
+   ```
+4. Run tests:
+   ```powershell
+   pytest
+   ```
+
+## Project Files
+
+- `PROJECT_SPEC.md` — Single source of truth specifying product, data, AI, security, and schedule.
+- `PROGRESS.md` — Live checkpoint tracker so any session can resume cleanly.
+- `config.py` — Central paths, backbone names, crop list, thresholds, and local secret management.
+- `requirements.txt` — Pinned Python 3.11 packages for app, notebooks, and tests.
+- `notebooks/1_data_and_features.ipynb` — Kaggle notebook that cleans, deduplicates (dHash), splits, and extracts frozen foundation features once.
+- `notebooks/2_train_and_evaluate.ipynb` — Trains classification heads, conformal calibrator, kNN reference index, and PlantWild benchmark (Day 2).
+- `notebooks/3_soil_model.ipynb` — Trains soil crop recommendation model (Day 5).
+- `app/main.py` — FastAPI server routes (Days 3-5).
+- `app/ai.py` — Local feature extraction, prediction, conformal sets, and nearest-photo search matching Notebook 1 (Day 3).
+- `app/db.py` — Plain `sqlite3` tables and parameterized queries for users, scans, consultations, messages, and soil analyses (Day 4).
+- `app/knowledge.json` — Verified bilingual disease info and active-ingredient guidance with sources (Day 5).
+- `web/` — Plain HTML/CSS/JS frontend (`index.html`, `login.html`, `cases.html`, `expert.html`, `style.css`, `app.js`, `ar.json`, `en.json`) (Days 3-5).
+- `tests/test_app.py` — Automated pytest suite including feature parity and security checks (Days 3-6).
+- `docs/` — Architecture guide (`HOW_IT_WORKS.md`), viva questions (`VIVA_QA.md`), and academic report (`REPORT.md`) (Day 6).
+
+## Data Sources & Licenses (Academic / Non-Commercial Use)
+
+- **PlantVillage** (`abdallahalidev/plantvillage-dataset` on Kaggle, original `color/` subset only) — **CC BY-NC-SA 4.0**.
+- **PlantWild v1** (`uqtwei2/PlantWild` on Hugging Face, `plantwild.zip`) — **CC BY-NC-ND 4.0** (non-commercial, academic use; no derivative redistribution of the dataset).
+- **PlantDoc** (`abdulhasibuddin/plant-doc-dataset` on Kaggle / `pratikkayal/PlantDoc-Dataset` on GitHub) — **CC BY 4.0** (used strictly as an external test set).
+- **Natural Images** (`prasunroy/natural-images` on Kaggle, 6 non-plant classes only) — **CC BY-NC-SA 4.0**.
+- *(Optional skipped for scope)* **PlantSeg** (`weitianqi/plantseg`) — **CC BY-NC-ND 4.0**.
+
+> Note: In real-world deployment, agricultural engineer accounts would undergo formal credential verification; in this academic demo, engineers are promoted via `python app/db.py make-engineer <username>`.

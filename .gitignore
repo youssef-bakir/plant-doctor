@@ -1,0 +1,21 @@
+# Virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Large binaries, datasets, models, uploads, and local secrets
+models/
+data/
+uploads/
+kaggle_tmp/
+tmp/
+*.db
+*.sqlite
+*.sqlite3
+*.npz
+*.npy
+*.joblib
+.env
