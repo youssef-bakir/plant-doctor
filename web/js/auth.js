@@ -1,4 +1,4 @@
-/* What it does: Handles farmer/engineer registration, login, logout, and account deletion. */
+/* What it does: Farmer/engineer registration, login, logout, and account deletion. */
 (function () {
   function renderAuthState() {
     const user = PD.state.user;
@@ -48,24 +48,16 @@
         return;
       }
       const u = data.user;
-      if (u.role === "admin") {
-        window.location.href = "/admin.html";
-      } else if (u.role === "engineer" && u.engineer_status === "approved") {
-        window.location.href = "/expert.html";
-      } else if (u.role === "engineer") {
-        PD.state.user = u;
-        renderAuthState();
-      } else {
-        window.location.href = "/cases.html";
-      }
+      if (u.role === "admin") window.location.href = "/admin.html";
+      else if (u.role === "engineer") window.location.href = "/expert.html";
+      else window.location.href = "/cases.html";
     });
 
     document.getElementById("regBtn").addEventListener("click", async () => {
       const err = document.getElementById("regErr");
       err.classList.add("hidden");
-      const role = roleSel.value;
       const resp = await PD.postJson("/api/auth/register", {
-        role: role,
+        role: roleSel.value,
         username: document.getElementById("regUser").value,
         full_name: document.getElementById("regName").value,
         credential_note: document.getElementById("regCred").value,
@@ -80,11 +72,8 @@
         return;
       }
       PD.state.user = data.user;
-      if (data.user.role === "engineer") {
-        renderAuthState();
-      } else {
-        window.location.href = "/cases.html";
-      }
+      if (data.user.role === "engineer") window.location.href = "/expert.html";
+      else window.location.href = "/cases.html";
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {

@@ -1,0 +1,15 @@
+{
+  "apple": {"ar": "التفاح", "en": "Apple"},
+  "banana": {"ar": "الموز", "en": "Banana"},
+  "chickpea": {"ar": "الحمص", "en": "Chickpea"},
+  "cotton": {"ar": "القطن", "en": "Cotton"},
+  "grapes": {"ar": "العنب", "en": "Grapes"},
+  "lentil": {"ar": "العدس", "en": "Lentil"},
+  "maize": {"ar": "الذرة الشامية", "en": "Maize (Corn)"},
+  "mango": {"ar": "المانجو", "en": "Mango"},
+  "muskmelon": {"ar": "الشمام (الكانتلوب)", "en": "Muskmelon"},
+  "orange": {"ar": "البرتقال", "en": "Orange"},
+  "pomegranate": {"ar": "الرمان", "en": "Pomegranate"},
+  "rice": {"ar": "الأرز", "en": "Rice"},
+  "watermelon": {"ar": "البطيخ", "en": "Watermelon"}
+}

@@ -10,13 +10,12 @@
 4. Keep 3 test images ready: (a) clear diseased leaf, (b) non-plant photo (car/cat), (c) blurry/uniform photo.
 
 ## Minute-by-Minute Walkthrough
-- **0:00 – 1:30 | Leaf Diagnosis & Safety Gates (Browser 1 `/`):**
-  - Toggle AR/EN (`English` / `العربية`) to show RTL/LTR switching.
-  - Upload **blurry photo** -> instant `< 50ms` `blurry` rejection before ViT runs.
-  - Upload **non-plant photo** -> `unknown` rejection (`AUC = 0.9786`).
-  - Upload **clear diseased leaf** -> `~9s` loading message, shows disease prediction, **90% Conformal Candidate Set**, **Top-3**, **3 Similar Reference Thumbnails**, **Pesticide Gate** (with Egypt APC registration warning), and **Ask an engineer** form.
+- **0:00 – 1:30 | Landing & Leaf Diagnosis (`/` -> `/diagnose.html`):**
+  - Show the 3D Nile botanical hero (`three.min.js`), toggle AR/EN and Light/Dark mode.
+  - Open `/diagnose.html`, upload **blurry photo** -> instant `blurry` card; upload **non-plant photo** -> `unknown` card.
+  - Upload **clear diseased leaf** -> animated scan beam, confidence ring, localized top-3 chips, reference thumbnails, `Symptoms/Care/Treatment` tabs (with Egypt registration warning), and collapsed technical conformal details.
 - **1:30 – 3:30 | 2-Browser Farmer + Admin + Engineer Flow:**
-  - In Browser 1 (`/login.html`), register farmer `demo_farmer`, return to `/`, check consent, and submit consultation.
+  - In Browser 1 (`/login.html`), register farmer `demo_farmer`, open `/diagnose.html`, check consent, and submit consultation.
   - In Browser 2 (`/login.html`), register engineer `demo_eng` with credentials -> show `pending` lock (`403` on `/expert.html`).
   - Run `.\.venv\Scripts\python.exe app/db.py make-admin <admin_user>` (or use pre-created admin), sign in on `/admin.html`, approve `demo_eng` (show `audit_logs`).
   - Refresh Browser 2 on `/expert.html` -> claim case, send chat message (appears in Browser 1 via 5s polling), submit final verdict, and click **Export Labeled Cases CSV**.

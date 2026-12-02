@@ -1,62 +1,98 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Plant Doctor — Admin</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/css/fonts.css">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/pages.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand" data-i18n="app_title">طبيب النبات الذكي</div>
-    <nav class="nav-links">
-      <a href="/" data-i18n="nav_diagnose">تشخيص الورقة</a>
-      <a href="/soil.html" data-i18n="nav_soil">مستشار التربة</a>
-      <a href="/cases.html" data-i18n="nav_cases">استشاراتي</a>
-      <a href="/expert.html" data-i18n="nav_expert">لوحة المهندس</a>
-      <a href="/admin.html" class="active" data-i18n="nav_admin">الإدارة</a>
-      <a href="/login.html" data-i18n="nav_login">الحساب</a>
-      <button type="button" id="langToggle" class="btn-lang" data-i18n="lang_switch">English</button>
-    </nav>
-  </header>
-
-  <main class="container">
-    <section id="adminDenied" class="card hidden">
-      <p class="alert alert-danger" data-i18n="err_forbidden"></p>
-      <a href="/login.html" class="btn btn-primary" data-i18n="btn_login"></a>
-    </section>
-
-    <section id="adminContent" class="hidden">
-      <div class="card">
-        <h1 data-i18n="admin_title"></h1>
-        <div id="adminCounts" class="stats-grid"></div>
-        <div class="form-field">
-          <input type="text" id="adminReason" data-i18n-placeholder="admin_reason_placeholder">
+    <div class="topbar-inner">
+      <a href="/admin.html" class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 21c0-6 4-10 9-12-2 6-5 10-9 12zM12 21c0-5-3.5-8.5-8-10 1.5 5 4.2 8.2 8 10zM12 21V9"/>
+        </svg>
+        <span data-i18n="app_title">طبيب النبات الذكي</span>
+      </a>
+      <button type="button" id="navBurger" class="nav-toggle" data-i18n="menu_toggle">القائمة</button>
+      <div id="navDrawer" class="nav-drawer">
+        <nav id="navLinks" class="nav-links"></nav>
+        <div class="nav-tools">
+          <button type="button" id="langToggle" class="tool-btn" data-i18n="lang_switch">English</button>
+          <button type="button" id="themeToggle" class="tool-btn" data-i18n="theme_dark">ليلي</button>
+          <button type="button" id="motionToggle" class="tool-btn" data-i18n="motion_reduce">تقليل الحركة</button>
         </div>
       </div>
+    </div>
+  </header>
 
-      <div class="card">
-        <h2 data-i18n="admin_pending_title"></h2>
-        <div id="pendingList"></div>
-      </div>
+  <main class="page-main">
+    <div class="container">
+      <section id="adminDenied" class="card hidden">
+        <p class="alert alert-danger" data-i18n="err_forbidden"></p>
+        <a href="/login.html" class="btn btn-primary" data-i18n="btn_login"></a>
+      </section>
 
-      <div class="card">
-        <h2 data-i18n="admin_users_title"></h2>
-        <table class="data-table">
-          <tbody id="usersBody"></tbody>
-        </table>
-      </div>
+      <section id="adminContent" class="hidden">
+        <div class="card">
+          <h1 data-i18n="admin_title"></h1>
+          <div id="adminCounts" class="stats-grid"></div>
+        </div>
 
-      <div class="card">
-        <h2 data-i18n="admin_audit_title"></h2>
-        <table class="data-table">
-          <tbody id="auditBody"></tbody>
-        </table>
-      </div>
-    </section>
+        <div class="card">
+          <h2 data-i18n="admin_pending_title"></h2>
+          <div id="pendingList" class="grid-2"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-block-end:0.75rem">
+            <h2 data-i18n="admin_users_title" style="margin:0"></h2>
+            <input type="search" id="userSearch" style="max-inline-size:280px;padding:0.5rem 0.75rem;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface-elevated);color:var(--ink)" data-i18n-placeholder="search_users">
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <tbody id="usersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="admin_audit_title"></h2>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <script src="/static/common.js"></script>
-  <script src="/static/admin.js"></script>
+  <div id="adminModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <h2 id="adminModalTitle"></h2>
+      <div class="form-field">
+        <input type="text" id="adminReasonInput" data-i18n-placeholder="admin_reason_placeholder">
+      </div>
+      <div class="chips">
+        <button type="button" id="adminModalConfirm" class="btn btn-primary"></button>
+        <button type="button" id="adminModalCancel" class="btn btn-secondary" data-i18n="cam_close"></button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong data-i18n="footer_credits"></strong></div>
+      <div class="footer-links"><a href="/about.html" data-i18n="nav_about"></a></div>
+    </div>
+  </footer>
+
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/admin.js"></script>
 </body>
 </html>

@@ -1,0 +1,2 @@
+# Dev-only browser visual QA dependency (not required to run the app or pytest)
+playwright==1.52.0

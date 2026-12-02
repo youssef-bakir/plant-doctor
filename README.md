@@ -56,3 +56,10 @@ Bilingual (Arabic RTL / English LTR) plant leaf disease diagnosis, conformal pre
 - *(Optional skipped for scope)* **PlantSeg** (`weitianqi/plantseg`) — **CC BY-NC-ND 4.0**.
 
 > Note: In real-world deployment, agricultural engineer accounts undergo formal syndicate/credential verification; in this academic demo, engineers register as `pending` with credentials and are approved in-site by an `admin` promoted via `.\.venv\Scripts\python.exe app/db.py make-admin <username>`.
+
+
+## Bundled Frontend Assets & Licenses (100% Offline)
+
+- **Three.js (`web/vendor/three.min.js`, v0.147.0)** — **MIT License** (see `web/vendor/THREE_LICENSE.txt`).
+- **Arabic & Latin Webfonts (`web/fonts/*.woff2`, Arabic & Latin subsets):** `Reem Kufi`, `IBM Plex Sans Arabic`, `Fraunces`, `DM Sans` — **SIL Open Font License 1.1 (OFL-1.1)**.
+- **Visual QA Screenshots & Dev Tooling:** Final multi-viewport screenshots live in `docs/screens/`; `playwright` is isolated in `requirements-dev.txt` (dev-only, not required to run the app).

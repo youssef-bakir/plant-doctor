@@ -1,4 +1,4 @@
-/* What it does: Engineer dashboard stats, case claiming, 5s polling chat, and verdict submission. */
+/* What it does: Engineer dashboard stats bars, case queue cards, 5s polling chat, and verdict dialog. */
 (function () {
   let queue = [];
   let activeId = null;
@@ -27,17 +27,23 @@
     document.getElementById("statTop1").textContent = Math.round(s.top1_agreement_rate * 100) + "%";
     document.getElementById("statTop3").textContent = Math.round(s.top3_agreement_rate * 100) + "%";
 
-    const tbody = document.getElementById("perDiseaseBody");
-    tbody.textContent = "";
+    const bars = document.getElementById("agreementBars");
+    bars.textContent = "";
     (s.per_disease || []).forEach((row) => {
-      const tr = document.createElement("tr");
-      const td1 = document.createElement("td");
-      td1.textContent = PD.displayLabel(row.label);
-      const td2 = document.createElement("td");
-      td2.textContent = row.cases + " | Top-1: " + Math.round(row.top1_rate * 100) + "%";
-      tr.appendChild(td1);
-      tr.appendChild(td2);
-      tbody.appendChild(tr);
+      const wrap = document.createElement("div");
+      wrap.style.marginBlockEnd = "0.55rem";
+      const lbl = document.createElement("div");
+      lbl.className = "muted";
+      lbl.textContent = PD.displayLabel(row.label) + " (" + row.cases + ") — Top-1: " + Math.round(row.top1_rate * 100) + "%";
+      const track = document.createElement("div");
+      track.className = "bar-track";
+      const fill = document.createElement("div");
+      fill.className = "bar-fill";
+      fill.style.inlineSize = Math.round(row.top1_rate * 100) + "%";
+      track.appendChild(fill);
+      wrap.appendChild(lbl);
+      wrap.appendChild(track);
+      bars.appendChild(wrap);
     });
   }
 
@@ -45,44 +51,59 @@
     const qEl = document.getElementById("expertQueue");
     qEl.textContent = "";
     queue.forEach((c) => {
-      const item = document.createElement("div");
-      item.className = "case-item" + (c.id === activeId ? " selected" : "");
+      const card = document.createElement("div");
+      card.className = "case-item" + (c.id === activeId ? " selected" : "");
+      card.style.display = "flex";
+      card.style.gap = "0.65rem";
+      card.style.alignItems = "center";
+
+      const thumb = document.createElement("img");
+      thumb.src = "/api/consults/" + c.id + "/image";
+      thumb.alt = "leaf";
+      thumb.style.inlineSize = "56px";
+      thumb.style.blockSize = "56px";
+      thumb.style.objectFit = "cover";
+      thumb.style.borderRadius = "8px";
+
+      const info = document.createElement("div");
       const title = document.createElement("strong");
       const pred = (c.ai_result && c.ai_result.predicted_label) || "unknown";
       title.textContent = "#" + c.id + " (" + c.farmer_username + ") — " + PD.displayLabel(pred);
       const meta = document.createElement("div");
       meta.className = "muted";
-      const stText = PD.state.strings["case_status_" + c.status] || c.status;
-      meta.textContent = stText + " | " + c.created_at;
-      item.appendChild(title);
-      item.appendChild(meta);
-      item.addEventListener("click", () => selectCase(c.id));
-      qEl.appendChild(item);
+      meta.textContent = (PD.state.strings["case_status_" + c.status] || c.status) + " · " + String(c.created_at).slice(0, 10);
+      info.appendChild(title);
+      info.appendChild(meta);
+
+      card.appendChild(thumb);
+      card.appendChild(info);
+      card.addEventListener("click", () => selectCase(c.id));
+      qEl.appendChild(card);
     });
   }
 
   async function pollMessages(reset) {
     if (!activeId) return;
     const chatBox = document.getElementById("expChatBox");
-    if (reset) {
-      lastMsgId = 0;
-      chatBox.textContent = "";
-    }
+    if (reset) { lastMsgId = 0; chatBox.textContent = ""; }
     const resp = await fetch("/api/consults/" + activeId + "/messages?after=" + lastMsgId);
     if (!resp.ok) return;
-    const data = await resp.json();
-    (data.messages || []).forEach((m) => {
+    const msgs = (await resp.json()).messages || [];
+    msgs.forEach((m) => {
       lastMsgId = Math.max(lastMsgId, m.id);
-      const row = document.createElement("div");
-      row.className = "msg-row " + m.sender_role;
-      const head = document.createElement("strong");
-      head.textContent = m.sender_username + ": ";
-      const body = document.createElement("span");
+      const b = document.createElement("div");
+      const isMine = PD.state.user && m.sender_id === PD.state.user.id;
+      b.className = "msg-bubble" + (isMine ? " mine" : "");
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = m.sender_username + " · " + String(m.created_at).slice(11, 16);
+      const body = document.createElement("div");
       body.textContent = m.text;
-      row.appendChild(head);
-      row.appendChild(body);
-      chatBox.appendChild(row);
+      b.appendChild(meta);
+      b.appendChild(body);
+      chatBox.appendChild(b);
     });
+    if (msgs.length) chatBox.scrollTop = chatBox.scrollHeight;
   }
 
   async function selectCase(cid) {
@@ -106,13 +127,9 @@
       top3El.appendChild(chip);
     });
 
-    const claimBtn = document.getElementById("claimBtn");
-    const vForm = document.getElementById("verdictForm");
-    claimBtn.classList.toggle("hidden", c.status !== "open");
-    vForm.classList.toggle("hidden", c.status === "closed");
-    if (pred && PD.state.labelMap[pred]) {
-      document.getElementById("verdictSelect").value = pred;
-    }
+    document.getElementById("claimBtn").classList.toggle("hidden", c.status !== "open");
+    document.getElementById("openVerdictModalBtn").classList.toggle("hidden", c.status === "closed");
+    if (pred && PD.state.labelMap[pred]) document.getElementById("verdictSelect").value = pred;
 
     await pollMessages(true);
     if (pollTimer) clearInterval(pollTimer);
@@ -134,14 +151,13 @@
       loadStats();
     });
 
-    if (!PD.state.user || PD.state.user.role !== "engineer" || PD.state.user.engineer_status !== "approved") {
-      const denied = document.getElementById("expertDenied");
-      denied.classList.remove("hidden");
-      if (PD.state.user && PD.state.user.role === "engineer") {
-        const p = denied.querySelector("p");
-        p.textContent = PD.state.user.engineer_status === "pending"
+    const u = PD.state.user;
+    if (!u || u.role !== "engineer" || u.engineer_status !== "approved") {
+      document.getElementById("expertDenied").classList.remove("hidden");
+      if (u && u.role === "engineer") {
+        document.getElementById("expertDeniedMsg").textContent = u.engineer_status === "pending"
           ? PD.state.strings.engineer_pending_msg
-          : (PD.state.strings.engineer_rejected_msg + ": " + (PD.state.user.rejection_reason || "-"));
+          : (PD.state.strings.engineer_rejected_msg + ": " + (u.rejection_reason || "-"));
       }
       return;
     }
@@ -154,10 +170,14 @@
     document.getElementById("claimBtn").addEventListener("click", async () => {
       if (!activeId) return;
       const resp = await PD.postJson("/api/consults/" + activeId + "/claim", {});
-      if (resp.ok) {
-        await loadQueue();
-        await selectCase(activeId);
-      }
+      if (resp.ok) { await loadQueue(); await selectCase(activeId); }
+    });
+
+    document.getElementById("openVerdictModalBtn").addEventListener("click", () => {
+      document.getElementById("verdictModal").classList.remove("hidden");
+    });
+    document.getElementById("closeVerdictBtn").addEventListener("click", () => {
+      document.getElementById("verdictModal").classList.add("hidden");
     });
 
     document.getElementById("expSendBtn").addEventListener("click", async () => {
@@ -165,10 +185,7 @@
       const inp = document.getElementById("expChatInput");
       if (!inp.value.trim()) return;
       const resp = await PD.postJson("/api/consults/" + activeId + "/messages", { text: inp.value });
-      if (resp.ok) {
-        inp.value = "";
-        await pollMessages(false);
-      }
+      if (resp.ok) { inp.value = ""; await pollMessages(false); }
     });
 
     document.getElementById("submitVerdictBtn").addEventListener("click", async () => {
@@ -179,6 +196,7 @@
       });
       if (resp.ok) {
         document.getElementById("verdictNoteInput").value = "";
+        document.getElementById("verdictModal").classList.add("hidden");
         await Promise.all([loadStats(), loadQueue()]);
         await selectCase(activeId);
       }

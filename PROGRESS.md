@@ -42,3 +42,9 @@
 - Added Egypt local-registration warning in `web/ar.json`, `web/en.json`, `web/index.html`, and `"very clean, origin unclear"` wording on `/soil.html`.
 - Completed `docs/REPORT.md` (abstract, intro, related work with PlantVillage/PlantDoc/PlantWild/Frontiers 2026/Plantix/Conformal citations, method, results tables, 47-row pesticide URL table + uncovered classes, limitations, conclusion).
 - Finished `docs/HOW_IT_WORKS.md` with Arabic/English Glossary, created `docs/VIVA_QA.md` (one-page 8-number cheat sheet + 42 Viva Q&As), `docs/DEMO_SCRIPT.md` (5-minute demo + fallbacks), and polished `README.md`.
+
+
+### UI/UX Overhaul (`v1.1`) — Nile Field Design, Offline Fonts, 3D Hero & Visual QA
+- Redesigned all pages (`web/css/{fonts,tokens,components,pages}.css`, `web/js/*.js`) with Nile Field palette, real dark mode, reduced-motion switch, locally bundled `.woff2` OFL fonts (`Reem Kufi`, `IBM Plex Sans Arabic`, `Fraunces`, `DM Sans`), and local MIT `three.min.js` 3D leaf hero.
+- Added role-aware nav & redirects, `/diagnose.html` (camera modal + `capture="environment"` + drop/paste + scan beam + localized top-3 + tabbed care/treatment + collapsed details), messenger chat with sound cue & history timeline on `/cases.html`, queue cards + CSS stats bars on `/expert.html`, approval dialog + user search on `/admin.html`, localized soil crop cards on `/soil.html`, and `/about.html`.
+- Verified visually via dev-only Playwright Chromium (`requirements-dev.txt`) at `390/768/1440px`, Arabic RTL & English LTR, Light & Dark modes (`docs/screens/`).

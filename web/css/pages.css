@@ -1,0 +1,398 @@
+/* What it does: Page-specific layouts for landing 3D hero, diagnosis scanner, messenger chat, dashboard, and soil advisor. */
+
+/* Landing Hero */
+.hero-wrap {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% 20%, rgba(217, 149, 24, 0.14), transparent 55%),
+              linear-gradient(155deg, var(--nile-deep) 0%, #144937 65%, #1c5b43 100%);
+  color: #f7f1e3;
+  border-block-end: 1px solid var(--border);
+}
+
+.hero-inner {
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  padding-block: 3rem 3.5rem;
+  padding-inline: 1rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+  align-items: center;
+}
+
+@media (min-width: 860px) {
+  .hero-inner {
+    grid-template-columns: 1.15fr 0.85fr;
+    padding-block: 4rem 4.5rem;
+  }
+}
+
+.hero-copy h1 {
+  color: #f7f1e3;
+  font-size: clamp(1.9rem, 4vw, 3.1rem);
+  margin-block-end: 0.85rem;
+}
+
+.hero-copy p {
+  color: #e4dcc8;
+  font-size: 1.06rem;
+  max-inline-size: 56ch;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 1.3rem;
+}
+
+.hero-stage {
+  position: relative;
+  min-block-size: 310px;
+  block-size: clamp(290px, 38vw, 410px);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(247, 241, 227, 0.2);
+  background: radial-gradient(circle at center, rgba(240, 179, 54, 0.16), rgba(11, 36, 26, 0.45));
+  overflow: hidden;
+}
+
+.hero-stage canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.hero-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.hero-fallback svg {
+  inline-size: 180px;
+  block-size: 180px;
+  color: var(--marigold);
+  opacity: 0.9;
+  animation: leafFloat 5s ease-in-out infinite;
+}
+
+@keyframes leafFloat {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+.section-block {
+  padding-block: 2.25rem;
+}
+
+.section-head {
+  margin-block-end: 1.25rem;
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  background: var(--marigold);
+  color: #16221a;
+  font-weight: 800;
+  margin-block-end: 0.6rem;
+}
+
+/* Under-the-hood strip & Crop grid */
+.hood-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.hood-node {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.95rem;
+  border-block-start: 3px solid var(--nile);
+}
+
+.crop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.6rem;
+}
+
+.crop-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding-block: 0.55rem;
+  padding-inline: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  margin-block-end: 0.65rem;
+}
+
+.faq-item summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Diagnosis Capture & Scanner Animation */
+.drop-zone {
+  border: 2px dashed var(--nile);
+  border-radius: var(--radius-md);
+  background: var(--nile-soft);
+  padding: 1.5rem;
+  text-align: center;
+  transition: border-color var(--tr-fast), background-color var(--tr-fast);
+}
+
+.drop-zone.drag-over {
+  border-color: var(--marigold);
+  background: var(--marigold-soft);
+}
+
+.capture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-block: 0.85rem;
+}
+
+.scan-stage {
+  position: relative;
+  display: inline-block;
+  max-inline-size: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+}
+
+.scan-stage img {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 320px;
+}
+
+.scan-beam {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 6px;
+  background: linear-gradient(90deg, transparent, var(--marigold), transparent);
+  box-shadow: 0 0 18px var(--marigold);
+  animation: beamSweep 1.9s ease-in-out infinite;
+}
+
+@keyframes beamSweep {
+  0% { inset-block-start: 4%; }
+  50% { inset-block-start: 92%; }
+  100% { inset-block-start: 4%; }
+}
+
+.conf-ring-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 0.5rem;
+}
+
+.conf-ring {
+  inline-size: 76px;
+  block-size: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  background: conic-gradient(var(--nile) var(--pct, 75%), var(--surface-alt) 0);
+}
+
+.conf-ring-inner {
+  inline-size: 58px;
+  block-size: 58px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-block-end: 1px solid var(--border);
+  padding-block-end: 0.5rem;
+  margin-block: 1rem 0.75rem;
+}
+
+.tab-btn {
+  padding-block: 0.4rem;
+  padding-inline: 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tab-btn.active {
+  background: var(--btn-primary-bg);
+  color: #f7f1e3;
+  border-color: var(--btn-primary-bg);
+}
+
+.neighbors-carousel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.neighbor-card {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem;
+  text-align: center;
+}
+
+.neighbor-card img {
+  inline-size: 100%;
+  block-size: 118px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Messenger & Admin / Dashboard */
+.messenger-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 820px) {
+  .messenger-grid {
+    grid-template-columns: 320px 1fr;
+    align-items: start;
+  }
+}
+
+.case-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  margin-block-end: 0.6rem;
+  cursor: pointer;
+  background: var(--surface-elevated);
+}
+
+.case-item.selected {
+  border-color: var(--nile);
+  background: var(--nile-soft);
+}
+
+.chat-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  max-block-size: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-block-end: 0.75rem;
+}
+
+.msg-bubble {
+  max-inline-size: 82%;
+  padding-block: 0.5rem;
+  padding-inline: 0.8rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  align-self: flex-start;
+}
+
+.msg-bubble.mine {
+  background: var(--nile-soft);
+  border-color: var(--nile);
+  align-self: flex-end;
+}
+
+.msg-meta {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-block-end: 0.15rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+}
+
+.stat-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem;
+  text-align: center;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 1.4rem;
+  color: var(--nile);
+}
+
+.bar-track {
+  block-size: 10px;
+  background: var(--surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.bar-fill {
+  block-size: 100%;
+  background: var(--nile);
+}
+
+.data-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.data-table th, .data-table td {
+  border-block-end: 1px solid var(--border);
+  padding-block: 0.5rem;
+  padding-inline: 0.55rem;
+  text-align: start;
+}
+
+.camera-video {
+  inline-size: 100%;
+  max-block-size: 360px;
+  border-radius: var(--radius-sm);
+  background: #0c1712;
+}

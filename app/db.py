@@ -339,15 +339,16 @@ def set_engineer_decision(admin_id, target_user_id, approve, reason="", db_path=
     clean_reason = str(reason or "").strip()[:300]
     new_status = "approved" if approve else "rejected"
     action = "approve_engineer" if approve else "reject_engineer"
+    sv_inc = 0 if approve else 1
     now = utc_now_iso()
     with get_conn(db_path) as conn:
         cur = conn.execute(
             """
             UPDATE users
-            SET engineer_status = ?, rejection_reason = ?, session_version = session_version + 1
+            SET engineer_status = ?, rejection_reason = ?, session_version = session_version + ?
             WHERE id = ? AND role = 'engineer'
             """,
-            (new_status, "" if approve else clean_reason, int(target_user_id)),
+            (new_status, "" if approve else clean_reason, sv_inc, int(target_user_id)),
         )
         if cur.rowcount == 0:
             return False
