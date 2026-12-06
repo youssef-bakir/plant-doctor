@@ -22,7 +22,7 @@ if str(ROOT_DIR) not in sys.path:
 import config
 
 PH = PasswordHasher()
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 _EXPECTED_COLUMNS = {
     "users": {
@@ -30,6 +30,8 @@ _EXPECTED_COLUMNS = {
         "full_name": "TEXT NOT NULL DEFAULT ''",
         "credential_note": "TEXT NOT NULL DEFAULT ''",
         "phone": "TEXT NOT NULL DEFAULT ''",
+        "avatar_file": "TEXT NOT NULL DEFAULT ''",
+        "id_card_file": "TEXT NOT NULL DEFAULT ''",
         "rejection_reason": "TEXT NOT NULL DEFAULT ''",
         "is_active": "INTEGER NOT NULL DEFAULT 1",
         "session_version": "INTEGER NOT NULL DEFAULT 1",
@@ -44,7 +46,7 @@ _EXPECTED_COLUMNS = {
         "verdict_label": "TEXT NULL",
         "verdict_note": "TEXT NULL",
     },
-    "messages": {"created_at": "TEXT NOT NULL DEFAULT ''"},
+    "messages": {"images_json": "TEXT NOT NULL DEFAULT '[]'", "created_at": "TEXT NOT NULL DEFAULT ''"},
     "soil_analyses": {"user_id": "INTEGER NULL"},
     "login_attempts": {"fail_count": "INTEGER NOT NULL DEFAULT 0", "locked_until": "TEXT NULL"},
 }
@@ -76,6 +78,8 @@ def init_db(db_path=None):
                 full_name TEXT NOT NULL DEFAULT '',
                 credential_note TEXT NOT NULL DEFAULT '',
                 phone TEXT NOT NULL DEFAULT '',
+                avatar_file TEXT NOT NULL DEFAULT '',
+                id_card_file TEXT NOT NULL DEFAULT '',
                 rejection_reason TEXT NOT NULL DEFAULT '',
                 is_active INTEGER NOT NULL DEFAULT 1,
                 session_version INTEGER NOT NULL DEFAULT 1,
@@ -122,6 +126,7 @@ def init_db(db_path=None):
                 consultation_id INTEGER NOT NULL,
                 sender_id INTEGER NOT NULL,
                 text TEXT NOT NULL,
+                images_json TEXT NOT NULL DEFAULT '[]',
                 created_at TEXT NOT NULL,
                 FOREIGN KEY(consultation_id) REFERENCES consultations(id) ON DELETE CASCADE,
                 FOREIGN KEY(sender_id) REFERENCES users(id) ON DELETE CASCADE
@@ -171,6 +176,8 @@ def _migrate_schema(conn):
                 full_name TEXT NOT NULL DEFAULT '',
                 credential_note TEXT NOT NULL DEFAULT '',
                 phone TEXT NOT NULL DEFAULT '',
+                avatar_file TEXT NOT NULL DEFAULT '',
+                id_card_file TEXT NOT NULL DEFAULT '',
                 rejection_reason TEXT NOT NULL DEFAULT '',
                 is_active INTEGER NOT NULL DEFAULT 1,
                 session_version INTEGER NOT NULL DEFAULT 1,
@@ -212,7 +219,7 @@ def read_session_token(token):
         return None
 
 
-def create_user(username, password, full_name="", language="ar", role="farmer", credential_note="", phone="", db_path=None):
+def create_user(username, password, full_name="", language="ar", role="farmer", credential_note="", phone="", id_card_file="", db_path=None):
     clean_user = str(username or "").strip().lower()
     if len(clean_user) < 3 or len(clean_user) > 40 or not clean_user.replace("_", "").isalnum():
         raise ValueError("INVALID_USERNAME")
@@ -234,10 +241,10 @@ def create_user(username, password, full_name="", language="ar", role="farmer", 
             raise ValueError("USERNAME_TAKEN")
         cur = conn.execute(
             """
-            INSERT INTO users (username, password_hash, role, engineer_status, full_name, credential_note, phone, language, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO users (username, password_hash, role, engineer_status, full_name, credential_note, phone, id_card_file, language, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (clean_user, pw_hash, role, eng_status, clean_name, clean_cred, clean_phone, lang, now),
+            (clean_user, pw_hash, role, eng_status, clean_name, clean_cred, clean_phone, str(id_card_file or ""), lang, now),
         )
         return int(cur.lastrowid)
 
@@ -247,12 +254,45 @@ def get_user_by_id(user_id, db_path=None):
         row = conn.execute(
             """
             SELECT id, username, role, engineer_status, full_name, credential_note, phone,
-                   rejection_reason, is_active, session_version, language, created_at
+                   avatar_file, id_card_file, rejection_reason, is_active, session_version, language, created_at
             FROM users WHERE id = ?
             """,
             (int(user_id),),
         ).fetchone()
         return dict(row) if row else None
+
+
+def update_user_profile(user_id, full_name, phone, db_path=None):
+    with get_conn(db_path) as conn:
+        conn.execute(
+            "UPDATE users SET full_name = ?, phone = ? WHERE id = ?",
+            (str(full_name or "").strip()[:80], str(phone or "").strip()[:30], int(user_id)),
+        )
+
+
+def set_user_avatar(user_id, avatar_file, uploads_dir=None, db_path=None):
+    up_dir = Path(uploads_dir or config.UPLOADS_DIR)
+    with get_conn(db_path) as conn:
+        old = conn.execute("SELECT avatar_file FROM users WHERE id = ?", (int(user_id),)).fetchone()
+        if old and old["avatar_file"]:
+            old_p = up_dir / old["avatar_file"]
+            if old_p.exists():
+                old_p.unlink()
+        conn.execute("UPDATE users SET avatar_file = ? WHERE id = ?", (str(avatar_file), int(user_id)))
+
+
+def change_user_password(user_id, old_password, new_password, db_path=None):
+    if not new_password or len(new_password) < 6:
+        raise ValueError("WEAK_PASSWORD")
+    with get_conn(db_path) as conn:
+        row = conn.execute("SELECT password_hash FROM users WHERE id = ?", (int(user_id),)).fetchone()
+        if not row:
+            raise ValueError("UNAUTHORIZED")
+        try:
+            PH.verify(row["password_hash"], old_password or "")
+        except VerifyMismatchError:
+            raise ValueError("WRONG_PASSWORD")
+        conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (PH.hash(new_password), int(user_id)))
 
 
 def get_user_by_username(username, db_path=None):
@@ -335,20 +375,28 @@ def make_admin(username, db_path=None):
         return cur.rowcount > 0
 
 
-def set_engineer_decision(admin_id, target_user_id, approve, reason="", db_path=None):
+def set_engineer_decision(admin_id, target_user_id, approve, reason="", uploads_dir=None, db_path=None):
     clean_reason = str(reason or "").strip()[:300]
     new_status = "approved" if approve else "rejected"
     action = "approve_engineer" if approve else "reject_engineer"
     sv_inc = 0 if approve else 1
+    up_dir = Path(uploads_dir or config.UPLOADS_DIR)
     now = utc_now_iso()
     with get_conn(db_path) as conn:
+        if not approve:
+            old = conn.execute("SELECT id_card_file FROM users WHERE id = ?", (int(target_user_id),)).fetchone()
+            if old and old["id_card_file"]:
+                p = up_dir / old["id_card_file"]
+                if p.exists():
+                    p.unlink()
         cur = conn.execute(
             """
             UPDATE users
-            SET engineer_status = ?, rejection_reason = ?, session_version = session_version + ?
+            SET engineer_status = ?, rejection_reason = ?, id_card_file = CASE WHEN ? THEN id_card_file ELSE '' END,
+                session_version = session_version + ?
             WHERE id = ? AND role = 'engineer'
             """,
-            (new_status, "" if approve else clean_reason, sv_inc, int(target_user_id)),
+            (new_status, "" if approve else clean_reason, 1 if approve else 0, sv_inc, int(target_user_id)),
         )
         if cur.rowcount == 0:
             return False
@@ -382,7 +430,7 @@ def get_admin_dashboard(db_path=None):
         users = conn.execute(
             """
             SELECT id, username, role, engineer_status, full_name, credential_note, phone,
-                   rejection_reason, is_active, created_at
+                   id_card_file, rejection_reason, is_active, created_at
             FROM users ORDER BY id DESC
             """
         ).fetchall()
@@ -415,10 +463,22 @@ def get_admin_dashboard(db_path=None):
 def delete_user_and_data(user_id, uploads_dir=None, db_path=None):
     up_dir = Path(uploads_dir or config.UPLOADS_DIR)
     with get_conn(db_path) as conn:
-        for r in conn.execute("SELECT image_file FROM consultations WHERE farmer_id = ?", (int(user_id),)).fetchall():
-            fpath = up_dir / r["image_file"]
-            if fpath.exists():
-                fpath.unlink()
+        u_row = conn.execute("SELECT avatar_file, id_card_file FROM users WHERE id = ?", (int(user_id),)).fetchone()
+        if u_row:
+            for col in ("avatar_file", "id_card_file"):
+                if u_row[col] and (up_dir / u_row[col]).exists():
+                    (up_dir / u_row[col]).unlink()
+        for r in conn.execute("SELECT id, image_file FROM consultations WHERE farmer_id = ?", (int(user_id),)).fetchall():
+            if r["image_file"] and (up_dir / r["image_file"]).exists():
+                (up_dir / r["image_file"]).unlink()
+            for mr in conn.execute("SELECT images_json FROM messages WHERE consultation_id = ?", (r["id"],)).fetchall():
+                for fname in json.loads(mr["images_json"] or "[]"):
+                    if fname and (up_dir / fname).exists():
+                        (up_dir / fname).unlink()
+        for mr in conn.execute("SELECT images_json FROM messages WHERE sender_id = ?", (int(user_id),)).fetchall():
+            for fname in json.loads(mr["images_json"] or "[]"):
+                if fname and (up_dir / fname).exists():
+                    (up_dir / fname).unlink()
         conn.execute("DELETE FROM users WHERE id = ?", (int(user_id),))
 
 
@@ -513,15 +573,16 @@ def close_consultation_with_verdict(cid, engineer_id, verdict_label, verdict_not
         return cur.rowcount > 0
 
 
-def add_message(cid, sender_id, text, db_path=None):
+def add_message(cid, sender_id, text, images=None, db_path=None):
     clean = str(text or "").strip()[:1000]
-    if not clean:
+    img_list = list(images or [])[:3]
+    if not clean and not img_list:
         raise ValueError("EMPTY_MESSAGE")
     now = utc_now_iso()
     with get_conn(db_path) as conn:
         cur = conn.execute(
-            "INSERT INTO messages (consultation_id, sender_id, text, created_at) VALUES (?, ?, ?, ?)",
-            (int(cid), int(sender_id), clean, now),
+            "INSERT INTO messages (consultation_id, sender_id, text, images_json, created_at) VALUES (?, ?, ?, ?, ?)",
+            (int(cid), int(sender_id), clean, json.dumps(img_list), now),
         )
         conn.execute("UPDATE consultations SET updated_at = ? WHERE id = ?", (now, int(cid)))
         return int(cur.lastrowid)
@@ -531,13 +592,19 @@ def list_messages(cid, after_id=0, db_path=None):
     with get_conn(db_path) as conn:
         rows = conn.execute(
             """
-            SELECT m.id, m.consultation_id, m.sender_id, u.username AS sender_username, u.role AS sender_role, m.text, m.created_at
+            SELECT m.id, m.consultation_id, m.sender_id, u.username AS sender_username, u.role AS sender_role,
+                   u.avatar_file AS sender_avatar, m.text, m.images_json, m.created_at
             FROM messages m JOIN users u ON u.id = m.sender_id
             WHERE m.consultation_id = ? AND m.id > ? ORDER BY m.id ASC
             """,
             (int(cid), int(after_id)),
         ).fetchall()
-        return [dict(r) for r in rows]
+        out = []
+        for r in rows:
+            d = dict(r)
+            d["images"] = json.loads(d.pop("images_json") or "[]")
+            out.append(d)
+        return out
 
 
 def get_engineer_stats(db_path=None):

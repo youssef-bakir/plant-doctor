@@ -41,11 +41,11 @@ window.PD = (function () {
 
   function enforceRoleRedirect(user) {
     const path = window.location.pathname || "/";
-    if (user && user.role === "engineer" && path !== "/expert.html" && path !== "/login.html") {
+    if (user && user.role === "engineer" && path !== "/expert.html" && path !== "/login.html" && path !== "/profile.html") {
       window.location.replace("/expert.html");
       return true;
     }
-    if (user && user.role === "admin" && path !== "/admin.html" && path !== "/login.html") {
+    if (user && user.role === "admin" && path !== "/admin.html" && path !== "/login.html" && path !== "/profile.html") {
       window.location.replace("/admin.html");
       return true;
     }
@@ -53,7 +53,7 @@ window.PD = (function () {
       window.location.replace("/");
       return true;
     }
-    if (!user && (path === "/cases.html" || path === "/expert.html" || path === "/admin.html")) {
+    if (!user && (path === "/cases.html" || path === "/expert.html" || path === "/admin.html" || path === "/profile.html")) {
       window.location.replace("/login.html");
       return true;
     }
@@ -95,9 +95,21 @@ window.PD = (function () {
     });
     if (u) {
       const acct = document.createElement("a");
-      acct.href = "/login.html";
-      acct.textContent = u.username;
-      if (cur === "/login.html") acct.className = "active";
+      acct.href = "/profile.html";
+      if (u.avatar_file) {
+        const av = document.createElement("img");
+        av.src = "/api/auth/avatar/" + encodeURIComponent(u.avatar_file);
+        av.alt = u.username;
+        av.style.inlineSize = "22px";
+        av.style.blockSize = "22px";
+        av.style.borderRadius = "50%";
+        av.style.objectFit = "cover";
+        acct.appendChild(av);
+      }
+      const sp = document.createElement("span");
+      sp.textContent = u.username;
+      acct.appendChild(sp);
+      if (cur === "/profile.html") acct.className = "active";
       container.appendChild(acct);
 
       const out = document.createElement("button");

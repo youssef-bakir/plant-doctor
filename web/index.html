@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Plant Doctor AI</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/css/fonts.css">
   <link rel="stylesheet" href="/static/css/tokens.css">
   <link rel="stylesheet" href="/static/css/components.css">
@@ -34,7 +35,6 @@
     <section class="hero-wrap">
       <div class="hero-inner">
         <div class="hero-copy">
-          <span class="badge badge-accent" id="totalClassesBadge">90 classes</span>
           <h1 data-i18n="landing_headline"></h1>
           <p data-i18n="landing_sub"></p>
           <div class="hero-cta-row">
@@ -42,58 +42,32 @@
             <a href="/soil.html" class="btn btn-secondary" data-i18n="landing_cta_soil"></a>
           </div>
         </div>
-        <div class="hero-stage" id="heroCanvasStage" aria-hidden="true">
-          <div class="hero-fallback" id="heroFallbackSvg">
-            <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3">
-              <path d="M60 105V45M60 72c18-6 34-20 40-44-20 4-34 18-40 44zM60 58c-16-8-28-22-34-40 18 4 28 18 34 40z"/>
-            </svg>
-          </div>
-        </div>
+        <aside class="hero-summary-card">
+          <h2 style="color:#ffffff;font-size:1.15rem" data-i18n="landing_steps_title"></h2>
+          <p style="color:#dce5e0;margin-block-end:0.45rem" data-i18n="step1_title"></p>
+          <p style="color:#dce5e0;margin-block-end:0.45rem" data-i18n="step2_title"></p>
+          <p style="color:#dce5e0;margin-block-end:0" data-i18n="step3_title"></p>
+        </aside>
       </div>
     </section>
 
     <div class="container">
       <section class="section-block reveal">
         <div class="section-head">
-          <h2 data-i18n="landing_steps_title"></h2>
-        </div>
-        <div class="grid-3">
-          <article class="card card-interactive" data-tilt>
-            <div class="step-num">1</div>
-            <h3 data-i18n="step1_title"></h3>
-            <p class="muted" data-i18n="step1_desc"></p>
-          </article>
-          <article class="card card-interactive" data-tilt>
-            <div class="step-num">2</div>
-            <h3 data-i18n="step2_title"></h3>
-            <p class="muted" data-i18n="step2_desc"></p>
-          </article>
-          <article class="card card-interactive" data-tilt>
-            <div class="step-num">3</div>
-            <h3 data-i18n="step3_title"></h3>
-            <p class="muted" data-i18n="step3_desc"></p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section-block reveal">
-        <div class="section-head">
           <h2 data-i18n="features_title"></h2>
         </div>
         <div class="grid-3">
-          <article class="card card-interactive" data-tilt>
+          <article class="card card-interactive">
             <h3 data-i18n="feat_diag_title"></h3>
             <p class="muted" data-i18n="feat_diag_desc"></p>
-            <div><strong data-countup="82.6" data-suffix="%">82.6%</strong> <span class="muted">test_wild_closed</span></div>
           </article>
-          <article class="card card-interactive" data-tilt>
+          <article class="card card-interactive">
             <h3 data-i18n="feat_eng_title"></h3>
             <p class="muted" data-i18n="feat_eng_desc"></p>
           </article>
-          <article class="card card-interactive" data-tilt>
+          <article class="card card-interactive">
             <h3 data-i18n="feat_soil_title"></h3>
             <p class="muted" data-i18n="feat_soil_desc"></p>
-            <div><strong data-countup="13" data-suffix="">13</strong> <span class="muted">Egypt crops</span></div>
           </article>
         </div>
       </section>
@@ -102,6 +76,18 @@
         <div class="section-head">
           <h2 data-i18n="crops_title"></h2>
           <p class="muted" data-i18n="crops_sub"></p>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="tab-btn active" data-filter-type="all" data-i18n="filter_all"></button>
+          <button type="button" class="tab-btn" data-filter-type="vegetables" data-i18n="type_vegetables"></button>
+          <button type="button" class="tab-btn" data-filter-type="field_crops" data-i18n="type_field_crops"></button>
+          <button type="button" class="tab-btn" data-filter-type="fruits" data-i18n="type_fruits"></button>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="tab-btn active" data-filter-season="all" data-i18n="filter_all"></button>
+          <button type="button" class="tab-btn" data-filter-season="winter" data-i18n="season_winter"></button>
+          <button type="button" class="tab-btn" data-filter-season="summer" data-i18n="season_summer"></button>
+          <button type="button" class="tab-btn" data-filter-season="year_round" data-i18n="season_year_round"></button>
         </div>
         <div id="cropsShowcase" class="crop-grid">
           <div class="skeleton" style="block-size:44px"></div>
@@ -112,23 +98,10 @@
 
       <section class="section-block reveal">
         <div class="section-head">
-          <h2 data-i18n="hood_title"></h2>
-        </div>
-        <div class="hood-strip">
-          <div class="hood-node"><strong data-i18n="hood_1"></strong></div>
-          <div class="hood-node"><strong data-i18n="hood_2"></strong></div>
-          <div class="hood-node"><strong data-i18n="hood_3"></strong></div>
-          <div class="hood-node"><strong data-i18n="hood_4"></strong></div>
-        </div>
-      </section>
-
-      <section class="section-block reveal">
-        <div class="section-head">
           <h2 data-i18n="faq_title"></h2>
         </div>
         <details class="faq-item"><summary data-i18n="faq1_q"></summary><p class="muted" data-i18n="faq1_a"></p></details>
         <details class="faq-item"><summary data-i18n="faq2_q"></summary><p class="muted" data-i18n="faq2_a"></p></details>
-        <details class="faq-item"><summary data-i18n="faq3_q"></summary><p class="muted" data-i18n="faq3_a"></p></details>
       </section>
     </div>
   </main>
@@ -147,9 +120,7 @@
     </div>
   </footer>
 
-  <script src="/static/vendor/three.min.js"></script>
   <script src="/static/js/common.js"></script>
-  <script src="/static/js/hero3d.js"></script>
   <script src="/static/js/landing.js"></script>
 </body>
 </html>

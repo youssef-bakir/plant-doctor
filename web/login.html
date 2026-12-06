@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Plant Doctor — Account</title>
+  <title>Plant Doctor — Sign In</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/css/fonts.css">
   <link rel="stylesheet" href="/static/css/tokens.css">
   <link rel="stylesheet" href="/static/css/components.css">
@@ -31,66 +32,23 @@
   </header>
 
   <main class="page-main">
-    <div class="container container-narrow">
-      <section id="signedInCard" class="card hidden">
-        <p><span data-i18n="account_signed_in_as"></span>: <strong id="userSummary"></strong></p>
-        <p id="engineerStatusNotice" class="alert alert-accent hidden"></p>
-        <div class="chips">
-          <button type="button" id="logoutBtn" class="btn btn-secondary" data-i18n="btn_logout"></button>
-          <button type="button" id="deleteAccBtn" class="btn btn-warn" data-i18n="btn_delete_account"></button>
+    <div class="container container-narrow" style="max-inline-size:480px">
+      <section class="card">
+        <h1 data-i18n="auth_login_title"></h1>
+        <div class="form-field">
+          <label for="loginUser" data-i18n="auth_username"></label>
+          <input type="text" id="loginUser" autocomplete="username">
         </div>
-      </section>
-
-      <div id="authFormsWrap" class="grid-2">
-        <section class="card">
-          <h1 data-i18n="auth_login_title"></h1>
-          <div class="form-field">
-            <label for="loginUser" data-i18n="auth_username"></label>
-            <input type="text" id="loginUser" autocomplete="username">
-          </div>
-          <div class="form-field">
-            <label for="loginPass" data-i18n="auth_password"></label>
-            <input type="password" id="loginPass" autocomplete="current-password">
-          </div>
+        <div class="form-field">
+          <label for="loginPass" data-i18n="auth_password"></label>
+          <input type="password" id="loginPass" autocomplete="current-password">
+        </div>
+        <div class="chips">
           <button type="button" id="loginBtn" class="btn btn-primary" data-i18n="btn_login"></button>
-          <p id="loginErr" class="alert alert-danger hidden"></p>
-        </section>
-
-        <section class="card">
-          <h2 data-i18n="auth_register_title"></h2>
-          <div class="form-field">
-            <label for="regRole" data-i18n="auth_role"></label>
-            <select id="regRole">
-              <option value="farmer" data-i18n="role_farmer"></option>
-              <option value="engineer" data-i18n="role_engineer"></option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="regUser" data-i18n="auth_username"></label>
-            <input type="text" id="regUser" autocomplete="username">
-          </div>
-          <div class="form-field">
-            <label for="regName" data-i18n="auth_full_name"></label>
-            <input type="text" id="regName" autocomplete="name">
-          </div>
-          <div id="engExtraFields" class="hidden alert alert-accent">
-            <div class="form-field">
-              <label for="regCred" data-i18n="auth_credential_note"></label>
-              <textarea id="regCred" rows="2"></textarea>
-            </div>
-            <div class="form-field">
-              <label for="regPhone" data-i18n="auth_phone"></label>
-              <input type="text" id="regPhone">
-            </div>
-          </div>
-          <div class="form-field">
-            <label for="regPass" data-i18n="auth_password"></label>
-            <input type="password" id="regPass" autocomplete="new-password">
-          </div>
-          <button type="button" id="regBtn" class="btn btn-accent" data-i18n="btn_register"></button>
-          <p id="regErr" class="alert alert-danger hidden"></p>
-        </section>
-      </div>
+          <a href="/register.html" class="btn btn-secondary" data-i18n="auth_register_title"></a>
+        </div>
+        <p id="loginErr" class="alert alert-danger hidden"></p>
+      </section>
     </div>
   </main>
 

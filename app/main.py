@@ -98,6 +98,22 @@ def _is_approved_engineer(user):
     return user is not None and user["role"] == "engineer" and user.get("engineer_status") == "approved"
 
 
+def _save_clean_jpeg(raw_bytes, prefix, square_size=None):
+    with Image.open(io.BytesIO(raw_bytes)) as im:
+        im.load()
+        clean = ImageOps.exif_transpose(im).convert("RGB")
+        if square_size:
+            w, h = clean.size
+            side = min(w, h)
+            left, top = (w - side) // 2, (h - side) // 2
+            clean = clean.crop((left, top, left + side, top + side)).resize((square_size, square_size), Image.LANCZOS)
+        fname = f"{prefix}_{uuid.uuid4().hex}.jpg"
+        config.UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+        # Re-saving via Pillow strips EXIF/GPS metadata before storing outside static/.
+        clean.save(config.UPLOADS_DIR / fname, format="JPEG", quality=90)
+        return fname
+
+
 def _can_access_consult(user, case):
     return user is not None and case is not None and (_is_approved_engineer(user) or int(case["farmer_id"]) == int(user["id"]))
 
@@ -120,6 +136,16 @@ def about_page():
 @app.get("/login.html")
 def login_page():
     return FileResponse(str(config.WEB_DIR / "login.html"))
+
+
+@app.get("/register.html")
+def register_page():
+    return FileResponse(str(config.WEB_DIR / "register.html"))
+
+
+@app.get("/profile.html")
+def profile_page():
+    return FileResponse(str(config.WEB_DIR / "profile.html"))
 
 
 @app.get("/cases.html")
@@ -196,20 +222,106 @@ async def diagnose_leaf(request: Request, file: UploadFile = File(...)):
 
 
 @app.post("/api/auth/register")
-def auth_register(request: Request, payload: AuthPayload):
+async def auth_register(request: Request):
     if not _has_csrf(request):
         return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
+    ctype = (request.headers.get("content-type") or "").lower()
+    id_card_file = ""
+    if "multipart/form-data" in ctype:
+        form = await request.form()
+        username = str(form.get("username") or "")
+        password = str(form.get("password") or "")
+        full_name = str(form.get("full_name") or "")
+        language = str(form.get("language") or "ar")
+        role = str(form.get("role") or "farmer")
+        credential_note = str(form.get("credential_note") or "")
+        phone = str(form.get("phone") or "")
+        up_card = form.get("id_card")
+        if role == "engineer":
+            if up_card is None or not hasattr(up_card, "read"):
+                return JSONResponse({"error_code": "ID_CARD_REQUIRED"}, status_code=400)
+            raw_card = await up_card.read(config.MAX_UPLOAD_BYTES + 1)
+            if not raw_card or len(raw_card) > config.MAX_UPLOAD_BYTES:
+                return JSONResponse({"error_code": "INVALID_FILE_SIZE"}, status_code=400)
+            try:
+                id_card_file = _save_clean_jpeg(raw_card, "idcard")
+            except Exception:
+                return JSONResponse({"error_code": "INVALID_IMAGE"}, status_code=400)
+    else:
+        body = await request.json()
+        username = body.get("username", "")
+        password = body.get("password", "")
+        full_name = body.get("full_name", "")
+        language = body.get("language", "ar")
+        role = body.get("role", "farmer")
+        credential_note = body.get("credential_note", "")
+        phone = body.get("phone", "")
     try:
-        uid = db.create_user(
-            payload.username, payload.password, payload.full_name,
-            payload.language, payload.role, payload.credential_note, payload.phone,
-        )
+        uid = db.create_user(username, password, full_name, language, role, credential_note, phone, id_card_file=id_card_file)
     except ValueError as err:
+        if id_card_file and (config.UPLOADS_DIR / id_card_file).exists():
+            (config.UPLOADS_DIR / id_card_file).unlink()
         return JSONResponse({"error_code": str(err)}, status_code=400)
     user = db.get_user_by_id(uid)
     resp = JSONResponse({"user": user}, status_code=201)
     _set_session_cookie(resp, user)
     return resp
+
+
+@app.post("/api/auth/profile")
+async def auth_update_profile(request: Request):
+    if not _has_csrf(request):
+        return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
+    user = _current_user(request)
+    if not user:
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    body = await request.json()
+    db.update_user_profile(user["id"], body.get("full_name", ""), body.get("phone", ""))
+    return {"user": db.get_user_by_id(user["id"])}
+
+
+@app.post("/api/auth/password")
+async def auth_change_password(request: Request):
+    if not _has_csrf(request):
+        return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
+    user = _current_user(request)
+    if not user:
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    body = await request.json()
+    try:
+        db.change_user_password(user["id"], body.get("old_password", ""), body.get("new_password", ""))
+    except ValueError as err:
+        return JSONResponse({"error_code": str(err)}, status_code=400)
+    return {"status": "ok"}
+
+
+@app.post("/api/auth/avatar")
+async def auth_upload_avatar(request: Request, file: UploadFile = File(...)):
+    if not _has_csrf(request):
+        return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
+    user = _current_user(request)
+    if not user:
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    raw = await file.read(config.MAX_UPLOAD_BYTES + 1)
+    if not raw or len(raw) > config.MAX_UPLOAD_BYTES:
+        return JSONResponse({"error_code": "INVALID_FILE_SIZE"}, status_code=400)
+    try:
+        fname = _save_clean_jpeg(raw, f"avatar_{user['id']}", square_size=256)
+    except Exception:
+        return JSONResponse({"error_code": "INVALID_IMAGE"}, status_code=400)
+    db.set_user_avatar(user["id"], fname)
+    return {"user": db.get_user_by_id(user["id"])}
+
+
+@app.get("/api/auth/avatar/{fname}")
+def get_avatar_image(request: Request, fname: str):
+    if not _current_user(request):
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    safe = Path(fname).name
+    fpath = config.UPLOADS_DIR / safe
+    if not safe.startswith("avatar_") or not fpath.exists():
+        return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
+    return FileResponse(str(fpath), media_type="image/jpeg")
 
 
 @app.post("/api/auth/login")
@@ -381,7 +493,7 @@ def get_messages(request: Request, cid: int, after: int = 0):
 
 
 @app.post("/api/consults/{cid}/messages")
-def post_message(request: Request, cid: int, payload: MessagePayload):
+async def post_message(request: Request, cid: int):
     if not _has_csrf(request):
         return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
     user = _current_user(request)
@@ -392,11 +504,47 @@ def post_message(request: Request, cid: int, payload: MessagePayload):
         return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
     if not _can_access_consult(user, case):
         return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    ctype = (request.headers.get("content-type") or "").lower()
+    saved_imgs = []
+    if "multipart/form-data" in ctype:
+        form = await request.form()
+        text = str(form.get("text") or "")
+        files = [f for f in form.getlist("files") if hasattr(f, "read")]
+        if len(files) > 3:
+            return JSONResponse({"error_code": "TOO_MANY_IMAGES"}, status_code=400)
+        for f in files:
+            raw = await f.read(config.MAX_UPLOAD_BYTES + 1)
+            if not raw or len(raw) > config.MAX_UPLOAD_BYTES:
+                return JSONResponse({"error_code": "INVALID_FILE_SIZE"}, status_code=400)
+            try:
+                saved_imgs.append(_save_clean_jpeg(raw, f"chat_{cid}"))
+            except Exception:
+                return JSONResponse({"error_code": "INVALID_IMAGE"}, status_code=400)
+    else:
+        body = await request.json()
+        text = str(body.get("text") or "")
     try:
-        mid = db.add_message(cid, user["id"], payload.text)
+        mid = db.add_message(cid, user["id"], text, images=saved_imgs)
     except ValueError as err:
         return JSONResponse({"error_code": str(err)}, status_code=400)
-    return JSONResponse({"id": mid}, status_code=201)
+    return JSONResponse({"id": mid, "images": saved_imgs}, status_code=201)
+
+
+@app.get("/api/consults/{cid}/chat-image/{fname}")
+def get_chat_image(request: Request, cid: int, fname: str):
+    user = _current_user(request)
+    if not user:
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    case = db.get_consultation(cid)
+    if not case:
+        return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
+    if not _can_access_consult(user, case):
+        return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    safe = Path(fname).name
+    fpath = config.UPLOADS_DIR / safe
+    if not safe.startswith(f"chat_{cid}_") or not fpath.exists():
+        return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
+    return FileResponse(str(fpath), media_type="image/jpeg")
 
 
 @app.get("/api/expert/stats")
@@ -428,6 +576,22 @@ def admin_dashboard(request: Request):
     if user["role"] != "admin":
         return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
     return db.get_admin_dashboard()
+
+
+@app.get("/api/admin/engineers/{uid}/id-card")
+def admin_get_id_card(request: Request, uid: int):
+    user = _current_user(request)
+    if not user:
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    if user["role"] != "admin":
+        return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    target = db.get_user_by_id(uid)
+    if not target or not target.get("id_card_file"):
+        return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
+    fpath = config.UPLOADS_DIR / Path(target["id_card_file"]).name
+    if not fpath.exists():
+        return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
+    return FileResponse(str(fpath), media_type="image/jpeg")
 
 
 @app.post("/api/admin/engineers/{uid}/approve")
@@ -495,3 +659,11 @@ def soil_recommend(request: Request, payload: SoilPayload):
     user = _current_user(request)
     db.log_soil_analysis(user["id"] if user else None, inputs, result)
     return result
+
+
+
+@app.exception_handler(404)
+def custom_404(request: Request, exc):
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
+    return FileResponse(str(config.WEB_DIR / "404.html"), status_code=404)

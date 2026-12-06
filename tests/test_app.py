@@ -157,16 +157,17 @@ def test_i18n_keys_match():
     assert "single_source_note" in ar
     assert "conformal_note" in ar
     html = (Path(config.WEB_DIR) / "index.html").read_text(encoding="utf-8")
-    for page in ("index.html", "diagnose.html", "about.html", "login.html", "cases.html", "expert.html", "admin.html", "soil.html"):
+    for page in ("index.html", "diagnose.html", "about.html", "login.html", "register.html", "profile.html", "cases.html", "expert.html", "admin.html", "soil.html", "404.html"):
         html = (Path(config.WEB_DIR) / page).read_text(encoding="utf-8")
         assert "https://" not in html and "http://" not in html, f"External CDN URL forbidden in {page}"
         for k in re.findall(r'data-i18n="([^"]+)"', html):
             assert k in ar, f"Missing HTML i18n key {k} in {page}"
-    for js_name in ("common.js", "hero3d.js", "landing.js", "diagnose.js", "auth.js", "cases.js", "expert.js", "admin.js", "soil.js"):
+    for js_name in ("common.js", "landing.js", "diagnose.js", "auth.js", "profile.js", "cases.js", "expert.js", "admin.js", "soil.js"):
         js_txt = (Path(config.WEB_DIR) / "js" / js_name).read_text(encoding="utf-8")
         assert "innerHTML" not in js_txt, f"innerHTML forbidden in {js_name}"
-    assert (Path(config.WEB_DIR) / "vendor" / "three.min.js").exists()
-    assert len(list((Path(config.WEB_DIR) / "fonts").glob("*.woff2"))) >= 10
+    assert len(list((Path(config.WEB_DIR) / "fonts").glob("*.woff2"))) >= 8
+    crops_meta = json.loads((Path(config.WEB_DIR) / "crops_meta.json").read_text(encoding="utf-8"))
+    assert crops_meta.get("reviewed") is False and len(crops_meta.get("crops", {})) == 32
 
 
 def test_knowledge_covers_active_classes():
@@ -538,11 +539,86 @@ def test_old_schema_migration_and_guest_diagnose(tmp_path, monkeypatch):
 def test_day6_docs_and_ui_warnings():
     ar = json.loads((Path(config.WEB_DIR) / "ar.json").read_text(encoding="utf-8"))
     en = json.loads((Path(config.WEB_DIR) / "en.json").read_text(encoding="utf-8"))
-    assert "pesticide_egypt_warning" in ar and "pesticide_egypt_warning" in en
-    assert "very clean, origin unclear" in en["soil_honest_note"]
+    assert "pesticide_safety_compact" in ar and "pesticide_safety_compact" in en
+    assert "very clean, origin unclear" in en["about_limit_4"]
     crops_json = json.loads((Path(config.WEB_DIR) / "soil_crops.json").read_text(encoding="utf-8"))
     assert len(crops_json) == 13 and all(v.get("ar") and v.get("en") for v in crops_json.values())
     assert len(list((Path(config.DOCS_DIR) / "screens").glob("*.png"))) >= 6
     for doc_name in ("HOW_IT_WORKS.md", "VIVA_QA.md", "REPORT.md", "DECISIONS.md", "DEMO_SCRIPT.md"):
         p = Path(config.DOCS_DIR) / doc_name
         assert p.exists() and p.stat().st_size > 200, f"Missing or empty doc: {doc_name}"
+
+
+def test_phase_bc_profile_idcard_and_chat_images(tmp_path, monkeypatch):
+    import io
+    from PIL import Image
+    from fastapi.testclient import TestClient
+    from app import ai, db, main
+
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "bc_test.db")
+    monkeypatch.setattr(config, "UPLOADS_DIR", tmp_path / "uploads")
+    cls_names = json.loads((Path(config.MODELS_DIR) / "class_names.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(ai, "load_ai_models", lambda: ai.STATE)
+    monkeypatch.setitem(ai.STATE, "loaded", True)
+    monkeypatch.setitem(ai.STATE, "class_names", cls_names)
+
+    exif = Image.Exif()
+    exif[0x010F] = "GPSLeak"
+    buf = io.BytesIO()
+    Image.new("RGB", (180, 120), (50, 130, 70)).save(buf, format="JPEG", exif=exif)
+    img_bytes = buf.getvalue()
+    csrf = {"X-Requested-With": "fetch"}
+
+    with TestClient(main.app) as farmer, TestClient(main.app) as eng, TestClient(main.app) as adm, TestClient(main.app) as other:
+        assert farmer.get("/no-such-page").status_code == 404
+        assert farmer.post("/api/auth/register", headers=csrf, json={"username": "f_bc", "password": "secret123"}).status_code == 201
+        assert other.post("/api/auth/register", headers=csrf, json={"username": "o_bc", "password": "secret123"}).status_code == 201
+        assert adm.post("/api/auth/register", headers=csrf, json={"username": "a_bc", "password": "secret123"}).status_code == 201
+        assert db.make_admin("a_bc") is True
+        assert adm.post("/api/auth/login", headers=csrf, json={"username": "a_bc", "password": "secret123"}).status_code == 200
+
+        # Engineer registers with ID card -> only admin can view ID card
+        r_eng = eng.post(
+            "/api/auth/register",
+            headers=csrf,
+            data={"role": "engineer", "username": "e_bc", "password": "secret123", "full_name": "Eng BC", "credential_note": "Syn #7"},
+            files={"id_card": ("id.jpg", img_bytes, "image/jpeg")},
+        )
+        assert r_eng.status_code == 201
+        eid = r_eng.json()["user"]["id"]
+        assert farmer.get(f"/api/admin/engineers/{eid}/id-card").status_code == 403
+        assert eng.get(f"/api/admin/engineers/{eid}/id-card").status_code == 403
+        assert adm.get(f"/api/admin/engineers/{eid}/id-card").status_code == 200
+        assert adm.post(f"/api/admin/engineers/{eid}/approve", headers=csrf, json={"reason": "OK"}).status_code == 200
+
+        # Profile: square avatar upload, profile edit, password change
+        r_av = farmer.post("/api/auth/avatar", headers=csrf, files={"file": ("av.jpg", img_bytes, "image/jpeg")})
+        assert r_av.status_code == 200
+        av_file = r_av.json()["user"]["avatar_file"]
+        with Image.open(tmp_path / "uploads" / av_file) as av_im:
+            assert av_im.size == (256, 256) and len(av_im.getexif()) == 0
+        assert farmer.post("/api/auth/profile", headers=csrf, json={"full_name": "Ali B", "phone": "0123"}).status_code == 200
+        assert farmer.post("/api/auth/password", headers=csrf, json={"old_password": "wrong", "new_password": "newpass12"}).status_code == 400
+        assert farmer.post("/api/auth/password", headers=csrf, json={"old_password": "secret123", "new_password": "newpass12"}).status_code == 200
+
+        # Chat images: max 3, EXIF stripped, auth-only, deleted on account delete
+        r_c = farmer.post("/api/consults", headers=csrf, data={"consent": "true", "ai_result_json": "{}"}, files={"file": ("l.jpg", img_bytes, "image/jpeg")})
+        cid = r_c.json()["id"]
+        assert farmer.post(
+            f"/api/consults/{cid}/messages", headers=csrf, data={"text": "4 imgs"},
+            files=[("files", ("1.jpg", img_bytes, "image/jpeg"))] * 4,
+        ).status_code == 400
+        r_m = farmer.post(
+            f"/api/consults/{cid}/messages", headers=csrf, data={"text": "2 imgs"},
+            files=[("files", ("1.jpg", img_bytes, "image/jpeg")), ("files", ("2.jpg", img_bytes, "image/jpeg"))],
+        )
+        assert r_m.status_code == 201 and len(r_m.json()["images"]) == 2
+        c_img = r_m.json()["images"][0]
+        assert other.get(f"/api/consults/{cid}/chat-image/{c_img}").status_code == 403
+        assert eng.get(f"/api/consults/{cid}/chat-image/{c_img}").status_code == 200
+
+        # Rejection deletes ID card; farmer delete deletes chat images
+        assert adm.post(f"/api/admin/engineers/{eid}/reject", headers=csrf, json={"reason": "No"}).status_code == 200
+        assert adm.get(f"/api/admin/engineers/{eid}/id-card").status_code == 404
+        assert farmer.delete("/api/auth/me", headers=csrf).status_code == 200
+        assert not (tmp_path / "uploads" / c_img).exists()

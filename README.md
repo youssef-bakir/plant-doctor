@@ -16,8 +16,8 @@ Bilingual (Arabic RTL / English LTR) plant leaf disease diagnosis, conformal pre
    .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
    ```
    Two-browser demo:
-   - Register a farmer on `/login.html` (or an engineer with full name and credential note, starting as `pending`).
-   - Register an admin user once from `/login.html`, then promote them from the CLI:
+   - Register a farmer on `/register.html` (or an engineer with full name, credential note, and ID card photo, starting as `pending`), then sign in on `/login.html` or edit your account on `/profile.html`.
+   - Register an admin user once from `/register.html`, then promote them from the CLI:
      ```powershell
      .\.venv\Scripts\python.exe app/db.py make-admin <username>
      ```
@@ -41,7 +41,8 @@ Bilingual (Arabic RTL / English LTR) plant leaf disease diagnosis, conformal pre
 - `app/ai.py` — Local feature extraction, prediction, conformal sets, and nearest-photo search matching Notebook 1 (Day 3).
 - `app/db.py` — Plain `sqlite3` tables and parameterized queries for users, scans, consultations, messages, and soil analyses (Day 4).
 - `app/knowledge.json` — Verified bilingual disease info and active-ingredient guidance with sources (Day 5).
-- `web/` — Plain HTML/CSS/JS frontend (`index.html`, `login.html`, `cases.html`, `expert.html`, `style.css`, `app.js`, `ar.json`, `en.json`) (Days 3-5).
+- `scripts/reset_demo.py` — Resets database and uploads to clean demo accounts (`demo_admin`, `demo_eng`, `demo_farmer` / `demo1234`).
+- `web/` — Plain HTML/CSS/JS frontend (`index.html`, `diagnose.html`, `register.html`, `login.html`, `profile.html`, `cases.html`, `expert.html`, `admin.html`, `soil.html`, `about.html`, `404.html`, `css/`, `js/`, `fonts/`, `crops_meta.json`, `ar.json`, `en.json`) (Days 3-6).
 - `tests/test_app.py` — Automated pytest suite including feature parity and security checks (Days 3-6).
 - `docs/` — Architecture guide ([HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md)), viva questions & cheat sheet ([VIVA_QA.md](docs/VIVA_QA.md)), academic report ([REPORT.md](docs/REPORT.md)), design decisions ([DECISIONS.md](docs/DECISIONS.md)), and 5-minute demo script ([DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)).
 
@@ -60,6 +61,5 @@ Bilingual (Arabic RTL / English LTR) plant leaf disease diagnosis, conformal pre
 
 ## Bundled Frontend Assets & Licenses (100% Offline)
 
-- **Three.js (`web/vendor/three.min.js`, v0.147.0)** — **MIT License** (see `web/vendor/THREE_LICENSE.txt`).
-- **Arabic & Latin Webfonts (`web/fonts/*.woff2`, Arabic & Latin subsets):** `Reem Kufi`, `IBM Plex Sans Arabic`, `Fraunces`, `DM Sans` — **SIL Open Font License 1.1 (OFL-1.1)**.
+- **Arabic & Latin Webfonts (`web/fonts/*.woff2`, Arabic & Latin subsets):** `Cairo` (400/600/700) and `Inter` (400/500/600/700) — **SIL Open Font License 1.1 (OFL-1.1)**.
 - **Visual QA Screenshots & Dev Tooling:** Final multi-viewport screenshots live in `docs/screens/`; `playwright` is isolated in `requirements-dev.txt` (dev-only, not required to run the app).

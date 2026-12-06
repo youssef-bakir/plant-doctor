@@ -156,7 +156,8 @@
       return;
     }
 
-    document.getElementById("techDetailsBox").classList.remove("hidden");
+    const isDev = new URLSearchParams(window.location.search).get("dev") === "1";
+    document.getElementById("techDetailsBox").classList.toggle("hidden", !isDev);
     body.classList.remove("hidden");
 
     if (res.status === "unknown") {
@@ -352,6 +353,8 @@
         btn.disabled = false;
       }
     });
+
+    document.getElementById("printReportBtn").addEventListener("click", () => window.print());
 
     document.getElementById("askEngineerBtn").addEventListener("click", () => {
       const cErr = document.getElementById("consultError");

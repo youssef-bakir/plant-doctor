@@ -105,8 +105,7 @@
             <p id="tabBodyText"></p>
             <div id="pesticideDetailBox" class="hidden">
               <ul id="pesticideList"></ul>
-              <p class="alert alert-accent" data-i18n="pesticide_egypt_warning"></p>
-              <p class="muted" data-i18n="pesticide_safety"></p>
+              <p class="alert alert-accent" data-i18n="pesticide_safety_compact"></p>
             </div>
           </div>
 
@@ -116,8 +115,11 @@
           </div>
         </div>
 
-        <div id="askEngineerWrap" style="margin-block-start:1rem">
-          <button type="button" id="askEngineerBtn" class="btn btn-accent" data-i18n="btn_ask_engineer"></button>
+        <div id="askEngineerWrap" class="no-print" style="margin-block-start:1rem">
+          <div class="chips">
+            <button type="button" id="askEngineerBtn" class="btn btn-accent" data-i18n="btn_ask_engineer"></button>
+            <button type="button" id="printReportBtn" class="btn btn-secondary" data-i18n="btn_print_report"></button>
+          </div>
           <div id="consultFormBox" class="card hidden" style="margin-block-start:0.75rem">
             <div class="form-field">
               <label><input type="checkbox" id="consultConsent"> <span data-i18n="consult_consent_text"></span></label>
@@ -131,13 +133,10 @@
           </div>
         </div>
 
-        <details id="techDetailsBox" class="faq-item" style="margin-block-start:1rem">
+        <details id="techDetailsBox" class="faq-item hidden no-print" style="margin-block-start:1rem">
           <summary data-i18n="details_toggle"></summary>
-          <p class="muted"><span data-i18n="conformal_title"></span>:</p>
           <div id="conformalChips" class="chips"></div>
-          <p class="muted" data-i18n="conformal_note"></p>
           <p class="muted"><span data-i18n="conformal_cutoff_lbl"></span>: <strong id="cutoffValue"></strong> | <span data-i18n="label_latency"></span>: <strong id="latencyValue"></strong></p>
-          <p class="muted" data-i18n="single_source_note"></p>
         </details>
       </section>
     </div>

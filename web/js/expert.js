@@ -96,11 +96,39 @@
       b.className = "msg-bubble" + (isMine ? " mine" : "");
       const meta = document.createElement("div");
       meta.className = "msg-meta";
-      meta.textContent = m.sender_username + " · " + String(m.created_at).slice(11, 16);
+      if (m.sender_avatar) {
+        const av = document.createElement("img");
+        av.src = "/api/auth/avatar/" + encodeURIComponent(m.sender_avatar);
+        av.alt = m.sender_username;
+        av.style.inlineSize = "18px";
+        av.style.blockSize = "18px";
+        av.style.borderRadius = "50%";
+        av.style.objectFit = "cover";
+        av.style.verticalAlign = "middle";
+        av.style.marginInlineEnd = "4px";
+        meta.appendChild(av);
+      }
+      const metaTxt = document.createElement("span");
+      metaTxt.textContent = m.sender_username + " · " + String(m.created_at).slice(11, 16);
+      meta.appendChild(metaTxt);
       const body = document.createElement("div");
       body.textContent = m.text;
       b.appendChild(meta);
-      b.appendChild(body);
+      if (m.text) b.appendChild(body);
+      (m.images || []).forEach((fname) => {
+        const im = document.createElement("img");
+        im.src = "/api/consults/" + activeId + "/chat-image/" + encodeURIComponent(fname);
+        im.alt = "chat photo";
+        im.style.maxInlineSize = "160px";
+        im.style.borderRadius = "8px";
+        im.style.marginBlockStart = "4px";
+        im.style.cursor = "pointer";
+        im.addEventListener("click", () => {
+          document.getElementById("expViewerImg").src = im.src;
+          document.getElementById("expViewerModal").classList.remove("hidden");
+        });
+        b.appendChild(im);
+      });
       chatBox.appendChild(b);
     });
     if (msgs.length) chatBox.scrollTop = chatBox.scrollHeight;
@@ -180,12 +208,32 @@
       document.getElementById("verdictModal").classList.add("hidden");
     });
 
+    document.getElementById("expCloseViewerBtn").addEventListener("click", () => {
+      document.getElementById("expViewerModal").classList.add("hidden");
+    });
     document.getElementById("expSendBtn").addEventListener("click", async () => {
       if (!activeId) return;
       const inp = document.getElementById("expChatInput");
-      if (!inp.value.trim()) return;
-      const resp = await PD.postJson("/api/consults/" + activeId + "/messages", { text: inp.value });
-      if (resp.ok) { inp.value = ""; await pollMessages(false); }
+      const fInp = document.getElementById("expChatFiles");
+      const err = document.getElementById("expChatErr");
+      const files = Array.from(fInp.files || []);
+      if (!inp.value.trim() && !files.length) return;
+      if (files.length > 3) {
+        err.textContent = PD.state.strings.err_too_many_images;
+        err.classList.remove("hidden");
+        return;
+      }
+      err.classList.add("hidden");
+      let resp;
+      if (files.length) {
+        const form = new FormData();
+        form.append("text", inp.value);
+        files.forEach((f) => form.append("files", f));
+        resp = await fetch("/api/consults/" + activeId + "/messages", { method: "POST", headers: { "X-Requested-With": "fetch" }, body: form });
+      } else {
+        resp = await PD.postJson("/api/consults/" + activeId + "/messages", { text: inp.value });
+      }
+      if (resp.ok) { inp.value = ""; fInp.value = ""; await pollMessages(false); }
     });
 
     document.getElementById("submitVerdictBtn").addEventListener("click", async () => {

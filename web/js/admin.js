@@ -76,6 +76,19 @@
       const info = document.createElement("div");
       info.className = "muted";
       info.textContent = (u.credential_note || "") + (u.phone ? " · " + u.phone : "");
+      card.appendChild(title);
+      card.appendChild(info);
+      if (u.id_card_file) {
+        const idImg = document.createElement("img");
+        idImg.src = "/api/admin/engineers/" + u.id + "/id-card";
+        idImg.alt = PD.state.strings.admin_id_card || "ID card";
+        idImg.style.maxInlineSize = "220px";
+        idImg.style.maxBlockSize = "140px";
+        idImg.style.borderRadius = "8px";
+        idImg.style.marginBlock = "0.5rem";
+        idImg.style.display = "block";
+        card.appendChild(idImg);
+      }
       const btns = document.createElement("div");
       btns.className = "chips";
       const okBtn = document.createElement("button");
@@ -98,8 +111,6 @@
       });
       btns.appendChild(okBtn);
       btns.appendChild(noBtn);
-      card.appendChild(title);
-      card.appendChild(info);
       card.appendChild(btns);
       pList.appendChild(card);
     });

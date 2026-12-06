@@ -71,12 +71,21 @@
 
           <h3 data-i18n="chat_title"></h3>
           <div id="chatBox" class="chat-box"></div>
-          <div style="display:flex;gap:0.5rem;align-items:center">
-            <input type="text" id="chatInput" style="flex:1;padding:0.6rem;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-elevated);color:var(--ink)" data-i18n-placeholder="chat_placeholder">
+          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
+            <input type="text" id="chatInput" style="flex:1;min-inline-size:180px;padding:0.6rem;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-elevated);color:var(--ink)" data-i18n-placeholder="chat_placeholder">
+            <input type="file" id="chatFiles" accept="image/*" multiple style="max-inline-size:170px">
             <button type="button" id="sendMsgBtn" class="btn btn-primary" data-i18n="btn_send_msg"></button>
           </div>
+          <p id="chatErr" class="alert alert-danger hidden"></p>
         </section>
       </section>
+
+      <div id="imgViewerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-panel" style="text-align:center">
+          <img id="viewerImg" style="max-inline-size:100%;max-block-size:70vh;border-radius:8px" alt="chat attachment">
+          <div style="margin-block-start:0.75rem"><button type="button" id="closeViewerBtn" class="btn btn-secondary" data-i18n="cam_close"></button></div>
+        </div>
+      </div>
 
       <section class="card" style="margin-block-start:1rem">
         <h2 data-i18n="history_title"></h2>

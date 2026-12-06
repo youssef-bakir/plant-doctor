@@ -11,14 +11,14 @@
 
 ## Minute-by-Minute Walkthrough
 - **0:00 – 1:30 | Landing & Leaf Diagnosis (`/` -> `/diagnose.html`):**
-  - Show the 3D Nile botanical hero (`three.min.js`), toggle AR/EN and Light/Dark mode.
-  - Open `/diagnose.html`, upload **blurry photo** -> instant `blurry` card; upload **non-plant photo** -> `unknown` card.
-  - Upload **clear diseased leaf** -> animated scan beam, confidence ring, localized top-3 chips, reference thumbnails, `Symptoms/Care/Treatment` tabs (with Egypt registration warning), and collapsed technical conformal details.
+  - Show the **Browse Plants** type/season filters on `/`, toggle AR/EN and Light/Dark mode.
+  - Open `/diagnose.html` (append `?dev=1` to show the hidden committee technical panel), upload **blurry photo** -> instant `blurry` card; upload **non-plant photo** -> `unknown` card.
+  - Upload **clear diseased leaf** -> animated scan beam, confidence ring, localized top-3 chips, reference thumbnails, `Symptoms/Care/Treatment` tabs (with compact Egypt registration warning), and `Print Report`.
 - **1:30 – 3:30 | 2-Browser Farmer + Admin + Engineer Flow:**
-  - In Browser 1 (`/login.html`), register farmer `demo_farmer`, open `/diagnose.html`, check consent, and submit consultation.
-  - In Browser 2 (`/login.html`), register engineer `demo_eng` with credentials -> show `pending` lock (`403` on `/expert.html`).
-  - Run `.\.venv\Scripts\python.exe app/db.py make-admin <admin_user>` (or use pre-created admin), sign in on `/admin.html`, approve `demo_eng` (show `audit_logs`).
-  - Refresh Browser 2 on `/expert.html` -> claim case, send chat message (appears in Browser 1 via 5s polling), submit final verdict, and click **Export Labeled Cases CSV**.
+  - In Browser 1 (`/register.html`), register farmer `demo_farmer` (or use `scripts/reset_demo.py`), open `/diagnose.html`, check consent, and submit consultation (also show `/profile.html` avatar/name edit).
+  - In Browser 2 (`/register.html`), register engineer `demo_eng` with credentials + ID card photo -> show `pending` lock (`403` on `/expert.html`).
+  - Run `.\.venv\Scripts\python.exe app/db.py make-admin <admin_user>` (or sign in as `demo_admin`), open `/admin.html`, inspect the ID card thumbnail, and approve `demo_eng` (show `audit_logs`).
+  - Refresh Browser 2 on `/expert.html` -> claim case, send a chat message with up to 3 photos (appears in Browser 1 via 5s polling), submit final verdict, and click **Export Labeled Cases CSV**.
 - **3:30 – 4:30 | Soil Advisor (`/soil.html`):**
   - Submit NPK/temperature/humidity/pH/water supply -> show **Top-3 crops**, per-feature `inside/outside` ranges, and honest missing-crop / clean-dataset caveat.
 - **4:30 – 5:00 | Cheat Sheet Summary:**
@@ -26,5 +26,5 @@
 
 ## Fallbacks (If Something Fails During Demo)
 - **If CPU inference feels slow (>15s on battery):** Set `USE_FAST_CPU_BACKBONES = True` in `config.py` and restart server (`2.55s/photo`).
-- **If live upload/browser stalls:** Run `.\.venv\Scripts\python.exe -m pytest -v` to show all 16 automated end-to-end tests (`good leaf`, `non-plant`, `blurry`, 2-browser consult/chat/verdict, admin audit, soil) passing live in terminal.
-- **If DB state gets messy:** Delete `data/plant_doctor.db` and restart `uvicorn` for a clean fresh database.
+- **If live upload/browser stalls:** Run `.\.venv\Scripts\python.exe -m pytest -v` to show all 18 automated end-to-end tests passing live in terminal.
+- **If DB state gets messy:** Run `.\.venv\Scripts\python.exe scripts/reset_demo.py` to reset DB & uploads to clean demo accounts (`demo_admin`, `demo_eng`, `demo_farmer` / `demo1234`).

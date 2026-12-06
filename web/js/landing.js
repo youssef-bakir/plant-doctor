@@ -1,59 +1,68 @@
-/* What it does: Populates real crop counts from /api/labels and launches landing 3D + count-up motion. */
+/* What it does: Populates Browse Plants with type/season filters from crops_meta.json and /api/labels. */
 (function () {
-  function runCountUps() {
-    document.querySelectorAll("[data-countup]").forEach((el) => {
-      const target = parseFloat(el.getAttribute("data-countup"));
-      const suffix = el.getAttribute("data-suffix") || "";
-      if (PD.state.reduceMotion) {
-        el.textContent = target + suffix;
-        return;
-      }
-      const start = performance.now();
-      const dur = 750;
-      const step = (now) => {
-        const p = Math.min(1, (now - start) / dur);
-        const val = target % 1 === 0 ? Math.round(target * p) : (target * p).toFixed(1);
-        el.textContent = val + suffix;
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
-  }
+  let cropsMeta = {};
+  let typeFilter = "all";
+  let seasonFilter = "all";
 
-  function renderSupportedCrops() {
+  function renderBrowsePlants() {
     const grid = document.getElementById("cropsShowcase");
-    const totalEl = document.getElementById("totalClassesBadge");
     if (!grid) return;
     grid.textContent = "";
-    const labels = Object.keys(PD.state.labelMap).filter((k) => k !== "unknown");
-    if (totalEl) totalEl.textContent = labels.length + " " + (PD.state.strings.landing_classes_unit || "classes");
 
-    const cropMap = {};
-    labels.forEach((cls) => {
+    const counts = {};
+    Object.keys(PD.state.labelMap).forEach((cls) => {
+      if (cls === "unknown") return;
       const cropKey = cls.split("___")[0];
-      const disp = PD.displayLabel(cls).split("—")[0].split("-")[0].trim();
-      if (!cropMap[cropKey]) cropMap[cropKey] = { name: disp, count: 0 };
-      cropMap[cropKey].count += 1;
+      const isHealthy = cls.endsWith("___healthy") || cls.endsWith("___healthy_plant");
+      if (!counts[cropKey]) counts[cropKey] = { diseases: 0, total: 0 };
+      counts[cropKey].total += 1;
+      if (!isHealthy) counts[cropKey].diseases += 1;
     });
 
-    Object.keys(cropMap).sort((a, b) => cropMap[b].count - cropMap[a].count).forEach((k) => {
-      const card = document.createElement("div");
-      card.className = "crop-pill";
-      const nm = document.createElement("strong");
-      nm.textContent = cropMap[k].name || k;
-      const cnt = document.createElement("span");
-      cnt.className = "badge";
-      cnt.textContent = String(cropMap[k].count);
-      card.appendChild(nm);
-      card.appendChild(cnt);
-      grid.appendChild(card);
-    });
+    const unit = PD.state.strings.browse_diseases_unit || "diseases";
+    Object.keys(counts)
+      .filter((k) => {
+        const m = cropsMeta[k] || { type: "vegetables", season: "year_round" };
+        return (typeFilter === "all" || m.type === typeFilter) && (seasonFilter === "all" || m.season === seasonFilter);
+      })
+      .sort((a, b) => counts[b].diseases - counts[a].diseases)
+      .forEach((k) => {
+        const m = cropsMeta[k] || {};
+        const card = document.createElement("div");
+        card.className = "crop-pill";
+        const nm = document.createElement("strong");
+        nm.textContent = (m[PD.state.lang]) || k;
+        const cnt = document.createElement("span");
+        cnt.className = "badge";
+        cnt.textContent = counts[k].diseases + " " + unit;
+        card.appendChild(nm);
+        card.appendChild(cnt);
+        grid.appendChild(card);
+      });
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
-    await PD.initCommon(renderSupportedCrops);
-    Hero3D.mount("heroCanvasStage", "heroFallbackSvg");
-    renderSupportedCrops();
-    runCountUps();
+    const [, metaRes] = await Promise.all([
+      PD.initCommon(renderBrowsePlants),
+      fetch("/static/crops_meta.json"),
+    ]);
+    if (metaRes.ok) {
+      cropsMeta = ((await metaRes.json()).crops) || {};
+    }
+    document.querySelectorAll("[data-filter-type]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        typeFilter = btn.getAttribute("data-filter-type");
+        document.querySelectorAll("[data-filter-type]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderBrowsePlants();
+      });
+    });
+    document.querySelectorAll("[data-filter-season]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        seasonFilter = btn.getAttribute("data-filter-season");
+        document.querySelectorAll("[data-filter-season]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderBrowsePlants();
+      });
+    });
+    renderBrowsePlants();
   });
 })();
