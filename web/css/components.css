@@ -494,6 +494,10 @@ html:not([data-dev="true"]) .dev-only {
   gap: 1rem;
 }
 
+.site-footer .muted {
+  color: var(--ink-muted);
+}
+
 .footer-links {
   display: flex;
   flex-wrap: wrap;

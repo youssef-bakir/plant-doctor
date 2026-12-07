@@ -10,12 +10,13 @@
 ### UI redesign — Navigation & shared design foundation
 - Added `AGENTS.md`, mirrored the Arabic/English interface dictionaries under `web/i18n/`, and pointed the shared language loader at those dictionaries. Both dictionaries currently have the same 238 keys.
 - Tightened the shared card corner tokens to the requested 10px maximum.
-- Initial visual review notes from the existing mobile landing capture: the dark green area dominates the first screen, the hero text wraps into too many short lines, and the crowded crop list exposes raw counts and internal labels. The requested fresh Playwright run is still outstanding: local server requests were refused in this environment even with Uvicorn running on a free port.
+- Initial visual review notes from the existing mobile landing capture: the dark green area dominated the first screen, the hero text wrapped into short lines, and the crop list exposed raw counts. Fresh Playwright checks then used a lightweight local static harness on an ephemeral free port, with stubbed label/auth reads to avoid model startup; public pages had no horizontal overflow at 390/1440 in Arabic/English.
 - Landing page: changed the shared header, footer, and hero surfaces to the neutral surface palette, kept the green accent, and removed inline colors so Arabic and English share the same theme rules.
 - Diagnose page: technical confidence and similarity percentages now require `?dev=1`; the default result keeps the localized candidates and similar reference photos. Playwright viewport verification remains blocked by local connection refusal.
 - Login, registration, and profile pages: reused the shared accessible input, button, and modal styles; the separate account flows remain connected to their existing auth routes.
 - Farmer consultations and engineer dashboard: kept the existing image chat and review actions, hid confidence percentages and dashboard model metrics behind `?dev=1`, and increased shared tap targets for navigation and buttons.
 - Soil advisor, About, and 404 pages: localized soil result scores and model metric caveats are hidden unless `?dev=1`; added the new translation path and file-by-file Egyptian Arabic guide to the README/demo materials.
+- Final checks: Playwright screenshots saved for landing and diagnosis (390px Arabic, 1440px English); `pytest -q` passed all 18 tests, JavaScript syntax checks passed, and the two locale files have matching keys. Authenticated dashboard flows were not exercised in the static harness.
 
 ### CP1 (`v0.1`) — Day 1: Data Audit, Deduplication, Feature Extraction
 - Ran `notebooks/1_data_and_features.ipynb` on Kaggle GPU (`v5`, `SMOKE=False`, `53.4 min`): `35,621` collected -> `659` `excluded_overlap` dropped -> `34,962` in `data/features.npz` (`33,212` `keep_for_product` across `72` classes; `17,977` `keep_for_pw_bench` across `89` classes; `5,760` thumbnails).
