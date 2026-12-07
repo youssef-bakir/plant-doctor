@@ -12,6 +12,7 @@ window.PD = (function () {
   function applyThemeAndMotion() {
     document.documentElement.setAttribute("data-theme", state.theme);
     document.documentElement.setAttribute("data-reduce-motion", state.reduceMotion ? "true" : "false");
+    document.documentElement.setAttribute("data-dev", new URLSearchParams(window.location.search).get("dev") === "1" ? "true" : "false");
   }
 
   function applyStrings() {

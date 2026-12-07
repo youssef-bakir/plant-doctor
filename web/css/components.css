@@ -468,6 +468,10 @@ a {
   display: none !important;
 }
 
+html:not([data-dev="true"]) .dev-only {
+  display: none !important;
+}
+
 /* Footer */
 .site-footer {
   background: var(--surface);

@@ -89,10 +89,11 @@
 
   function renderChips(el, items) {
     el.textContent = "";
+    const isDev = new URLSearchParams(window.location.search).get("dev") === "1";
     (items || []).forEach((it) => {
       const sp = document.createElement("span");
       sp.className = "chip";
-      sp.textContent = PD.displayLabel(it.label) + " (" + Math.round(it.confidence * 100) + "%)";
+      sp.textContent = PD.displayLabel(it.label) + (isDev ? " (" + Math.round(it.confidence * 100) + "%)" : "");
       el.appendChild(sp);
     });
   }
@@ -208,7 +209,8 @@
         im.alt = PD.displayLabel(n.label);
         const cap = document.createElement("div");
         cap.className = "muted";
-        cap.textContent = PD.displayLabel(n.label) + " (" + Math.round(n.similarity * 100) + "%)";
+        const isDev = new URLSearchParams(window.location.search).get("dev") === "1";
+        cap.textContent = PD.displayLabel(n.label) + (isDev ? " (" + Math.round(n.similarity * 100) + "%)" : "");
         c.appendChild(im);
         c.appendChild(cap);
         nGrid.appendChild(c);
