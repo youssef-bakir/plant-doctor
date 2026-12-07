@@ -61,12 +61,14 @@
       const h3 = document.createElement("h3");
       h3.style.margin = "0";
       const pct = Math.round(item.probability * 100);
-      h3.textContent = "#" + (idx + 1) + " " + localizedCrop(item.crop) + " (" + pct + "%)";
+      const isDev = new URLSearchParams(window.location.search).get("dev") === "1";
+      h3.textContent = localizedCrop(item.crop) + (isDev ? " (" + pct + "%)" : "");
       head.appendChild(h3);
       card.appendChild(head);
 
       const track = document.createElement("div");
       track.className = "bar-track";
+      if (!isDev) track.classList.add("dev-only");
       track.style.marginBlock = "0.6rem";
       const fill = document.createElement("div");
       fill.className = "bar-fill";

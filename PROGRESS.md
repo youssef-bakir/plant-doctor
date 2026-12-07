@@ -15,6 +15,7 @@
 - Diagnose page: technical confidence and similarity percentages now require `?dev=1`; the default result keeps the localized candidates and similar reference photos. Playwright viewport verification remains blocked by local connection refusal.
 - Login, registration, and profile pages: reused the shared accessible input, button, and modal styles; the separate account flows remain connected to their existing auth routes.
 - Farmer consultations and engineer dashboard: kept the existing image chat and review actions, hid confidence percentages and dashboard model metrics behind `?dev=1`, and increased shared tap targets for navigation and buttons.
+- Soil advisor, About, and 404 pages: localized soil result scores and model metric caveats are hidden unless `?dev=1`; added the new translation path and file-by-file Egyptian Arabic guide to the README/demo materials.
 
 ### CP1 (`v0.1`) — Day 1: Data Audit, Deduplication, Feature Extraction
 - Ran `notebooks/1_data_and_features.ipynb` on Kaggle GPU (`v5`, `SMOKE=False`, `53.4 min`): `35,621` collected -> `659` `excluded_overlap` dropped -> `34,962` in `data/features.npz` (`33,212` `keep_for_product` across `72` classes; `17,977` `keep_for_pw_bench` across `89` classes; `5,760` thumbnails).
