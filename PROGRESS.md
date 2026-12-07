@@ -13,6 +13,7 @@
 - Initial visual review notes from the existing mobile landing capture: the dark green area dominates the first screen, the hero text wraps into too many short lines, and the crowded crop list exposes raw counts and internal labels. The requested fresh Playwright run is still outstanding: local server requests were refused in this environment even with Uvicorn running on a free port.
 - Landing page: changed the shared header, footer, and hero surfaces to the neutral surface palette, kept the green accent, and removed inline colors so Arabic and English share the same theme rules.
 - Diagnose page: technical confidence and similarity percentages now require `?dev=1`; the default result keeps the localized candidates and similar reference photos. Playwright viewport verification remains blocked by local connection refusal.
+- Login, registration, and profile pages: reused the shared accessible input, button, and modal styles; the separate account flows remain connected to their existing auth routes.
 
 ### CP1 (`v0.1`) — Day 1: Data Audit, Deduplication, Feature Extraction
 - Ran `notebooks/1_data_and_features.ipynb` on Kaggle GPU (`v5`, `SMOKE=False`, `53.4 min`): `35,621` collected -> `659` `excluded_overlap` dropped -> `34,962` in `data/features.npz` (`33,212` `keep_for_product` across `72` classes; `17,977` `keep_for_pw_bench` across `89` classes; `5,760` thumbnails).
