@@ -137,7 +137,7 @@ window.PD = (function () {
       langBtn.addEventListener("click", async () => {
         state.lang = state.lang === "ar" ? "en" : "ar";
         localStorage.setItem("pd_lang", state.lang);
-        const res = await fetch("/static/" + state.lang + ".json");
+        const res = await fetch("/static/i18n/" + state.lang + ".json");
         state.strings = await res.json();
         applyStrings();
         buildRoleNav();
@@ -198,7 +198,7 @@ window.PD = (function () {
   async function initCommon(onChange) {
     applyThemeAndMotion();
     const [trRes, lblRes, meRes] = await Promise.all([
-      fetch("/static/" + state.lang + ".json"),
+      fetch("/static/i18n/" + state.lang + ".json"),
       fetch("/api/labels"),
       fetch("/api/auth/me"),
     ]);
