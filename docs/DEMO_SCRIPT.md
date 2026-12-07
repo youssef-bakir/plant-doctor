@@ -3,7 +3,7 @@
 ## Pre-Demo Setup (Before Entering Room)
 1. Start the server in PowerShell:
    ```powershell
-   .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8001
    ```
 2. Wait until startup prints `[AI] Loaded backbones=['dinov2_l_448', 'dinov2_l_224', 'clip_l_224'] | classes=90`.
 3. Open **Browser 1** (`http://127.0.0.1:8000/`) and **Browser 2 (Incognito)** (`http://127.0.0.1:8000/login.html`).

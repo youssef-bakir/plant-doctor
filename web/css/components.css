@@ -49,9 +49,9 @@ a {
 .topbar {
   position: relative;
   z-index: 40;
-  background: var(--nile-deep);
-  color: #f7f1e3;
-  border-block-end: 2px solid var(--marigold);
+  background: var(--surface);
+  color: var(--ink);
+  border-block-end: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
 }
 
@@ -79,7 +79,7 @@ a {
   align-items: center;
   gap: 0.55rem;
   text-decoration: none;
-  color: #f7f1e3;
+  color: var(--ink);
   font-family: var(--font-display);
   font-size: 1.2rem;
   font-weight: 700;
@@ -470,9 +470,9 @@ a {
 
 /* Footer */
 .site-footer {
-  background: var(--nile-deep);
-  color: #efe6d2;
-  border-block-start: 3px solid var(--marigold);
+  background: var(--surface);
+  color: var(--ink);
+  border-block-start: 1px solid var(--border);
   padding-block: 1.5rem;
   padding-inline: 1rem;
   margin-block-start: 2.5rem;
@@ -496,7 +496,21 @@ a {
 }
 
 .footer-links a {
-  color: var(--marigold);
+  color: var(--nile);
   text-decoration: none;
   font-weight: 600;
+}
+
+.topbar .nav-links a,
+.topbar .tool-btn,
+.topbar .nav-toggle,
+.topbar .nav-btn {
+  color: var(--ink);
+}
+
+.topbar .nav-links a:hover,
+.topbar .tool-btn:hover,
+.topbar .nav-toggle:hover,
+.topbar .nav-btn:hover {
+  background: var(--surface-alt);
 }
