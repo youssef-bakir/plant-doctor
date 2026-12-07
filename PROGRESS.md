@@ -7,6 +7,12 @@
 
 ## Completed & In-Progress Checkpoints
 
+### UI refresh — role navigation and landing page (2026-12-07)
+- Replaced repeated headers with one role-aware navigation: guest and farmer menus have four links; engineer has Dashboard and Consultations; admin has Admin. Mobile uses a full-width sheet, and account actions live in the avatar dropdown. Removed the manual motion switch; system reduced-motion support stays enabled.
+- Rebuilt the landing page with the animated inline leaf scanner, API-derived crop/disease totals, icon steps, feature cards, crop filters, engineer CTA, FAQ, and final CTA. Crop counts are computed only from `/api/labels`.
+- Reset the demo data, then used Playwright against the real server on a free port. Guest, farmer, engineer, and admin passed 390/1440px and Arabic/English navigation, theme, and overflow checks; saved a 390px Arabic landing screenshot in `docs/screens/`.
+- `pytest -q`: 18 passed. Browser JavaScript errors: none.
+
 ### UI redesign — Navigation & shared design foundation
 - Added `AGENTS.md`, mirrored the Arabic/English interface dictionaries under `web/i18n/`, and pointed the shared language loader at those dictionaries. Both dictionaries currently have the same 238 keys.
 - Tightened the shared card corner tokens to the requested 10px maximum.

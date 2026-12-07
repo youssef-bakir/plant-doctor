@@ -29,9 +29,12 @@
     const regBtn = document.getElementById("regBtn");
     if (roleSel && regBtn) {
       const engFields = document.getElementById("engExtraFields");
+      const requestedRole = new URLSearchParams(window.location.search).get("role");
+      if (requestedRole === "engineer") roleSel.value = "engineer";
       roleSel.addEventListener("change", () => {
         engFields.classList.toggle("hidden", roleSel.value !== "engineer");
       });
+      roleSel.dispatchEvent(new Event("change"));
 
       regBtn.addEventListener("click", async () => {
         const err = document.getElementById("regErr");
