@@ -5,10 +5,8 @@
     if (!u) return;
     document.getElementById("profName").value = u.full_name || "";
     document.getElementById("profPhone").value = u.phone || "";
-    const av = document.getElementById("avatarPreview");
     if (u.avatar_file) {
-      av.src = "/api/auth/avatar/" + encodeURIComponent(u.avatar_file);
-      av.classList.remove("hidden");
+      PDFilePicker.setAvatar("/api/auth/avatar/" + encodeURIComponent(u.avatar_file));
     }
     const notice = document.getElementById("profileEngNotice");
     if (u.role === "engineer" && u.engineer_status === "pending") {

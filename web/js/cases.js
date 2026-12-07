@@ -33,7 +33,8 @@
     list.forEach((h) => {
       const sp = document.createElement("span");
       sp.className = "chip";
-      sp.textContent = PD.displayLabel(h.label) + " (" + Math.round((h.confidence || 0) * 100) + "%) — " + String(h.at).slice(0, 16).replace("T", " ");
+      const technicalScore = new URLSearchParams(window.location.search).get("dev") === "1" ? " (" + Math.round((h.confidence || 0) * 100) + "%)" : "";
+      sp.textContent = PD.displayLabel(h.label) + technicalScore + " — " + String(h.at).slice(0, 16).replace("T", " ");
       wrap.appendChild(sp);
     });
   }
@@ -80,7 +81,8 @@
     ((c.ai_result && c.ai_result.top3) || []).forEach((t) => {
       const chip = document.createElement("span");
       chip.className = "chip";
-      chip.textContent = PD.displayLabel(t.label) + " (" + Math.round(t.confidence * 100) + "%)";
+      const technicalScore = new URLSearchParams(window.location.search).get("dev") === "1" ? " (" + Math.round(t.confidence * 100) + "%)" : "";
+      chip.textContent = PD.displayLabel(t.label) + technicalScore;
       top3El.appendChild(chip);
     });
 
@@ -199,10 +201,10 @@
       const files = Array.from(fInp.files || []);
       if (!inp.value.trim() && !files.length) return;
       if (files.length > 3) {
-        chatErr.textContent = PD.state.strings.err_too_many_images;
-        chatErr.classList.remove("hidden");
+        PDFilePicker.showError(fInp, "err_too_many_images");
         return;
       }
+      PDFilePicker.clearError(fInp);
       chatErr.classList.add("hidden");
       sendBtn.disabled = true;
       sendBtn.textContent = PD.state.strings.msg_sending;
@@ -215,7 +217,7 @@
       } else {
         resp = await PD.postJson("/api/consults/" + activeId + "/messages", { text: inp.value });
       }
-      if (resp.ok) { inp.value = ""; fInp.value = ""; await pollMessages(false); }
+      if (resp.ok) { inp.value = ""; fInp.value = ""; PDFilePicker.sync(fInp); await pollMessages(false); }
       sendBtn.disabled = false;
       sendBtn.textContent = PD.state.strings.btn_send_msg;
     };

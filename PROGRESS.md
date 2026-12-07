@@ -7,6 +7,23 @@
 
 ## Completed & In-Progress Checkpoints
 
+### UI refresh — role navigation and landing page (2026-12-07)
+- Replaced repeated headers with one role-aware navigation: guest and farmer menus have four links; engineer has Dashboard and Consultations; admin has Admin. Mobile uses a full-width sheet, and account actions live in the avatar dropdown. Removed the manual motion switch; system reduced-motion support stays enabled.
+- Rebuilt the landing page with the animated inline leaf scanner, API-derived crop/disease totals, icon steps, feature cards, crop filters, engineer CTA, FAQ, and final CTA. Crop counts are computed only from `/api/labels`.
+- Reset the demo data, then used Playwright against the real server on a free port. Guest, farmer, engineer, and admin passed 390/1440px and Arabic/English navigation, theme, and overflow checks; saved a 390px Arabic landing screenshot in `docs/screens/`.
+- `pytest -q`: 18 passed. Browser JavaScript errors: none.
+
+### UI redesign — Navigation & shared design foundation
+- Added `AGENTS.md`, mirrored the Arabic/English interface dictionaries under `web/i18n/`, and pointed the shared language loader at those dictionaries. Both dictionaries currently have the same 238 keys.
+- Tightened the shared card corner tokens to the requested 10px maximum.
+- Initial visual review notes from the existing mobile landing capture: the dark green area dominated the first screen, the hero text wrapped into short lines, and the crop list exposed raw counts. Fresh Playwright checks then used a lightweight local static harness on an ephemeral free port, with stubbed label/auth reads to avoid model startup; public pages had no horizontal overflow at 390/1440 in Arabic/English.
+- Landing page: changed the shared header, footer, and hero surfaces to the neutral surface palette, kept the green accent, and removed inline colors so Arabic and English share the same theme rules.
+- Diagnose page: technical confidence and similarity percentages now require `?dev=1`; the default result keeps the localized candidates and similar reference photos. Playwright viewport verification remains blocked by local connection refusal.
+- Login, registration, and profile pages: reused the shared accessible input, button, and modal styles; the separate account flows remain connected to their existing auth routes.
+- Farmer consultations and engineer dashboard: kept the existing image chat and review actions, hid confidence percentages and dashboard model metrics behind `?dev=1`, and increased shared tap targets for navigation and buttons.
+- Soil advisor, About, and 404 pages: localized soil result scores and model metric caveats are hidden unless `?dev=1`; added the new translation path and file-by-file Egyptian Arabic guide to the README/demo materials.
+- Final checks: Playwright screenshots saved for landing and diagnosis (390px Arabic, 1440px English); `pytest -q` passed all 18 tests, JavaScript syntax checks passed, and the two locale files have matching keys. Authenticated dashboard flows were not exercised in the static harness.
+
 ### CP1 (`v0.1`) — Day 1: Data Audit, Deduplication, Feature Extraction
 - Ran `notebooks/1_data_and_features.ipynb` on Kaggle GPU (`v5`, `SMOKE=False`, `53.4 min`): `35,621` collected -> `659` `excluded_overlap` dropped -> `34,962` in `data/features.npz` (`33,212` `keep_for_product` across `72` classes; `17,977` `keep_for_pw_bench` across `89` classes; `5,760` thumbnails).
 
@@ -52,3 +69,8 @@
 ### Final UI Cleanup, Profile, ID Card & Chat Images (`v1.1`)
 - **Phase A:** Removed 3D (`three.min.js` + `hero3d.js`), switched to neutral slate/Nile-green look with local OFL `Cairo` & `Inter` `.woff2` fonts, moved technical details behind `?dev=1`, kept one compact pesticide safety line, added **Browse Plants** (`web/crops_meta.json`, `reviewed: false`) and `@media print` report styles.
 - **Phase B & C:** Split `/register.html` & `/login.html`, added `/profile.html` (name/phone/password/square-cropped avatar), engineer ID card upload + admin-only preview (`DELETE` on reject), multi-image chat uploads (<=3 per message + lightbox viewer), `404.html`, `scripts/reset_demo.py`, and Day 7 clean-clone/offline/secrets verification.
+
+### Shared file picker and reliable dev server (2026-12-07)
+- Replaced engineer ID, avatar, and farmer/engineer chat uploads with one accessible localized picker, previews, drag-and-drop, clear validation, and removable chat thumbnails; added the dev-only server health readout and stale-port launcher.
+- After resetting demo data, Playwright verified all four roles in Arabic and English at 390/1440px, the dev health panel, picker validation/avatar preview, and engineer chat thumbnails/removal; no page errors or overflow.
+- `pytest -q`: 18 passed. The demo database was reset again after browser checks.

@@ -10,22 +10,20 @@
   <link rel="stylesheet" href="/static/css/pages.css">
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar" id="siteHeader">
     <div class="topbar-inner">
-      <a href="/admin.html" class="brand">
+      <a href="/" class="brand" id="brandHome" aria-label="Plant Doctor">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M12 21c0-6 4-10 9-12-2 6-5 10-9 12zM12 21c0-5-3.5-8.5-8-10 1.5 5 4.2 8.2 8 10zM12 21V9"/>
         </svg>
         <span data-i18n="app_title">طبيب النبات الذكي</span>
       </a>
-      <button type="button" id="navBurger" class="nav-toggle" data-i18n="menu_toggle">القائمة</button>
+      <button type="button" id="navBurger" class="nav-toggle" aria-expanded="false" aria-controls="navDrawer" aria-label="القائمة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
       <div id="navDrawer" class="nav-drawer">
-        <nav id="navLinks" class="nav-links"></nav>
-        <div class="nav-tools">
-          <button type="button" id="langToggle" class="tool-btn" data-i18n="lang_switch">English</button>
-          <button type="button" id="themeToggle" class="tool-btn" data-i18n="theme_dark">ليلي</button>
-          <button type="button" id="motionToggle" class="tool-btn" data-i18n="motion_reduce">تقليل الحركة</button>
-        </div>
+        <nav id="navLinks" class="nav-links" aria-label="التنقل الرئيسي"></nav>
+        <div id="navActions" class="nav-actions"></div>
       </div>
     </div>
   </header>

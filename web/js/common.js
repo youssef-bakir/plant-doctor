@@ -1,9 +1,8 @@
-/* What it does: Shared i18n, theme/motion toggles, role-aware navigation, redirects, and micro-motion. */
+/* What it does: Shared i18n, theme toggle, role-aware navigation, and micro-motion. */
 window.PD = (function () {
   const state = {
     lang: localStorage.getItem("pd_lang") || "ar",
     theme: localStorage.getItem("pd_theme") || "light",
-    reduceMotion: localStorage.getItem("pd_reduce_motion") === "1",
     strings: {},
     labelMap: {},
     user: null,
@@ -11,7 +10,7 @@ window.PD = (function () {
 
   function applyThemeAndMotion() {
     document.documentElement.setAttribute("data-theme", state.theme);
-    document.documentElement.setAttribute("data-reduce-motion", state.reduceMotion ? "true" : "false");
+    document.documentElement.setAttribute("data-dev", new URLSearchParams(window.location.search).get("dev") === "1" ? "true" : "false");
   }
 
   function applyStrings() {
@@ -29,14 +28,11 @@ window.PD = (function () {
         el.setAttribute("placeholder", state.strings[k]);
       }
     });
-    const themeBtn = document.getElementById("themeToggle");
-    if (themeBtn) {
-      themeBtn.textContent = state.theme === "dark" ? (state.strings.theme_light || "Light") : (state.strings.theme_dark || "Dark");
-    }
-    const motBtn = document.getElementById("motionToggle");
-    if (motBtn) {
-      motBtn.textContent = state.reduceMotion ? (state.strings.motion_on || "Effects On") : (state.strings.motion_reduce || "Reduce Effects");
-    }
+    document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+      const k = el.getAttribute("data-i18n-aria-label");
+      if (state.strings[k]) el.setAttribute("aria-label", state.strings[k]);
+    });
+    updateControlLabels();
   }
 
   function enforceRoleRedirect(user) {
@@ -62,8 +58,10 @@ window.PD = (function () {
 
   function buildRoleNav() {
     const container = document.getElementById("navLinks");
-    if (!container) return;
+    const actions = document.getElementById("navActions");
+    if (!container || !actions) return;
     container.textContent = "";
+    actions.textContent = "";
     const cur = window.location.pathname || "/";
     const u = state.user;
     let items = [];
@@ -72,7 +70,7 @@ window.PD = (function () {
         { href: "/", key: "nav_home" },
         { href: "/diagnose.html", key: "nav_diagnose" },
         { href: "/soil.html", key: "nav_soil" },
-        { href: "/login.html", key: "nav_login" },
+        { href: "/about.html", key: "nav_about" },
       ];
     } else if (u.role === "farmer") {
       items = [
@@ -82,7 +80,10 @@ window.PD = (function () {
         { href: "/cases.html", key: "nav_cases" },
       ];
     } else if (u.role === "engineer") {
-      items = [{ href: "/expert.html", key: "nav_expert" }];
+      items = [
+        { href: "/expert.html", key: "nav_dashboard" },
+        { href: "/expert.html#expertQueue", key: "nav_consultations" },
+      ];
     } else if (u.role === "admin") {
       items = [{ href: "/admin.html", key: "nav_admin" }];
     }
@@ -90,38 +91,154 @@ window.PD = (function () {
       const a = document.createElement("a");
       a.href = it.href;
       a.textContent = state.strings[it.key] || it.key;
-      if (cur === it.href) a.className = "active";
+      const active = cur === it.href.split("#")[0] && (!it.href.includes("#") || window.location.hash === it.href.slice(it.href.indexOf("#")));
+      if (active) {
+        a.className = "active";
+        a.setAttribute("aria-current", "page");
+      }
+      a.addEventListener("click", closeMobileNav);
       container.appendChild(a);
     });
     if (u) {
-      const acct = document.createElement("a");
-      acct.href = "/profile.html";
+      const account = document.createElement("details");
+      account.className = "account-menu";
+      const summary = document.createElement("summary");
+      summary.className = "account-toggle";
+      summary.setAttribute("aria-label", state.strings.nav_account || "Account");
       if (u.avatar_file) {
         const av = document.createElement("img");
         av.src = "/api/auth/avatar/" + encodeURIComponent(u.avatar_file);
         av.alt = u.username;
-        av.style.inlineSize = "22px";
-        av.style.blockSize = "22px";
-        av.style.borderRadius = "50%";
-        av.style.objectFit = "cover";
-        acct.appendChild(av);
+        av.className = "account-avatar";
+        summary.appendChild(av);
+      } else {
+        const initial = document.createElement("span");
+        initial.className = "account-avatar account-initial";
+        initial.textContent = Array.from(u.username || "?")[0].toLocaleUpperCase();
+        initial.setAttribute("aria-hidden", "true");
+        summary.appendChild(initial);
       }
-      const sp = document.createElement("span");
-      sp.textContent = u.username;
-      acct.appendChild(sp);
-      if (cur === "/profile.html") acct.className = "active";
-      container.appendChild(acct);
-
+      const chevron = makeSvg("svg", { viewBox: "0 0 20 20", "aria-hidden": "true" });
+      chevron.appendChild(makeSvg("path", { d: "m5 7 5 5 5-5" }));
+      summary.appendChild(chevron);
+      account.appendChild(summary);
+      const menu = document.createElement("div");
+      menu.className = "account-dropdown";
+      const profile = document.createElement("a");
+      profile.href = "/profile.html";
+      profile.textContent = state.strings.nav_profile || "Profile";
+      if (cur === "/profile.html") profile.setAttribute("aria-current", "page");
+      menu.appendChild(profile);
+      menu.appendChild(makeMenuControl("nav_language", makeLanguageButton()));
+      menu.appendChild(makeMenuControl("nav_theme", makeThemeButton()));
       const out = document.createElement("button");
       out.type = "button";
-      out.className = "nav-btn";
-      out.textContent = state.strings.btn_logout || "Sign Out";
+      out.className = "account-action logout-action";
+      out.textContent = state.strings.btn_logout || "Sign out";
       out.addEventListener("click", async () => {
         await postJson("/api/auth/logout", {});
         window.location.href = "/login.html";
       });
-      container.appendChild(out);
+      menu.appendChild(out);
+      account.appendChild(menu);
+      actions.appendChild(account);
+    } else {
+      actions.appendChild(makeLanguageButton());
+      actions.appendChild(makeThemeButton());
+      actions.appendChild(makeActionLink("/login.html", "nav_login", "btn-secondary"));
+      actions.appendChild(makeActionLink("/register.html", "nav_register", "btn-primary"));
     }
+    updateControlLabels();
+  }
+
+  function makeLanguageButton() {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "langToggle";
+    button.className = "icon-action lang-action";
+    const key = state.lang === "ar" ? "lang_short_en" : "lang_short_ar";
+    button.textContent = state.strings[key] || (state.lang === "ar" ? "EN" : "AR");
+    return button;
+  }
+
+  function makeThemeButton() {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "themeToggle";
+    button.className = "icon-action theme-action";
+    const icon = makeSvg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+    if (state.theme === "dark") {
+      icon.appendChild(makeSvg("circle", { cx: "12", cy: "12", r: "4" }));
+      icon.appendChild(makeSvg("path", { d: "M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" }));
+    } else {
+      icon.appendChild(makeSvg("path", { d: "M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5z" }));
+    }
+    button.appendChild(icon);
+    return button;
+  }
+
+  function makeSvg(tagName, attributes) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tagName);
+    Object.keys(attributes).forEach((key) => node.setAttribute(key, attributes[key]));
+    return node;
+  }
+
+  function makeActionLink(href, key, style) {
+    const link = document.createElement("a");
+    link.href = href;
+    link.className = "btn " + style;
+    link.textContent = state.strings[key] || key;
+    link.addEventListener("click", closeMobileNav);
+    return link;
+  }
+
+  function makeMenuControl(labelKey, control) {
+    const row = document.createElement("div");
+    row.className = "account-setting-row";
+    const label = document.createElement("span");
+    label.textContent = state.strings[labelKey] || labelKey;
+    row.append(label, control);
+    return row;
+  }
+
+  function updateControlLabels() {
+    const langBtn = document.getElementById("langToggle");
+    if (langBtn) {
+      langBtn.setAttribute("aria-label", state.strings.lang_switch || "Switch language");
+      langBtn.title = state.strings.lang_switch || "Switch language";
+    }
+    const themeBtn = document.getElementById("themeToggle");
+    if (themeBtn) {
+      const label = state.theme === "dark" ? state.strings.theme_light : state.strings.theme_dark;
+      themeBtn.setAttribute("aria-label", label || "Change theme");
+      themeBtn.title = label || "Change theme";
+    }
+    const burger = document.getElementById("navBurger");
+    if (burger) {
+      const opened = burger.getAttribute("aria-expanded") === "true";
+      const key = opened ? "menu_close" : "menu_open";
+      burger.setAttribute("aria-label", state.strings[key] || "Menu");
+      burger.title = state.strings[key] || "Menu";
+      const icon = burger.querySelector("svg");
+      if (icon) {
+        icon.textContent = "";
+        const line = opened ? "m6 6 12 12M18 6 6 18" : "M4 7h16M4 12h16M4 17h16";
+        icon.appendChild(makeSvg("path", { d: line }));
+      }
+    }
+    const links = document.getElementById("navLinks");
+    if (links) links.setAttribute("aria-label", state.strings.nav_main || "Main navigation");
+    const brand = document.getElementById("brandHome");
+    if (brand) brand.setAttribute("aria-label", state.strings.app_title || "Plant Doctor");
+  }
+
+  function closeMobileNav() {
+    const burger = document.getElementById("navBurger");
+    const drawer = document.getElementById("navDrawer");
+    if (!burger || !drawer) return;
+    burger.setAttribute("aria-expanded", "false");
+    drawer.classList.remove("open");
+    updateControlLabels();
   }
 
   function bindHeaderControls(onChange) {
@@ -129,7 +246,18 @@ window.PD = (function () {
     const drawer = document.getElementById("navDrawer");
     if (burger && drawer && !burger.dataset.bound) {
       burger.dataset.bound = "1";
-      burger.addEventListener("click", () => drawer.classList.toggle("open"));
+      burger.addEventListener("click", () => {
+        const open = burger.getAttribute("aria-expanded") !== "true";
+        burger.setAttribute("aria-expanded", open ? "true" : "false");
+        drawer.classList.toggle("open", open);
+        updateControlLabels();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeMobileNav();
+          document.querySelector(".account-menu[open]")?.removeAttribute("open");
+        }
+      });
     }
     const langBtn = document.getElementById("langToggle");
     if (langBtn && !langBtn.dataset.bound) {
@@ -137,10 +265,12 @@ window.PD = (function () {
       langBtn.addEventListener("click", async () => {
         state.lang = state.lang === "ar" ? "en" : "ar";
         localStorage.setItem("pd_lang", state.lang);
-        const res = await fetch("/static/" + state.lang + ".json");
+        const res = await fetch("/static/i18n/" + state.lang + ".json");
         state.strings = await res.json();
         applyStrings();
         buildRoleNav();
+        bindHeaderControls(onChange);
+        closeMobileNav();
         if (onChange) onChange();
       });
     }
@@ -151,24 +281,16 @@ window.PD = (function () {
         state.theme = state.theme === "dark" ? "light" : "dark";
         localStorage.setItem("pd_theme", state.theme);
         applyThemeAndMotion();
-        applyStrings();
-      });
-    }
-    const motBtn = document.getElementById("motionToggle");
-    if (motBtn && !motBtn.dataset.bound) {
-      motBtn.dataset.bound = "1";
-      motBtn.addEventListener("click", () => {
-        state.reduceMotion = !state.reduceMotion;
-        localStorage.setItem("pd_reduce_motion", state.reduceMotion ? "1" : "0");
-        applyThemeAndMotion();
-        applyStrings();
+        buildRoleNav();
+        bindHeaderControls(onChange);
       });
     }
   }
 
   function initMotion() {
     const els = document.querySelectorAll(".reveal");
-    if (!("IntersectionObserver" in window) || state.reduceMotion) {
+    const prefersLessMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!("IntersectionObserver" in window) || prefersLessMotion) {
       els.forEach((el) => el.classList.add("is-visible"));
     } else {
       const io = new IntersectionObserver((entries) => {
@@ -182,7 +304,7 @@ window.PD = (function () {
       els.forEach((el) => io.observe(el));
     }
     document.querySelectorAll("[data-tilt]").forEach((card) => {
-      if (state.reduceMotion) return;
+      if (prefersLessMotion) return;
       card.addEventListener("pointermove", (e) => {
         const r = card.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - 0.5;
@@ -198,7 +320,7 @@ window.PD = (function () {
   async function initCommon(onChange) {
     applyThemeAndMotion();
     const [trRes, lblRes, meRes] = await Promise.all([
-      fetch("/static/" + state.lang + ".json"),
+      fetch("/static/i18n/" + state.lang + ".json"),
       fetch("/api/labels"),
       fetch("/api/auth/me"),
     ]);

@@ -13,8 +13,9 @@ Bilingual (Arabic RTL / English LTR) plant leaf disease diagnosis, conformal pre
 2. Place trained artifacts from Kaggle notebooks into `models/` (not tracked in git).
 3. Start the web app (always use the venv Python):
    ```powershell
-   .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+   .\scripts\run_dev.ps1
    ```
+   The script stops a stale listener on port 8000 first. Choose another port when needed, for example `.\scripts\run_dev.ps1 -Port 18767`.
    Two-browser demo:
    - Register a farmer on `/register.html` (or an engineer with full name, credential note, and ID card photo, starting as `pending`), then sign in on `/login.html` or edit your account on `/profile.html`.
    - Register an admin user once from `/register.html`, then promote them from the CLI:
