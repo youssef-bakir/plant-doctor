@@ -69,3 +69,8 @@
 ### Final UI Cleanup, Profile, ID Card & Chat Images (`v1.1`)
 - **Phase A:** Removed 3D (`three.min.js` + `hero3d.js`), switched to neutral slate/Nile-green look with local OFL `Cairo` & `Inter` `.woff2` fonts, moved technical details behind `?dev=1`, kept one compact pesticide safety line, added **Browse Plants** (`web/crops_meta.json`, `reviewed: false`) and `@media print` report styles.
 - **Phase B & C:** Split `/register.html` & `/login.html`, added `/profile.html` (name/phone/password/square-cropped avatar), engineer ID card upload + admin-only preview (`DELETE` on reject), multi-image chat uploads (<=3 per message + lightbox viewer), `404.html`, `scripts/reset_demo.py`, and Day 7 clean-clone/offline/secrets verification.
+
+### Shared file picker and reliable dev server (2026-12-07)
+- Replaced engineer ID, avatar, and farmer/engineer chat uploads with one accessible localized picker, previews, drag-and-drop, clear validation, and removable chat thumbnails; added the dev-only server health readout and stale-port launcher.
+- After resetting demo data, Playwright verified all four roles in Arabic and English at 390/1440px, the dev health panel, picker validation/avatar preview, and engineer chat thumbnails/removal; no page errors or overflow.
+- `pytest -q`: 18 passed. The demo database was reset again after browser checks.

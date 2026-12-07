@@ -6,6 +6,7 @@
 import io
 import json
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
@@ -18,6 +19,7 @@ import config
 from app import ai, db, soil
 
 app = FastAPI(title="Plant Doctor API", version=config.MODEL_VERSION)
+APP_STARTED_AT = datetime.now(timezone.utc).isoformat()
 
 if config.WEB_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(config.WEB_DIR)), name="static")
@@ -172,6 +174,8 @@ def soil_page():
 def health_check():
     return {
         "status": "ok",
+        "project": "plant-doctor",
+        "started_at": APP_STARTED_AT,
         "model_loaded": bool(ai.STATE["loaded"]),
         "num_classes": len(ai.STATE["class_names"]),
         "active_backbones": ai.STATE["active_backbones"],

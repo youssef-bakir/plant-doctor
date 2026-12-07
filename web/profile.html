@@ -35,11 +35,7 @@
         <h1 data-i18n="profile_title"></h1>
         <p id="profileEngNotice" class="alert alert-accent hidden"></p>
         <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-block-end:1rem">
-          <img id="avatarPreview" class="hidden" style="inline-size:76px;block-size:76px;border-radius:50%;object-fit:cover;border:2px solid var(--nile)" alt="avatar">
-          <div class="form-field" style="margin:0;flex:1">
-            <label for="avatarInput" data-i18n="profile_photo"></label>
-            <input type="file" id="avatarInput" accept="image/*">
-          </div>
+          <div class="shared-file-picker" data-file-picker="avatar" data-input-id="avatarInput" data-title-key="profile_photo" data-hint-key="file_picker_hint"></div>
         </div>
         <div class="form-field">
           <label for="profName" data-i18n="auth_full_name"></label>
@@ -80,6 +76,7 @@
   </footer>
 
   <script src="/static/js/common.js"></script>
+  <script src="/static/js/file-picker.js"></script>
   <script src="/static/js/profile.js"></script>
 </body>
 </html>

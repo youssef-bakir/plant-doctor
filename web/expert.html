@@ -77,7 +77,7 @@
             <div id="expChatBox" class="chat-box"></div>
             <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
               <input type="text" id="expChatInput" style="flex:1;min-inline-size:180px;padding:0.6rem;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-elevated);color:var(--ink)" data-i18n-placeholder="chat_placeholder">
-              <input type="file" id="expChatFiles" accept="image/*" multiple style="max-inline-size:170px">
+              <div class="shared-file-picker" data-file-picker="chat" data-input-id="expChatFiles" data-title-key="chat_attach_photos"></div>
               <button type="button" id="expSendBtn" class="btn btn-primary" data-i18n="btn_send_msg"></button>
             </div>
             <p id="expChatErr" class="alert alert-danger hidden"></p>
@@ -120,6 +120,7 @@
   </footer>
 
   <script src="/static/js/common.js"></script>
+  <script src="/static/js/file-picker.js"></script>
   <script src="/static/js/expert.js"></script>
 </body>
 </html>

@@ -265,6 +265,9 @@
     await PD.initCommon(() => {
       if (lastRes) renderResult(lastRes);
     });
+    if (new URLSearchParams(window.location.search).get("dev") === "1") {
+      fetch("/api/health").then((r) => r.json()).then((health) => { document.getElementById("devHealthValue").textContent = health.status + " · " + health.project + " · " + health.started_at; }).catch(() => { document.getElementById("devHealthValue").textContent = "unavailable"; });
+    }
 
     const gal = document.getElementById("galleryInput");
     const mob = document.getElementById("mobileCamInput");

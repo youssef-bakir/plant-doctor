@@ -201,10 +201,10 @@
       const files = Array.from(fInp.files || []);
       if (!inp.value.trim() && !files.length) return;
       if (files.length > 3) {
-        chatErr.textContent = PD.state.strings.err_too_many_images;
-        chatErr.classList.remove("hidden");
+        PDFilePicker.showError(fInp, "err_too_many_images");
         return;
       }
+      PDFilePicker.clearError(fInp);
       chatErr.classList.add("hidden");
       sendBtn.disabled = true;
       sendBtn.textContent = PD.state.strings.msg_sending;
@@ -217,7 +217,7 @@
       } else {
         resp = await PD.postJson("/api/consults/" + activeId + "/messages", { text: inp.value });
       }
-      if (resp.ok) { inp.value = ""; fInp.value = ""; await pollMessages(false); }
+      if (resp.ok) { inp.value = ""; fInp.value = ""; PDFilePicker.sync(fInp); await pollMessages(false); }
       sendBtn.disabled = false;
       sendBtn.textContent = PD.state.strings.btn_send_msg;
     };

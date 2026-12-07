@@ -58,8 +58,7 @@
             <input type="text" id="regPhone">
           </div>
           <div class="form-field">
-            <label for="regIdCard" data-i18n="reg_id_card"></label>
-            <input type="file" id="regIdCard" accept="image/*">
+            <div class="shared-file-picker" data-file-picker="card" data-input-id="regIdCard" data-title-key="reg_id_card" data-hint-key="file_picker_hint"></div>
           </div>
         </div>
         <div class="form-field">
@@ -83,6 +82,7 @@
   </footer>
 
   <script src="/static/js/common.js"></script>
+  <script src="/static/js/file-picker.js"></script>
   <script src="/static/js/auth.js"></script>
 </body>
 </html>

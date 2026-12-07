@@ -28,6 +28,10 @@ window.PD = (function () {
         el.setAttribute("placeholder", state.strings[k]);
       }
     });
+    document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+      const k = el.getAttribute("data-i18n-aria-label");
+      if (state.strings[k]) el.setAttribute("aria-label", state.strings[k]);
+    });
     updateControlLabels();
   }
 
