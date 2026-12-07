@@ -132,8 +132,9 @@ a {
   color: #f7f1e3;
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  padding-block: 0.35rem;
+  border-radius: var(--radius-sm);
+  min-block-size: 44px;
+  padding-block: 0.45rem;
   padding-inline: 0.85rem;
   font-family: var(--font-body);
   font-size: 0.88rem;
@@ -232,7 +233,8 @@ a {
   gap: 0.45rem;
   padding-block: 0.65rem;
   padding-inline: 1.25rem;
-  border-radius: 999px;
+  min-block-size: 44px;
+  border-radius: var(--radius-sm);
   border: 1px solid transparent;
   font-family: var(--font-body);
   font-size: 0.95rem;
@@ -342,7 +344,7 @@ a {
   gap: 0.35rem;
   padding-block: 0.28rem;
   padding-inline: 0.75rem;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: 0.85rem;
   font-weight: 600;
   white-space: nowrap;

@@ -33,7 +33,7 @@
         const nm = document.createElement("strong");
         nm.textContent = (m[PD.state.lang]) || k;
         const cnt = document.createElement("span");
-        cnt.className = "badge";
+        cnt.className = "badge dev-only";
         cnt.textContent = counts[k].diseases + " " + unit;
         card.appendChild(nm);
         card.appendChild(cnt);
