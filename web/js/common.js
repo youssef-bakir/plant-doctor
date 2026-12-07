@@ -32,6 +32,10 @@ window.PD = (function () {
       const k = el.getAttribute("data-i18n-aria-label");
       if (state.strings[k]) el.setAttribute("aria-label", state.strings[k]);
     });
+    document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+      const k = el.getAttribute("data-i18n-alt");
+      if (state.strings[k]) el.setAttribute("alt", state.strings[k]);
+    });
     updateControlLabels();
   }
 
@@ -70,7 +74,6 @@ window.PD = (function () {
         { href: "/", key: "nav_home" },
         { href: "/diagnose.html", key: "nav_diagnose" },
         { href: "/soil.html", key: "nav_soil" },
-        { href: "/about.html", key: "nav_about" },
       ];
     } else if (u.role === "farmer") {
       items = [
@@ -80,10 +83,7 @@ window.PD = (function () {
         { href: "/cases.html", key: "nav_cases" },
       ];
     } else if (u.role === "engineer") {
-      items = [
-        { href: "/expert.html", key: "nav_dashboard" },
-        { href: "/expert.html#expertQueue", key: "nav_consultations" },
-      ];
+      items = [{ href: "/expert.html", key: "nav_consultations" }];
     } else if (u.role === "admin") {
       items = [{ href: "/admin.html", key: "nav_admin" }];
     }

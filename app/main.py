@@ -130,11 +130,6 @@ def diagnose_page():
     return FileResponse(str(config.WEB_DIR / "diagnose.html"))
 
 
-@app.get("/about.html")
-def about_page():
-    return FileResponse(str(config.WEB_DIR / "about.html"))
-
-
 @app.get("/login.html")
 def login_page():
     return FileResponse(str(config.WEB_DIR / "login.html"))

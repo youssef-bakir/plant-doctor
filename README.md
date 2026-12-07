@@ -43,7 +43,7 @@ Bilingual (Arabic RTL / English LTR) plant leaf disease diagnosis, conformal pre
 - `app/db.py` — Plain `sqlite3` tables and parameterized queries for users, scans, consultations, messages, and soil analyses (Day 4).
 - `app/knowledge.json` — Verified bilingual disease info and active-ingredient guidance with sources (Day 5).
 - `scripts/reset_demo.py` — Resets database and uploads to clean demo accounts (`demo_admin`, `demo_eng`, `demo_farmer` / `demo1234`).
-- `web/` — Plain HTML/CSS/JS frontend (`index.html`, `diagnose.html`, `register.html`, `login.html`, `profile.html`, `cases.html`, `expert.html`, `admin.html`, `soil.html`, `about.html`, `404.html`, `css/`, `js/`, `fonts/`, `crops_meta.json`, `ar.json`, `en.json`) (Days 3-6).
+- `web/` — Plain HTML/CSS/JS frontend (`index.html`, `diagnose.html`, `register.html`, `login.html`, `profile.html`, `cases.html`, `expert.html`, `admin.html`, `soil.html`, `404.html`, `css/`, `js/`, `fonts/`, `crops_meta.json`, `ar.json`, `en.json`) (Days 3-6).
 - `tests/test_app.py` — Automated pytest suite including feature parity and security checks (Days 3-6).
 - `docs/` — Architecture guide ([HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md)), viva questions & cheat sheet ([VIVA_QA.md](docs/VIVA_QA.md)), academic report ([REPORT.md](docs/REPORT.md)), design decisions ([DECISIONS.md](docs/DECISIONS.md)), and 5-minute demo script ([DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)).
 

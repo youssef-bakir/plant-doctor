@@ -1,6 +1,6 @@
 /* What it does: One small, translated file picker for forms, photos, and chat. */
 (function () {
-  const maxBytes = 10 * 1024 * 1024;
+  const maxBytes = 8 * 1024 * 1024;
   function makeIcon(pathData) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
@@ -38,18 +38,20 @@
       const details = document.createElement("div"); details.className = "file-picker-details";
       const iconEl = document.createElement("span"); iconEl.className = "file-picker-icon"; iconEl.append(makeIcon("M12 16V4m0 0L7 9m5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"));
       const preview = document.createElement("img"); preview.className = "file-picker-thumb hidden"; preview.alt = "";
+      const avatarFallback = document.createElement("span"); avatarFallback.className = "avatar-fallback hidden"; avatarFallback.setAttribute("aria-hidden", "true"); avatarFallback.append(makeIcon("M12 20V9m0 4c4-1 7-4 8-8-4 1-7 4-8 8zm0 2c-4-1-6-3-7-7 3 1 6 3 7 7z"));
       const meta = document.createElement("div"); meta.className = "file-picker-meta";
       const name = document.createElement("strong"); name.className = "file-picker-name";
       const size = document.createElement("span"); size.className = "file-picker-size";
-      meta.append(name, size); details.append(iconEl, preview, meta);
+      meta.append(name, size); details.append(iconEl, avatarFallback, preview, meta);
       const actions = document.createElement("div"); actions.className = "file-picker-actions";
       const replace = document.createElement("button"); replace.type = "button"; replace.className = "btn btn-secondary"; replace.dataset.i18n = "file_replace"; replace.addEventListener("click", () => input.click());
       const remove = document.createElement("button"); remove.type = "button"; remove.className = "btn btn-secondary"; remove.dataset.i18n = "file_remove"; remove.addEventListener("click", () => { input.value = ""; validFiles = []; reset(); });
       actions.append(replace, remove);
       const error = document.createElement("p"); error.className = "file-picker-error hidden"; error.setAttribute("role", "alert");
       area.append(iconEl, title, hint, choose, details, actions, error);
-      function reset() { details.classList.add("hidden"); actions.classList.add("hidden"); error.classList.add("hidden"); preview.classList.add("hidden"); preview.removeAttribute("src"); area.classList.remove("has-file"); }
+      function reset() { details.classList.add("hidden"); actions.classList.add("hidden"); error.classList.add("hidden"); preview.classList.add("hidden"); preview.removeAttribute("src"); area.classList.remove("has-file"); if (kind === "avatar") { details.classList.remove("hidden"); avatarFallback.classList.remove("hidden"); } }
       host._reset = reset; host._card = { details, actions, error, preview, name, size };
+      if (kind === "avatar") { details.classList.remove("hidden"); avatarFallback.classList.remove("hidden"); }
     }
     host.append(input, area);
     function render() {
@@ -67,6 +69,7 @@
         if (!file) { host._reset(); return; }
         const card = host._card; card.details.classList.remove("hidden"); card.actions.classList.remove("hidden"); card.name.textContent = file.name; card.size.textContent = formatSize(file.size); area.classList.add("has-file");
         card.preview.src = URL.createObjectURL(file); card.preview.classList.remove("hidden");
+        if (kind === "avatar") area.querySelector(".avatar-fallback").classList.add("hidden");
       }
     }
     input.addEventListener("change", () => {
@@ -88,6 +91,6 @@
     sync(input) { input.dispatchEvent(new Event("change")); },
     showError(input, key) { const alert = input.closest(".shared-file-picker").querySelector(".file-picker-chat-error"); alert.textContent = text(key); alert.classList.remove("hidden"); },
     clearError(input) { const alert = input.closest(".shared-file-picker").querySelector(".file-picker-chat-error"); alert.classList.add("hidden"); },
-    setAvatar(src) { const host = document.querySelector('[data-file-picker="avatar"]'); if (!host || !src) return; const card = host._card; card.preview.src = src; card.preview.classList.remove("hidden"); card.details.classList.remove("hidden"); card.name.textContent = text("profile_photo"); card.size.textContent = ""; host.querySelector(".file-picker-area").classList.add("has-file"); }
+    setAvatar(src) { const host = document.querySelector('[data-file-picker="avatar"]'); if (!host || !src) return; const card = host._card; card.preview.src = src; card.preview.classList.remove("hidden"); host.querySelector(".avatar-fallback").classList.add("hidden"); card.details.classList.remove("hidden"); card.name.dataset.i18n = "profile_photo"; card.size.textContent = ""; host.querySelector(".file-picker-area").classList.add("has-file"); }
   };
 })();

@@ -157,7 +157,8 @@ def test_i18n_keys_match():
     assert "single_source_note" in ar
     assert "conformal_note" in ar
     html = (Path(config.WEB_DIR) / "index.html").read_text(encoding="utf-8")
-    for page in ("index.html", "diagnose.html", "about.html", "login.html", "register.html", "profile.html", "cases.html", "expert.html", "admin.html", "soil.html", "404.html"):
+    assert not (Path(config.WEB_DIR) / "about.html").exists()
+    for page in ("index.html", "diagnose.html", "login.html", "register.html", "profile.html", "cases.html", "expert.html", "admin.html", "soil.html", "404.html"):
         html = (Path(config.WEB_DIR) / page).read_text(encoding="utf-8")
         assert "https://" not in html and "http://" not in html, f"External CDN URL forbidden in {page}"
         for k in re.findall(r'data-i18n="([^"]+)"', html):
@@ -540,7 +541,9 @@ def test_day6_docs_and_ui_warnings():
     ar = json.loads((Path(config.WEB_DIR) / "ar.json").read_text(encoding="utf-8"))
     en = json.loads((Path(config.WEB_DIR) / "en.json").read_text(encoding="utf-8"))
     assert "pesticide_safety_compact" in ar and "pesticide_safety_compact" in en
-    assert "very clean, origin unclear" in en["about_limit_4"]
+    assert "origin is unclear" in en["soil_honest_note"]
+    assert ar["footer_credits"] == "طبيب النبات الذكي" and en["footer_credits"] == "Plant Doctor AI"
+    assert "match" in ar and "match_percentage" in ar
     crops_json = json.loads((Path(config.WEB_DIR) / "soil_crops.json").read_text(encoding="utf-8"))
     assert len(crops_json) == 13 and all(v.get("ar") and v.get("en") for v in crops_json.values())
     assert len(list((Path(config.DOCS_DIR) / "screens").glob("*.png"))) >= 6

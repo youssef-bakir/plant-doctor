@@ -54,7 +54,7 @@
       item.className = "case-item" + (c.id === activeId ? " selected" : "");
       const title = document.createElement("strong");
       const pred = (c.ai_result && c.ai_result.predicted_label) || "unknown";
-      title.textContent = "#" + c.id + " — " + PD.displayLabel(pred);
+      title.textContent = PD.displayLabel(pred);
       const meta = document.createElement("div");
       meta.className = "muted";
       meta.textContent = (PD.state.strings["case_status_" + c.status] || c.status) + " · " + String(c.created_at).slice(0, 10);
@@ -68,21 +68,27 @@
   function renderCaseDetail(c) {
     document.getElementById("caseDetailCard").classList.remove("hidden");
     const pred = (c.ai_result && c.ai_result.predicted_label) || "unknown";
-    document.getElementById("caseTitle").textContent = "#" + c.id + " — " + PD.displayLabel(pred);
+    document.getElementById("caseTitle").textContent = PD.displayLabel(pred);
     const badge = document.getElementById("caseStatusBadge");
     badge.className = "badge " + (c.status === "closed" ? "" : "badge-accent");
     badge.textContent = PD.state.strings["case_status_" + c.status] || c.status;
 
     document.getElementById("casePhoto").src = "/api/consults/" + c.id + "/image";
     document.getElementById("caseFarmerNote").textContent = c.farmer_note || "-";
+    const match = document.getElementById("caseMatch");
+    const matchValue = c.ai_result && c.ai_result.confidence;
+    const hasMatch = typeof matchValue === "number" && Number.isFinite(matchValue);
+    match.classList.toggle("hidden", !hasMatch);
+    if (hasMatch) match.querySelector("strong").textContent = Math.round(matchValue * 100) + "%";
 
     const top3El = document.getElementById("caseTop3");
     top3El.textContent = "";
     ((c.ai_result && c.ai_result.top3) || []).forEach((t) => {
       const chip = document.createElement("span");
       chip.className = "chip";
-      const technicalScore = new URLSearchParams(window.location.search).get("dev") === "1" ? " (" + Math.round(t.confidence * 100) + "%)" : "";
-      chip.textContent = PD.displayLabel(t.label) + technicalScore;
+      const name = document.createElement("span"); name.textContent = PD.displayLabel(t.label);
+      chip.className = "match-candidate"; chip.appendChild(name);
+      if (typeof t.confidence === "number" && Number.isFinite(t.confidence)) { const score = document.createElement("span"); score.className = "match-candidate-score"; score.textContent = PD.state.strings.match + ": " + Math.round(t.confidence * 100) + "%"; chip.appendChild(score); }
       top3El.appendChild(chip);
     });
 
@@ -133,7 +139,7 @@
       (m.images || []).forEach((fname) => {
         const im = document.createElement("img");
         im.src = "/api/consults/" + activeId + "/chat-image/" + encodeURIComponent(fname);
-        im.alt = "chat photo";
+        im.alt = PD.state.strings.alt_chat_photo;
         im.style.maxInlineSize = "160px";
         im.style.borderRadius = "8px";
         im.style.marginBlockStart = "4px";

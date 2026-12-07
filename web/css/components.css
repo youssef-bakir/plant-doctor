@@ -666,6 +666,8 @@ html:not([data-dev="true"]) .dev-only {
 .file-picker-avatar .file-picker-icon, .file-picker-avatar > strong, .file-picker-avatar > span:not(.file-picker-icon) { display: none; }
 .file-picker-avatar .file-picker-details { inline-size: auto; justify-content: flex-start; }
 .file-picker-avatar .file-picker-thumb { inline-size: 64px; block-size: 64px; border-radius: 50%; }
+.avatar-fallback { display: grid; place-items: center; inline-size: 64px; block-size: 64px; border: 1px solid var(--border); border-radius: 50%; color: var(--nile); background: var(--nile-soft); }
+.avatar-fallback svg { inline-size: 30px; block-size: 30px; }
 .file-picker-icon svg { inline-size: 1.75rem; block-size: 1.75rem; color: var(--nile); }
 .file-picker-card > span:not(.file-picker-icon) { color: var(--ink-muted); font-size: .9rem; }
 .file-picker-details, .file-picker-actions { display: flex; align-items: center; justify-content: center; gap: .65rem; inline-size: 100%; }
@@ -681,4 +683,11 @@ html:not([data-dev="true"]) .dev-only {
 .file-picker-chat-thumb img { inline-size: 100%; block-size: 100%; border-radius: 7px; object-fit: cover; }
 .file-picker-remove { position: absolute; inset-block-start: -7px; inset-inline-end: -7px; display: grid; place-items: center; inline-size: 24px; block-size: 24px; padding: 3px; border: 1px solid var(--border-strong); border-radius: 50%; color: var(--ink); background: var(--surface-elevated); cursor: pointer; }
 .file-picker-remove svg { inline-size: 100%; block-size: 100%; }
+.match-candidate { display: grid; gap: .2rem; padding: .5rem .7rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.match-candidate-score { color: var(--nile); font-size: .84rem; font-weight: 700; }
+.match-summary { margin-block: .6rem; color: var(--ink-muted); }
+.soil-loading { display: flex; align-items: center; gap: .7rem; margin-block-start: 1rem; color: var(--ink-muted); }
+.soil-loading-dot { inline-size: 18px; block-size: 18px; border: 2px solid var(--border-strong); border-inline-start-color: var(--nile); border-radius: 50%; animation: soil-spin .8s linear infinite; }
+@keyframes soil-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .soil-loading-dot { animation: none; border-inline-start-color: var(--border-strong); } }
 @media (max-width: 480px) { .file-picker-card { padding: .8rem; } .file-picker-actions .btn { min-block-size: 44px; } }

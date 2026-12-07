@@ -23,9 +23,11 @@
       .forEach((u) => {
         const tr = document.createElement("tr");
         const td1 = document.createElement("td");
-        td1.textContent = u.username + " (" + u.role + (u.engineer_status !== "none" ? ":" + u.engineer_status : "") + ")";
+        const roleName = PD.state.strings["role_" + u.role] || u.role;
+        const engineerState = u.engineer_status !== "none" ? ": " + (PD.state.strings["engineer_status_" + u.engineer_status] || u.engineer_status) : "";
+        td1.textContent = u.username + " (" + roleName + engineerState + ")";
         const td2 = document.createElement("td");
-        td2.textContent = u.is_active ? "active" : "disabled";
+        td2.textContent = PD.state.strings[u.is_active ? "account_status_active" : "account_status_disabled"];
         const td3 = document.createElement("td");
         if (u.id !== PD.state.user.id) {
           const b = document.createElement("button");
@@ -122,7 +124,8 @@
     (dashboardData.audit_logs || []).forEach((a) => {
       const tr = document.createElement("tr");
       const td1 = document.createElement("td");
-      td1.textContent = String(a.created_at).slice(0, 16).replace("T", " ") + " | " + a.admin_username + " -> " + a.action + " -> " + a.target_username;
+      const action = PD.state.strings["admin_audit_" + a.action] || PD.state.strings.admin_audit_action;
+      td1.textContent = String(a.created_at).slice(0, 16).replace("T", " ") + " | " + a.admin_username + " → " + action + " → " + a.target_username;
       const td2 = document.createElement("td");
       td2.textContent = a.reason || "-";
       tr.appendChild(td1);

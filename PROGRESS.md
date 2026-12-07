@@ -74,3 +74,10 @@
 - Replaced engineer ID, avatar, and farmer/engineer chat uploads with one accessible localized picker, previews, drag-and-drop, clear validation, and removable chat thumbnails; added the dev-only server health readout and stale-port launcher.
 - After resetting demo data, Playwright verified all four roles in Arabic and English at 390/1440px, the dev health panel, picker validation/avatar preview, and engineer chat thumbnails/removal; no page errors or overflow.
 - `pytest -q`: 18 passed. The demo database was reset again after browser checks.
+
+### Final presentation and audit (`v1.3`, 2026-12-07)
+- Restored rounded API match probabilities in diagnosis, farmer consultations, engineer summaries, and print; localized top-candidate scores and labels without changing diagnosis behavior.
+- Removed the About page, simplified engineer navigation to one Consultations link, replaced the footer credit with the product name, localized admin statuses/audit actions, showed a default avatar, and added soil-request loading feedback.
+- Audited all four locale dictionaries, page translation keys, local images/fonts, tracked artifacts, secrets, notebook structure, README inventory, and cross-document benchmark values; no 3D assets or external UI dependencies remain.
+- After `scripts/reset_demo.py`, Playwright exercised real leaf, non-plant, and blurred photos; farmer consultation, image chat, engineer claim/verdict, engineer ID registration and admin approval/rejection, soil, profile, 404/About removal, language/theme, and responsive pages. Expected guest auth and unknown-page HTTP statuses were observed; no broken local assets or uncaught JavaScript errors.
+- `pytest -q`: 18 passed (one upstream Starlette deprecation warning). The demo store was reset after verification.

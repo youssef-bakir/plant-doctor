@@ -3,17 +3,17 @@
 ## Pre-Demo Setup (Before Entering Room)
 1. Start the server in PowerShell:
    ```powershell
-   .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 18767
+   .\scripts\run_dev.ps1
    ```
 2. Wait for the server to finish starting.
-3. Open **Browser 1** (`http://127.0.0.1:18767/`) and **Browser 2 (Incognito)** (`http://127.0.0.1:18767/login.html`).
+3. Open **Browser 1** (`http://127.0.0.1:8000/`) and **Browser 2 (Incognito)** (`http://127.0.0.1:8000/login.html`).
 4. Keep 3 test images ready: (a) clear diseased leaf, (b) non-plant photo (car/cat), (c) blurry/uniform photo.
 
 ## Minute-by-Minute Walkthrough
 - **0:00 – 1:30 | Landing & Leaf Diagnosis (`/` -> `/diagnose.html`):**
   - Show the **Browse Plants** type/season filters on `/`, toggle AR/EN and Light/Dark mode.
   - Open `/diagnose.html` (append `?dev=1` to show the hidden committee technical panel), upload **blurry photo** -> instant `blurry` card; upload **non-plant photo** -> `unknown` card.
-  - Upload **clear diseased leaf** -> animated scan beam, confidence ring, localized top-3 chips, reference thumbnails, `Symptoms/Care/Treatment` tabs (with compact Egypt registration warning), and `Print Report`.
+  - Upload **clear diseased leaf** -> animated scan beam, match percentage, localized top-3 match percentages, reference thumbnails, `Symptoms/Care/Treatment` tabs (with compact Egypt registration warning), and `Print Report`.
 - **1:30 – 3:30 | 2-Browser Farmer + Admin + Engineer Flow:**
   - In Browser 1 (`/register.html`), register farmer `demo_farmer` (or use `scripts/reset_demo.py`), open `/diagnose.html`, check consent, and submit consultation (also show `/profile.html` avatar/name edit).
   - In Browser 2 (`/register.html`), register engineer `demo_eng` with credentials + ID card photo -> show `pending` lock (`403` on `/expert.html`).

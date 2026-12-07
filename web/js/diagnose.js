@@ -87,13 +87,20 @@
     return svg;
   }
 
-  function renderChips(el, items) {
+  function renderChips(el, items, showMatch) {
     el.textContent = "";
-    const isDev = new URLSearchParams(window.location.search).get("dev") === "1";
     (items || []).forEach((it) => {
       const sp = document.createElement("span");
-      sp.className = "chip";
-      sp.textContent = PD.displayLabel(it.label) + (isDev ? " (" + Math.round(it.confidence * 100) + "%)" : "");
+      sp.className = showMatch ? "match-candidate" : "chip";
+      const name = document.createElement("span");
+      name.textContent = PD.displayLabel(it.label);
+      sp.appendChild(name);
+      if (showMatch && typeof it.confidence === "number" && Number.isFinite(it.confidence)) {
+        const score = document.createElement("span");
+        score.className = "match-candidate-score";
+        score.textContent = PD.state.strings.match + ": " + Math.round(Number(it.confidence) * 100) + "%";
+        sp.appendChild(score);
+      }
       el.appendChild(sp);
     });
   }
@@ -183,11 +190,13 @@
     document.getElementById("cropBadge").textContent = parts[0] ? parts[0].trim() : fullLbl;
     document.getElementById("mainPred").textContent = parts[1] ? parts.slice(1).join("—").trim() : fullLbl;
 
-    const pct = Math.round((res.confidence || 0) * 100);
+    const hasMatch = typeof res.confidence === "number" && Number.isFinite(res.confidence);
+    document.getElementById("matchCircle").classList.toggle("hidden", !hasMatch);
+    const pct = hasMatch ? Math.round(res.confidence * 100) : 0;
     document.getElementById("confValue").textContent = pct + "%";
     document.getElementById("confRing").style.setProperty("--pct", pct + "%");
 
-    renderChips(document.getElementById("top3Chips"), res.top3 || []);
+    renderChips(document.getElementById("top3Chips"), res.top3 || [], true);
     renderChips(document.getElementById("conformalChips"), res.conformal_set || []);
     document.getElementById("cutoffValue").textContent = String(res.conformal_prob_cutoff ?? "-");
     document.getElementById("latencyValue").textContent = (res.latency_ms || 0) + " ms";
@@ -266,7 +275,7 @@
       if (lastRes) renderResult(lastRes);
     });
     if (new URLSearchParams(window.location.search).get("dev") === "1") {
-      fetch("/api/health").then((r) => r.json()).then((health) => { document.getElementById("devHealthValue").textContent = health.status + " · " + health.project + " · " + health.started_at; }).catch(() => { document.getElementById("devHealthValue").textContent = "unavailable"; });
+      fetch("/api/health").then((r) => r.json()).then((health) => { document.getElementById("devHealthValue").textContent = health.status + " · " + health.project + " · " + health.started_at; }).catch(() => { document.getElementById("devHealthValue").textContent = PD.state.strings.err_network; });
     }
 
     const gal = document.getElementById("galleryInput");

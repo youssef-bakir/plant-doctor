@@ -3,10 +3,7 @@
   let cropNames = {};
   let lastResult = null;
 
-  const FEAT_LABELS = {
-    ar: { N: "نيتروجين", P: "فوسفور", K: "بوتاسيوم", temperature: "حرارة", humidity: "رطوبة", ph: "pH", rainfall: "مياه" },
-    en: { N: "N", P: "P", K: "K", temperature: "Temp", humidity: "Humidity", ph: "pH", rainfall: "Water" },
-  };
+  const FEAT_LABELS = { N: "soil_feature_n", P: "soil_feature_p", K: "soil_feature_k", temperature: "soil_feature_temp", humidity: "soil_feature_humidity", ph: "soil_feature_ph", rainfall: "soil_feature_water" };
 
   function localizedCrop(code) {
     const entry = cropNames[code];
@@ -48,7 +45,7 @@
     document.getElementById("soilResultCard").classList.remove("hidden");
     const wrap = document.getElementById("soilTop3Wrap");
     wrap.textContent = "";
-    const fl = FEAT_LABELS[PD.state.lang] || FEAT_LABELS.en;
+    const fl = FEAT_LABELS;
     (res.top3 || []).forEach((item, idx) => {
       const card = document.createElement("article");
       card.className = "card card-interactive";
@@ -82,7 +79,7 @@
         const sp = document.createElement("span");
         sp.className = chk.status === "inside" ? "chip" : "badge badge-warn";
         const stTxt = chk.status === "inside" ? PD.state.strings.soil_range_inside : PD.state.strings.soil_range_outside;
-        sp.textContent = (fl[chk.feature] || chk.feature) + ": " + chk.value + " (" + stTxt + ")";
+        sp.textContent = (PD.state.strings[fl[chk.feature]] || chk.feature) + ": " + chk.value + " (" + stTxt + ")";
         chips.appendChild(sp);
       });
       card.appendChild(chips);
@@ -105,6 +102,8 @@
 
     document.getElementById("soilBtn").addEventListener("click", async () => {
       const err = document.getElementById("soilErr");
+      const button = document.getElementById("soilBtn");
+      const loading = document.getElementById("soilLoading");
       err.classList.add("hidden");
       const payload = {
         N: parseFloat(document.getElementById("soilN").value),
@@ -120,14 +119,26 @@
         err.classList.remove("hidden");
         return;
       }
-      const resp = await PD.postJson("/api/soil/recommend", payload);
-      const data = await resp.json();
-      if (!resp.ok) {
-        err.textContent = PD.translateError(data.error_code);
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      loading.classList.remove("hidden");
+      try {
+        const resp = await PD.postJson("/api/soil/recommend", payload);
+        const data = await resp.json();
+        if (!resp.ok) {
+          err.textContent = PD.translateError(data.error_code);
+          err.classList.remove("hidden");
+          return;
+        }
+        renderSoil(data);
+      } catch (error) {
+        err.textContent = PD.state.strings.err_network;
         err.classList.remove("hidden");
-        return;
+      } finally {
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+        loading.classList.add("hidden");
       }
-      renderSoil(data);
     });
   });
 })();

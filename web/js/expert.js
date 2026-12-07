@@ -59,7 +59,7 @@
 
       const thumb = document.createElement("img");
       thumb.src = "/api/consults/" + c.id + "/image";
-      thumb.alt = "leaf";
+      thumb.alt = PD.state.strings.alt_case_photo;
       thumb.style.inlineSize = "56px";
       thumb.style.blockSize = "56px";
       thumb.style.objectFit = "cover";
@@ -68,7 +68,7 @@
       const info = document.createElement("div");
       const title = document.createElement("strong");
       const pred = (c.ai_result && c.ai_result.predicted_label) || "unknown";
-      title.textContent = "#" + c.id + " (" + c.farmer_username + ") — " + PD.displayLabel(pred);
+      title.textContent = c.farmer_username + " — " + PD.displayLabel(pred);
       const meta = document.createElement("div");
       meta.className = "muted";
       meta.textContent = (PD.state.strings["case_status_" + c.status] || c.status) + " · " + String(c.created_at).slice(0, 10);
@@ -118,7 +118,7 @@
       (m.images || []).forEach((fname) => {
         const im = document.createElement("img");
         im.src = "/api/consults/" + activeId + "/chat-image/" + encodeURIComponent(fname);
-        im.alt = "chat photo";
+        im.alt = PD.state.strings.alt_chat_photo;
         im.style.maxInlineSize = "160px";
         im.style.borderRadius = "8px";
         im.style.marginBlockStart = "4px";
@@ -142,16 +142,22 @@
     const c = (await resp.json()).consultation;
     document.getElementById("expertDetailCard").classList.remove("hidden");
     const pred = (c.ai_result && c.ai_result.predicted_label) || "unknown";
-    document.getElementById("expCaseTitle").textContent = "#" + c.id + " — " + PD.displayLabel(pred);
+    document.getElementById("expCaseTitle").textContent = PD.displayLabel(pred);
     document.getElementById("expPhoto").src = "/api/consults/" + c.id + "/image";
     document.getElementById("expFarmerNote").textContent = c.farmer_note || "-";
+    const match = document.getElementById("expMatch");
+    const matchValue = c.ai_result && c.ai_result.confidence;
+    const hasMatch = typeof matchValue === "number" && Number.isFinite(matchValue);
+    match.classList.toggle("hidden", !hasMatch);
+    if (hasMatch) match.querySelector("strong").textContent = Math.round(matchValue * 100) + "%";
 
     const top3El = document.getElementById("expTop3");
     top3El.textContent = "";
     ((c.ai_result && c.ai_result.top3) || []).forEach((t) => {
       const chip = document.createElement("span");
-      chip.className = "chip";
-      chip.textContent = PD.displayLabel(t.label) + " (" + Math.round(t.confidence * 100) + "%)";
+      chip.className = "match-candidate";
+      const name = document.createElement("span"); name.textContent = PD.displayLabel(t.label); chip.appendChild(name);
+      if (typeof t.confidence === "number" && Number.isFinite(t.confidence)) { const score = document.createElement("span"); score.className = "match-candidate-score"; score.textContent = PD.state.strings.match + ": " + Math.round(t.confidence * 100) + "%"; chip.appendChild(score); }
       top3El.appendChild(chip);
     });
 
@@ -177,6 +183,7 @@
       fillVerdictOptions();
       renderQueue();
       loadStats();
+      if (activeId) selectCase(activeId);
     });
 
     const u = PD.state.user;
