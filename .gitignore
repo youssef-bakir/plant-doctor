@@ -19,3 +19,6 @@ tmp/
 *.npy
 *.joblib
 .env
+
+study/
+study_bundle.txt

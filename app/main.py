@@ -117,7 +117,25 @@ def _save_clean_jpeg(raw_bytes, prefix, square_size=None):
 
 
 def _can_access_consult(user, case):
-    return user is not None and case is not None and (_is_approved_engineer(user) or int(case["farmer_id"]) == int(user["id"]))
+    if user is None or case is None:
+        return False
+    if int(case["farmer_id"]) == int(user["id"]) or user["role"] == "admin":
+        return True
+    if _is_approved_engineer(user):
+        return case.get("engineer_id") is None or int(case["engineer_id"]) == int(user["id"])
+    return False
+
+
+def _can_chat_consult(user, case, is_post=False):
+    if user is None or case is None:
+        return False
+    if int(case["farmer_id"]) == int(user["id"]):
+        return True
+    if not is_post and user["role"] == "admin":
+        return True
+    if _is_approved_engineer(user):
+        return case.get("engineer_id") is not None and int(case["engineer_id"]) == int(user["id"])
+    return False
 
 
 @app.get("/")
@@ -275,7 +293,8 @@ async def auth_update_profile(request: Request):
     if not user:
         return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
     body = await request.json()
-    db.update_user_profile(user["id"], body.get("full_name", ""), body.get("phone", ""))
+    bio = body.get("bio") if user["role"] == "engineer" else None
+    db.update_user_profile(user["id"], body.get("full_name", ""), body.get("phone", ""), bio=bio)
     return {"user": db.get_user_by_id(user["id"])}
 
 
@@ -456,9 +475,34 @@ def claim_consult(request: Request, cid: int):
         return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
     if not _is_approved_engineer(user):
         return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    case = db.get_consultation(cid)
+    if not case:
+        return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
     if not db.claim_consultation(cid, user["id"]):
-        return JSONResponse({"error_code": "CANNOT_CLAIM"}, status_code=400)
+        return JSONResponse({"error_code": "ALREADY_CLAIMED"}, status_code=409)
     return {"status": "claimed"}
+
+
+@app.post("/api/consults/{cid}/unclaim")
+@app.post("/api/consultations/{cid}/unclaim")
+def unclaim_consult(request: Request, cid: int):
+    if not _has_csrf(request):
+        return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
+    user = _current_user(request)
+    if not user:
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    if not _is_approved_engineer(user):
+        return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    case = db.get_consultation(cid)
+    if not case:
+        return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
+    if case.get("engineer_id") is None or int(case["engineer_id"]) != int(user["id"]):
+        return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    if case["status"] == "closed":
+        return JSONResponse({"error_code": "CANNOT_UNCLAIM"}, status_code=409)
+    if not db.unclaim_consultation(cid, user["id"]):
+        return JSONResponse({"error_code": "CANNOT_UNCLAIM"}, status_code=409)
+    return {"status": "open"}
 
 
 @app.post("/api/consults/{cid}/verdict")
@@ -470,12 +514,45 @@ def verdict_consult(request: Request, cid: int, payload: VerdictPayload):
         return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
     if not _is_approved_engineer(user):
         return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    case = db.get_consultation(cid)
+    if not case:
+        return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
+    if case.get("engineer_id") is None or int(case["engineer_id"]) != int(user["id"]):
+        return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
     ai.ensure_loaded()
     if payload.verdict_label not in ai.STATE["class_names"]:
         return JSONResponse({"error_code": "INVALID_LABEL"}, status_code=400)
     if not db.close_consultation_with_verdict(cid, user["id"], payload.verdict_label, payload.verdict_note):
         return JSONResponse({"error_code": "CANNOT_CLOSE"}, status_code=400)
     return {"status": "closed"}
+
+
+@app.post("/api/consults/{cid}/rate")
+@app.post("/api/consultations/{cid}/rate")
+async def rate_consult(request: Request, cid: int):
+    if not _has_csrf(request):
+        return JSONResponse({"error_code": "CSRF_MISSING"}, status_code=403)
+    user = _current_user(request)
+    if not user:
+        return JSONResponse({"error_code": "UNAUTHORIZED"}, status_code=401)
+    case = db.get_consultation(cid)
+    if not case:
+        return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
+    if int(case["farmer_id"]) != int(user["id"]):
+        return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
+    if case["status"] != "closed":
+        return JSONResponse({"error_code": "NOT_CLOSED"}, status_code=400)
+    if case.get("rating") is not None:
+        return JSONResponse({"error_code": "ALREADY_RATED"}, status_code=409)
+    body = await request.json()
+    try:
+        stars = int(body.get("rating", 0))
+        note = str(body.get("rating_note", "") or "")
+        if not db.rate_consultation(cid, user["id"], stars, note):
+            return JSONResponse({"error_code": "ALREADY_RATED"}, status_code=409)
+    except (ValueError, TypeError):
+        return JSONResponse({"error_code": "INVALID_RATING"}, status_code=400)
+    return {"status": "rated", "consultation": db.get_consultation(cid)}
 
 
 @app.get("/api/consults/{cid}/messages")
@@ -486,7 +563,7 @@ def get_messages(request: Request, cid: int, after: int = 0):
     case = db.get_consultation(cid)
     if not case:
         return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
-    if not _can_access_consult(user, case):
+    if not _can_chat_consult(user, case, is_post=False):
         return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
     return {"messages": db.list_messages(cid, after_id=after)}
 
@@ -501,7 +578,7 @@ async def post_message(request: Request, cid: int):
     case = db.get_consultation(cid)
     if not case:
         return JSONResponse({"error_code": "NOT_FOUND"}, status_code=404)
-    if not _can_access_consult(user, case):
+    if not _can_chat_consult(user, case, is_post=True):
         return JSONResponse({"error_code": "FORBIDDEN"}, status_code=403)
     ctype = (request.headers.get("content-type") or "").lower()
     saved_imgs = []

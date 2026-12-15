@@ -273,5 +273,20 @@
   "dev_health": "Server health",
   "not_found_title": "Page Not Found (404)",
   "not_found_sub": "Sorry, the page you requested could not be found.",
-  "btn_go_home": "Back to Home"
+  "btn_go_home": "Back to Home",
+  "btn_unclaim_case": "Unclaim case",
+  "chat_claim_required": "Claim this consultation first to enable chat and verdict.",
+  "profile_bio": "Engineer bio",
+  "rating_summary_prefix": "Rating",
+  "rating_none": "No ratings yet",
+  "case_engineer_title": "Assigned Engineer",
+  "rate_engineer_title": "Rate Engineer",
+  "rate_note_placeholder": "Optional feedback note...",
+  "rate_submit": "Submit Rating",
+  "rate_saved": "Rating submitted.",
+  "err_ALREADY_CLAIMED": "This consultation was already claimed by another engineer.",
+  "expert_filter_open": "Open — awaiting claim",
+  "expert_filter_claimed": "In Progress — my claimed",
+  "lightbox_zoom_in": "Zoom 2x",
+  "lightbox_zoom_out": "Zoom 1x"
 }

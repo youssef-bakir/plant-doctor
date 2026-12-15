@@ -23,6 +23,7 @@ import config
 
 PH = PasswordHasher()
 SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 _EXPECTED_COLUMNS = {
     "users": {
@@ -30,6 +31,7 @@ _EXPECTED_COLUMNS = {
         "full_name": "TEXT NOT NULL DEFAULT ''",
         "credential_note": "TEXT NOT NULL DEFAULT ''",
         "phone": "TEXT NOT NULL DEFAULT ''",
+        "bio": "TEXT DEFAULT ''",
         "avatar_file": "TEXT NOT NULL DEFAULT ''",
         "id_card_file": "TEXT NOT NULL DEFAULT ''",
         "rejection_reason": "TEXT NOT NULL DEFAULT ''",
@@ -45,6 +47,8 @@ _EXPECTED_COLUMNS = {
         "farmer_note": "TEXT NOT NULL DEFAULT ''",
         "verdict_label": "TEXT NULL",
         "verdict_note": "TEXT NULL",
+        "rating": "INTEGER NULL",
+        "rating_note": "TEXT DEFAULT ''",
     },
     "messages": {"images_json": "TEXT NOT NULL DEFAULT '[]'", "created_at": "TEXT NOT NULL DEFAULT ''"},
     "soil_analyses": {"user_id": "INTEGER NULL"},
@@ -78,6 +82,7 @@ def init_db(db_path=None):
                 full_name TEXT NOT NULL DEFAULT '',
                 credential_note TEXT NOT NULL DEFAULT '',
                 phone TEXT NOT NULL DEFAULT '',
+                bio TEXT DEFAULT '',
                 avatar_file TEXT NOT NULL DEFAULT '',
                 id_card_file TEXT NOT NULL DEFAULT '',
                 rejection_reason TEXT NOT NULL DEFAULT '',
@@ -116,6 +121,8 @@ def init_db(db_path=None):
                 status TEXT NOT NULL CHECK(status IN ('open', 'claimed', 'closed')),
                 verdict_label TEXT NULL,
                 verdict_note TEXT NULL,
+                rating INTEGER NULL,
+                rating_note TEXT DEFAULT '',
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
                 FOREIGN KEY(farmer_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -176,6 +183,7 @@ def _migrate_schema(conn):
                 full_name TEXT NOT NULL DEFAULT '',
                 credential_note TEXT NOT NULL DEFAULT '',
                 phone TEXT NOT NULL DEFAULT '',
+                bio TEXT DEFAULT '',
                 avatar_file TEXT NOT NULL DEFAULT '',
                 id_card_file TEXT NOT NULL DEFAULT '',
                 rejection_reason TEXT NOT NULL DEFAULT '',
@@ -249,25 +257,49 @@ def create_user(username, password, full_name="", language="ar", role="farmer", 
         return int(cur.lastrowid)
 
 
+def get_engineer_rating_stats(engineer_id, db_path=None):
+    if not engineer_id:
+        return {"avg_rating": None, "rating_count": 0}
+    with get_conn(db_path) as conn:
+        row = conn.execute(
+            "SELECT AVG(rating) AS avg_rating, COUNT(rating) AS rating_count FROM consultations WHERE engineer_id = ? AND rating IS NOT NULL",
+            (int(engineer_id),),
+        ).fetchone()
+    avg_val = round(float(row["avg_rating"]), 1) if row and row["avg_rating"] is not None else None
+    cnt_val = int(row["rating_count"] or 0) if row else 0
+    return {"avg_rating": avg_val, "rating_count": cnt_val}
+
+
 def get_user_by_id(user_id, db_path=None):
     with get_conn(db_path) as conn:
         row = conn.execute(
             """
-            SELECT id, username, role, engineer_status, full_name, credential_note, phone,
+            SELECT id, username, role, engineer_status, full_name, credential_note, phone, bio,
                    avatar_file, id_card_file, rejection_reason, is_active, session_version, language, created_at
             FROM users WHERE id = ?
             """,
             (int(user_id),),
         ).fetchone()
-        return dict(row) if row else None
+        if not row:
+            return None
+        user = dict(row)
+        if user["role"] == "engineer":
+            user.update(get_engineer_rating_stats(user["id"], db_path=db_path))
+        return user
 
 
-def update_user_profile(user_id, full_name, phone, db_path=None):
+def update_user_profile(user_id, full_name, phone, bio=None, db_path=None):
     with get_conn(db_path) as conn:
-        conn.execute(
-            "UPDATE users SET full_name = ?, phone = ? WHERE id = ?",
-            (str(full_name or "").strip()[:80], str(phone or "").strip()[:30], int(user_id)),
-        )
+        if bio is not None:
+            conn.execute(
+                "UPDATE users SET full_name = ?, phone = ?, bio = ? WHERE id = ?",
+                (str(full_name or "").strip()[:80], str(phone or "").strip()[:30], str(bio or "").strip()[:500], int(user_id)),
+            )
+        else:
+            conn.execute(
+                "UPDATE users SET full_name = ?, phone = ? WHERE id = ?",
+                (str(full_name or "").strip()[:80], str(phone or "").strip()[:30], int(user_id)),
+            )
 
 
 def set_user_avatar(user_id, avatar_file, uploads_dir=None, db_path=None):
@@ -508,9 +540,16 @@ def create_consultation(farmer_id, image_file, ai_result, farmer_note="", db_pat
         return int(cur.lastrowid)
 
 
-def _format_consult(row):
+def _format_consult(row, db_path=None):
     d = dict(row)
     d["ai_result"] = json.loads(d.pop("ai_result_json") or "{}")
+    if d.get("engineer_id"):
+        stats = get_engineer_rating_stats(d["engineer_id"], db_path=db_path)
+        d["engineer_avg_rating"] = stats["avg_rating"]
+        d["engineer_rating_count"] = stats["rating_count"]
+    else:
+        d["engineer_avg_rating"] = None
+        d["engineer_rating_count"] = 0
     return d
 
 
@@ -519,44 +558,59 @@ def list_consultations(user, db_path=None):
         if user["role"] == "engineer":
             rows = conn.execute(
                 """
-                SELECT c.*, f.username AS farmer_username, e.username AS engineer_username
+                SELECT c.*, f.username AS farmer_username, e.username AS engineer_username,
+                       e.full_name AS engineer_full_name, e.bio AS engineer_bio, e.avatar_file AS engineer_avatar
                 FROM consultations c JOIN users f ON f.id = c.farmer_id LEFT JOIN users e ON e.id = c.engineer_id
+                WHERE c.status = 'open' OR c.engineer_id = ?
                 ORDER BY CASE c.status WHEN 'open' THEN 0 WHEN 'claimed' THEN 1 ELSE 2 END, c.updated_at DESC
-                """
+                """,
+                (int(user["id"]),),
             ).fetchall()
         else:
             rows = conn.execute(
                 """
-                SELECT c.*, f.username AS farmer_username, e.username AS engineer_username
+                SELECT c.*, f.username AS farmer_username, e.username AS engineer_username,
+                       e.full_name AS engineer_full_name, e.bio AS engineer_bio, e.avatar_file AS engineer_avatar
                 FROM consultations c JOIN users f ON f.id = c.farmer_id LEFT JOIN users e ON e.id = c.engineer_id
                 WHERE c.farmer_id = ? ORDER BY c.updated_at DESC
                 """,
                 (int(user["id"]),),
             ).fetchall()
-    return [_format_consult(r) for r in rows]
+    return [_format_consult(r, db_path=db_path) for r in rows]
 
 
 def get_consultation(cid, db_path=None):
     with get_conn(db_path) as conn:
         row = conn.execute(
             """
-            SELECT c.*, f.username AS farmer_username, e.username AS engineer_username
+            SELECT c.*, f.username AS farmer_username, e.username AS engineer_username,
+                   e.full_name AS engineer_full_name, e.bio AS engineer_bio, e.avatar_file AS engineer_avatar
             FROM consultations c JOIN users f ON f.id = c.farmer_id LEFT JOIN users e ON e.id = c.engineer_id
             WHERE c.id = ?
             """,
             (int(cid),),
         ).fetchone()
-        return _format_consult(row) if row else None
+        return _format_consult(row, db_path=db_path) if row else None
 
 
 def claim_consultation(cid, engineer_id, db_path=None):
     now = utc_now_iso()
     with get_conn(db_path) as conn:
         cur = conn.execute(
-            "UPDATE consultations SET engineer_id = ?, status = 'claimed', updated_at = ? WHERE id = ? AND status = 'open'",
+            "UPDATE consultations SET engineer_id = ?, status = 'claimed', updated_at = ? WHERE id = ? AND engineer_id IS NULL AND status = 'open'",
             (int(engineer_id), now, int(cid)),
         )
-        return cur.rowcount > 0
+        return cur.rowcount == 1
+
+
+def unclaim_consultation(cid, engineer_id, db_path=None):
+    now = utc_now_iso()
+    with get_conn(db_path) as conn:
+        cur = conn.execute(
+            "UPDATE consultations SET engineer_id = NULL, status = 'open', updated_at = ? WHERE id = ? AND engineer_id = ? AND status = 'claimed'",
+            (now, int(cid), int(engineer_id)),
+        )
+        return cur.rowcount == 1
 
 
 def close_consultation_with_verdict(cid, engineer_id, verdict_label, verdict_note="", db_path=None):
@@ -565,12 +619,25 @@ def close_consultation_with_verdict(cid, engineer_id, verdict_label, verdict_not
         cur = conn.execute(
             """
             UPDATE consultations
-            SET engineer_id = COALESCE(engineer_id, ?), status = 'closed', verdict_label = ?, verdict_note = ?, updated_at = ?
-            WHERE id = ? AND status IN ('open', 'claimed')
+            SET status = 'closed', verdict_label = ?, verdict_note = ?, updated_at = ?
+            WHERE id = ? AND engineer_id = ? AND status = 'claimed'
             """,
-            (int(engineer_id), str(verdict_label), str(verdict_note or "").strip()[:1000], now, int(cid)),
+            (str(verdict_label), str(verdict_note or "").strip()[:1000], now, int(cid), int(engineer_id)),
         )
-        return cur.rowcount > 0
+        return cur.rowcount == 1
+
+
+def rate_consultation(cid, farmer_id, rating, rating_note="", db_path=None):
+    stars = int(rating)
+    if stars < 1 or stars > 5:
+        raise ValueError("INVALID_RATING")
+    now = utc_now_iso()
+    with get_conn(db_path) as conn:
+        cur = conn.execute(
+            "UPDATE consultations SET rating = ?, rating_note = ?, updated_at = ? WHERE id = ? AND farmer_id = ? AND status = 'closed' AND rating IS NULL",
+            (stars, str(rating_note or "").strip()[:500], now, int(cid), int(farmer_id)),
+        )
+        return cur.rowcount == 1
 
 
 def add_message(cid, sender_id, text, images=None, db_path=None):

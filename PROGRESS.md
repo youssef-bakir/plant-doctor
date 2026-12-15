@@ -81,3 +81,9 @@
 - Audited all four locale dictionaries, page translation keys, local images/fonts, tracked artifacts, secrets, notebook structure, README inventory, and cross-document benchmark values; no 3D assets or external UI dependencies remain.
 - After `scripts/reset_demo.py`, Playwright exercised real leaf, non-plant, and blurred photos; farmer consultation, image chat, engineer claim/verdict, engineer ID registration and admin approval/rejection, soil, profile, 404/About removal, language/theme, and responsive pages. Expected guest auth and unknown-page HTTP statuses were observed; no broken local assets or uncaught JavaScript errors.
 - `pytest -q`: 18 passed (one upstream Starlette deprecation warning). The demo store was reset after verification.
+
+### Pre-defense fixes (`v1.4`, 2026-12-15)
+- **Consultation access control:** Atomic `claim_consultation` (`WHERE id = ? AND engineer_id IS NULL AND status = 'open'`, `409 Conflict` if already claimed), `POST /api/consults/{id}/unclaim` (and `/api/consultations/{id}/unclaim`), engineer list scoped to `open` + own cases, and strict `403` guards blocking other engineers and pre-claim engineer chat/verdicts.
+- **Engineer bio & 1–5 star rating:** Safe SQLite auto-migration (`SCHEMA_VERSION = 4`, `users.bio`, `consultations.rating`, `consultations.rating_note`), engineer bio + average rating on `/profile.html` and `/expert.html`, and assigned engineer profile card + post-close 1–5 star rating on `/cases.html`.
+- **Case filters, lightbox & local scan removal:** Added `All`/`Open`/`In Progress`/`Closed` filter pills with live counts on `/expert.html`, reusable `PD.openLightbox(src, caption)` with 2x zoom across `/cases.html`, `/expert.html`, `/admin.html`, and `/diagnose.html`, and removed the `localStorage` recent scans section from `/cases.html`.
+- **Verification:** `compileall -q app scripts`, `import app.main`, i18n parity (`290` keys), zero `innerHTML`/external URLs, and `pytest -q` (`18 passed`).

@@ -57,7 +57,10 @@
     document.getElementById("uploadError").classList.add("hidden");
     if (prevUrl) URL.revokeObjectURL(prevUrl);
     prevUrl = URL.createObjectURL(file);
-    document.getElementById("previewImg").src = prevUrl;
+    const prevEl = document.getElementById("previewImg");
+    prevEl.src = prevUrl;
+    prevEl.classList.add("zoomable-img");
+    prevEl.onclick = () => PD.openLightbox(prevEl.src, prevEl.alt);
     document.getElementById("capturePrompt").classList.add("hidden");
     document.getElementById("previewStage").classList.remove("hidden");
     document.getElementById("resultCard").classList.add("hidden");
@@ -216,10 +219,12 @@
         const im = document.createElement("img");
         im.src = n.thumb_url;
         im.alt = PD.displayLabel(n.label);
+        im.className = "zoomable-img";
         const cap = document.createElement("div");
         cap.className = "muted";
         const isDev = new URLSearchParams(window.location.search).get("dev") === "1";
         cap.textContent = PD.displayLabel(n.label) + (isDev ? " (" + Math.round(n.similarity * 100) + "%)" : "");
+        im.addEventListener("click", () => PD.openLightbox(im.src, cap.textContent));
         c.appendChild(im);
         c.appendChild(cap);
         nGrid.appendChild(c);

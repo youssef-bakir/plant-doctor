@@ -84,11 +84,13 @@
         const idImg = document.createElement("img");
         idImg.src = "/api/admin/engineers/" + u.id + "/id-card";
         idImg.alt = PD.state.strings.admin_id_card || "ID card";
+        idImg.className = "zoomable-img";
         idImg.style.maxInlineSize = "220px";
         idImg.style.maxBlockSize = "140px";
         idImg.style.borderRadius = "8px";
         idImg.style.marginBlock = "0.5rem";
         idImg.style.display = "block";
+        idImg.addEventListener("click", () => PD.openLightbox(idImg.src, u.username + " — " + idImg.alt));
         card.appendChild(idImg);
       }
       const btns = document.createElement("div");

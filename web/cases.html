@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Plant Doctor — My Consultations</title>
-  <link rel="stylesheet" href="/static/css/fonts.css">
-  <link rel="stylesheet" href="/static/css/tokens.css">
-  <link rel="stylesheet" href="/static/css/components.css">
-  <link rel="stylesheet" href="/static/css/pages.css">
+  <link rel="stylesheet" href="/static/css/fonts.css?v=16">
+  <link rel="stylesheet" href="/static/css/tokens.css?v=16">
+  <link rel="stylesheet" href="/static/css/components.css?v=16">
+  <link rel="stylesheet" href="/static/css/pages.css?v=16">
 </head>
 <body>
   <header class="topbar" id="siteHeader">
@@ -55,7 +55,7 @@
             <span id="caseStatusBadge" class="badge"></span>
           </div>
           <div class="grid-2" style="margin-block:0.85rem;align-items:center">
-            <img id="casePhoto" class="camera-video" style="max-block-size:210px;object-fit:cover" alt="leaf photo" data-i18n-alt="alt_case_photo">
+            <img id="casePhoto" class="camera-video zoomable-img" style="max-block-size:210px;object-fit:cover" alt="leaf photo" data-i18n-alt="alt_case_photo">
             <div>
               <div id="caseTop3" class="chips"></div>
               <p id="caseMatch" class="match-summary hidden"><span data-i18n="match_percentage"></span>: <strong></strong></p>
@@ -64,6 +64,31 @@
                 <strong data-i18n="case_verdict_title"></strong>
                 <div id="verdictLabelText"></div>
                 <div id="verdictNoteText" class="muted"></div>
+              </div>
+              <div id="caseEngineerBox" class="alert hidden" style="margin-block-start:0.65rem">
+                <strong data-i18n="case_engineer_title"></strong>
+                <div style="display:flex;align-items:center;gap:0.65rem;margin-block-start:0.4rem">
+                  <span id="caseEngAvatarWrap"></span>
+                  <div>
+                    <div id="caseEngName" style="font-weight:600"></div>
+                    <div id="caseEngRating" class="muted"></div>
+                  </div>
+                </div>
+                <div id="caseEngBio" class="muted" style="margin-block-start:0.35rem"></div>
+              </div>
+              <div id="ratingBox" class="alert rating-card hidden" style="margin-block-start:0.65rem">
+                <strong data-i18n="rate_engineer_title"></strong>
+                <div id="ratingForm" class="rating-row hidden">
+                  <div id="ratingStars" class="rating-stars-group">
+                    <button type="button" class="tab-btn" data-star="1">★ 1</button>
+                    <button type="button" class="tab-btn" data-star="2">★ 2</button>
+                    <button type="button" class="tab-btn" data-star="3">★ 3</button>
+                    <button type="button" class="tab-btn" data-star="4">★ 4</button>
+                    <button type="button" class="tab-btn" data-star="5">★ 5</button>
+                  </div>
+                  <button type="button" id="submitRatingBtn" class="btn btn-primary" data-i18n="rate_submit"></button>
+                </div>
+                <div id="ratingDisplay" class="hidden muted"></div>
               </div>
             </div>
           </div>
@@ -79,18 +104,6 @@
         </section>
       </section>
 
-      <div id="imgViewerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-        <div class="modal-panel" style="text-align:center">
-          <img id="viewerImg" style="max-inline-size:100%;max-block-size:70vh;border-radius:8px" alt="chat attachment" data-i18n-alt="alt_chat_photo">
-          <div style="margin-block-start:0.75rem"><button type="button" id="closeViewerBtn" class="btn btn-secondary" data-i18n="cam_close"></button></div>
-        </div>
-      </div>
-
-      <section class="card" style="margin-block-start:1rem">
-        <h2 data-i18n="history_title"></h2>
-        <p id="historyEmpty" class="muted hidden" data-i18n="history_empty"></p>
-        <div id="historyTimeline" class="chips"></div>
-      </section>
     </div>
   </main>
 
@@ -100,8 +113,8 @@
     </div>
   </footer>
 
-  <script src="/static/js/common.js"></script>
-  <script src="/static/js/file-picker.js"></script>
-  <script src="/static/js/cases.js"></script>
+  <script src="/static/js/common.js?v=16"></script>
+  <script src="/static/js/file-picker.js?v=16"></script>
+  <script src="/static/js/cases.js?v=16"></script>
 </body>
 </html>

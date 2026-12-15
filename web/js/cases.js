@@ -5,6 +5,7 @@
   let filterStatus = "all";
   let lastMsgId = 0;
   let pollTimer = null;
+  let selectedStars = 5;
 
   function playNotifyTone() {
     const chk = document.getElementById("soundToggle");
@@ -20,23 +21,6 @@
       osc.start();
       osc.stop(ctx.currentTime + 0.12);
     } catch (e) {}
-  }
-
-  function renderTimeline() {
-    const wrap = document.getElementById("historyTimeline");
-    const empty = document.getElementById("historyEmpty");
-    wrap.textContent = "";
-    let list = [];
-    try { list = JSON.parse(localStorage.getItem("pd_history") || "[]"); } catch (e) {}
-    if (!list.length) { empty.classList.remove("hidden"); return; }
-    empty.classList.add("hidden");
-    list.forEach((h) => {
-      const sp = document.createElement("span");
-      sp.className = "chip";
-      const technicalScore = new URLSearchParams(window.location.search).get("dev") === "1" ? " (" + Math.round((h.confidence || 0) * 100) + "%)" : "";
-      sp.textContent = PD.displayLabel(h.label) + technicalScore + " — " + String(h.at).slice(0, 16).replace("T", " ");
-      wrap.appendChild(sp);
-    });
   }
 
   function renderCasesList() {
@@ -73,7 +57,9 @@
     badge.className = "badge " + (c.status === "closed" ? "" : "badge-accent");
     badge.textContent = PD.state.strings["case_status_" + c.status] || c.status;
 
-    document.getElementById("casePhoto").src = "/api/consults/" + c.id + "/image";
+    const photoEl = document.getElementById("casePhoto");
+    photoEl.src = "/api/consults/" + c.id + "/image";
+    photoEl.onclick = () => PD.openLightbox(photoEl.src, PD.displayLabel(pred));
     document.getElementById("caseFarmerNote").textContent = c.farmer_note || "-";
     const match = document.getElementById("caseMatch");
     const matchValue = c.ai_result && c.ai_result.confidence;
@@ -99,6 +85,54 @@
       document.getElementById("verdictNoteText").textContent = c.verdict_note || "";
     } else {
       vBox.classList.add("hidden");
+    }
+
+    const engBox = document.getElementById("caseEngineerBox");
+    if (c.engineer_id) {
+      engBox.classList.remove("hidden");
+      const engDisplayName = c.engineer_full_name || c.engineer_username || "-";
+      const avWrap = document.getElementById("caseEngAvatarWrap");
+      avWrap.textContent = "";
+      if (c.engineer_avatar) {
+        const av = document.createElement("img");
+        av.src = "/api/auth/avatar/" + encodeURIComponent(c.engineer_avatar);
+        av.alt = engDisplayName;
+        av.className = "account-avatar";
+        avWrap.appendChild(av);
+      } else {
+        const ini = document.createElement("span");
+        ini.className = "account-avatar account-initial";
+        ini.textContent = engDisplayName.charAt(0).toUpperCase();
+        avWrap.appendChild(ini);
+      }
+      document.getElementById("caseEngName").textContent = engDisplayName;
+      document.getElementById("caseEngRating").textContent = c.engineer_rating_count
+        ? ("★ " + c.engineer_avg_rating + " (" + c.engineer_rating_count + ")")
+        : PD.state.strings.rating_none;
+      const bioEl = document.getElementById("caseEngBio");
+      bioEl.textContent = c.engineer_bio || "";
+      bioEl.classList.toggle("hidden", !c.engineer_bio);
+    } else {
+      engBox.classList.add("hidden");
+    }
+
+    const rateBox = document.getElementById("ratingBox");
+    const rateForm = document.getElementById("ratingForm");
+    const rateDisp = document.getElementById("ratingDisplay");
+    if (c.status === "closed") {
+      rateBox.classList.remove("hidden");
+      if (c.rating) {
+        rateForm.classList.add("hidden");
+        rateDisp.classList.remove("hidden");
+        rateDisp.textContent = "★".repeat(c.rating) + "☆".repeat(5 - c.rating);
+      } else {
+        rateDisp.classList.add("hidden");
+        rateForm.classList.remove("hidden");
+        selectedStars = 5;
+        document.querySelectorAll("#ratingStars .tab-btn").forEach((b) => b.classList.toggle("active", parseInt(b.getAttribute("data-star"), 10) === 5));
+      }
+    } else {
+      rateBox.classList.add("hidden");
     }
   }
 
@@ -140,14 +174,11 @@
         const im = document.createElement("img");
         im.src = "/api/consults/" + activeId + "/chat-image/" + encodeURIComponent(fname);
         im.alt = PD.state.strings.alt_chat_photo;
+        im.className = "zoomable-img";
         im.style.maxInlineSize = "160px";
         im.style.borderRadius = "8px";
         im.style.marginBlockStart = "4px";
-        im.style.cursor = "pointer";
-        im.addEventListener("click", () => {
-          document.getElementById("viewerImg").src = im.src;
-          document.getElementById("imgViewerModal").classList.remove("hidden");
-        });
+        im.addEventListener("click", () => PD.openLightbox(im.src, im.alt));
         b.appendChild(im);
       });
       chatBox.appendChild(b);
@@ -169,14 +200,12 @@
   document.addEventListener("DOMContentLoaded", async () => {
     await PD.initCommon(() => {
       renderCasesList();
-      renderTimeline();
       if (activeId) {
         const found = cases.find((x) => x.id === activeId);
         if (found) renderCaseDetail(found);
       }
     });
     if (!PD.state.user) return;
-    renderTimeline();
 
     document.querySelectorAll("#statusFilterBar .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -199,8 +228,28 @@
     const inp = document.getElementById("chatInput");
     const fInp = document.getElementById("chatFiles");
     const chatErr = document.getElementById("chatErr");
-    document.getElementById("closeViewerBtn").addEventListener("click", () => {
-      document.getElementById("imgViewerModal").classList.add("hidden");
+    document.querySelectorAll("#ratingStars .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedStars = parseInt(btn.getAttribute("data-star"), 10) || 5;
+        document.querySelectorAll("#ratingStars .tab-btn").forEach((x) => x.classList.toggle("active", x === btn));
+      });
+    });
+
+    document.getElementById("submitRatingBtn").addEventListener("click", async () => {
+      if (!activeId) return;
+      const resp = await PD.postJson("/api/consults/" + activeId + "/rate", { rating: selectedStars });
+      if (resp.ok) {
+        const data = await resp.json();
+        PD.showToast(PD.state.strings.rate_saved);
+        if (data.consultation) {
+          const idx = cases.findIndex((x) => x.id === data.consultation.id);
+          if (idx >= 0) cases[idx] = data.consultation;
+          renderCasesList();
+          renderCaseDetail(data.consultation);
+        } else {
+          await selectCase(activeId);
+        }
+      }
     });
     const sendFn = async () => {
       if (!activeId) return;

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Plant Doctor — Engineer Panel</title>
-  <link rel="stylesheet" href="/static/css/fonts.css">
-  <link rel="stylesheet" href="/static/css/tokens.css">
-  <link rel="stylesheet" href="/static/css/components.css">
-  <link rel="stylesheet" href="/static/css/pages.css">
+  <link rel="stylesheet" href="/static/css/fonts.css?v=16">
+  <link rel="stylesheet" href="/static/css/tokens.css?v=16">
+  <link rel="stylesheet" href="/static/css/components.css?v=16">
+  <link rel="stylesheet" href="/static/css/pages.css?v=16">
 </head>
 <body>
   <header class="topbar" id="siteHeader">
@@ -39,7 +39,10 @@
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem">
             <h1 data-i18n="expert_title" style="margin:0"></h1>
-            <a href="/api/expert/export.csv" class="btn btn-secondary" data-i18n="btn_export_csv"></a>
+            <div class="chips">
+              <span id="expertRatingBadge" class="badge badge-accent hidden"></span>
+              <a href="/api/expert/export.csv" class="btn btn-secondary" data-i18n="btn_export_csv"></a>
+            </div>
           </div>
           <div class="stats-grid dev-only">
             <div class="stat-card"><strong id="statAnswered">0</strong><span data-i18n="stat_cases_answered"></span></div>
@@ -54,6 +57,12 @@
         <section class="messenger-grid" style="margin-block-start:1rem">
           <aside class="card">
             <h2 data-i18n="expert_queue_title"></h2>
+            <div id="expertFilterBar" class="chips" style="margin-block-end:0.75rem">
+              <button type="button" class="tab-btn active" data-filter="all"></button>
+              <button type="button" class="tab-btn" data-filter="open"></button>
+              <button type="button" class="tab-btn" data-filter="claimed"></button>
+              <button type="button" class="tab-btn" data-filter="closed"></button>
+            </div>
             <div id="expertQueue"></div>
           </aside>
 
@@ -62,11 +71,12 @@
               <h2 id="expCaseTitle" style="margin:0"></h2>
               <div class="chips">
                 <button type="button" id="claimBtn" class="btn btn-secondary hidden" data-i18n="btn_claim_case"></button>
+                <button type="button" id="unclaimBtn" class="btn btn-secondary hidden" data-i18n="btn_unclaim_case"></button>
                 <button type="button" id="openVerdictModalBtn" class="btn btn-accent hidden" data-i18n="btn_submit_verdict"></button>
               </div>
             </div>
             <div class="grid-2" style="margin-block:0.85rem;align-items:center">
-              <img id="expPhoto" class="camera-video" style="max-block-size:210px;object-fit:cover" alt="case leaf" data-i18n-alt="alt_case_photo">
+              <img id="expPhoto" class="camera-video zoomable-img" style="max-block-size:210px;object-fit:cover" alt="case leaf" data-i18n-alt="alt_case_photo">
               <div>
                 <div id="expTop3" class="chips"></div>
                 <p id="expMatch" class="match-summary hidden"><span data-i18n="match_percentage"></span>: <strong></strong></p>
@@ -75,8 +85,9 @@
             </div>
 
             <h3 data-i18n="chat_title"></h3>
+            <p id="expChatClaimNotice" class="muted hidden" data-i18n="chat_claim_required"></p>
             <div id="expChatBox" class="chat-box"></div>
-            <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
+            <div id="expChatFormRow" style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
               <input type="text" id="expChatInput" style="flex:1;min-inline-size:180px;padding:0.6rem;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-elevated);color:var(--ink)" data-i18n-placeholder="chat_placeholder">
               <div class="shared-file-picker" data-file-picker="chat" data-input-id="expChatFiles" data-title-key="chat_attach_photos"></div>
               <button type="button" id="expSendBtn" class="btn btn-primary" data-i18n="btn_send_msg"></button>
@@ -87,13 +98,6 @@
       </section>
     </div>
   </main>
-
-  <div id="expViewerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-panel" style="text-align:center">
-      <img id="expViewerImg" style="max-inline-size:100%;max-block-size:70vh;border-radius:8px" alt="chat attachment" data-i18n-alt="alt_chat_photo">
-      <div style="margin-block-start:0.75rem"><button type="button" id="expCloseViewerBtn" class="btn btn-secondary" data-i18n="cam_close"></button></div>
-    </div>
-  </div>
 
   <div id="verdictModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-panel">
@@ -119,8 +123,8 @@
     </div>
   </footer>
 
-  <script src="/static/js/common.js"></script>
-  <script src="/static/js/file-picker.js"></script>
-  <script src="/static/js/expert.js"></script>
+  <script src="/static/js/common.js?v=16"></script>
+  <script src="/static/js/file-picker.js?v=16"></script>
+  <script src="/static/js/expert.js?v=16"></script>
 </body>
 </html>

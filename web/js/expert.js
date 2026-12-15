@@ -2,6 +2,7 @@
 (function () {
   let queue = [];
   let activeId = null;
+  let filterStatus = "all";
   let lastMsgId = 0;
   let pollTimer = null;
 
@@ -19,6 +20,13 @@
   }
 
   async function loadStats() {
+    const rb = document.getElementById("expertRatingBadge");
+    if (rb && PD.state.user) {
+      rb.classList.remove("hidden");
+      rb.textContent = PD.state.user.rating_count
+        ? (PD.state.strings.rating_summary_prefix + ": ★ " + PD.state.user.avg_rating + " (" + PD.state.user.rating_count + ")")
+        : PD.state.strings.rating_none;
+    }
     const resp = await fetch("/api/expert/stats");
     if (!resp.ok) return;
     const s = await resp.json();
@@ -47,10 +55,31 @@
     });
   }
 
+  function updateFilterTabs() {
+    const counts = {
+      all: queue.length,
+      open: queue.filter((c) => c.status === "open").length,
+      claimed: queue.filter((c) => c.status === "claimed").length,
+      closed: queue.filter((c) => c.status === "closed").length,
+    };
+    const labels = {
+      all: PD.state.strings.filter_all || "All",
+      open: PD.state.strings.expert_filter_open || "Open",
+      claimed: PD.state.strings.expert_filter_claimed || "In Progress",
+      closed: PD.state.strings.case_status_closed || "Closed",
+    };
+    document.querySelectorAll("#expertFilterBar .tab-btn").forEach((btn) => {
+      const f = btn.getAttribute("data-filter");
+      btn.textContent = labels[f] + " (" + counts[f] + ")";
+      btn.classList.toggle("active", f === filterStatus);
+    });
+  }
+
   function renderQueue() {
+    updateFilterTabs();
     const qEl = document.getElementById("expertQueue");
     qEl.textContent = "";
-    queue.forEach((c) => {
+    queue.filter((c) => filterStatus === "all" || c.status === filterStatus).forEach((c) => {
       const card = document.createElement("div");
       card.className = "case-item" + (c.id === activeId ? " selected" : "");
       card.style.display = "flex";
@@ -119,14 +148,11 @@
         const im = document.createElement("img");
         im.src = "/api/consults/" + activeId + "/chat-image/" + encodeURIComponent(fname);
         im.alt = PD.state.strings.alt_chat_photo;
+        im.className = "zoomable-img";
         im.style.maxInlineSize = "160px";
         im.style.borderRadius = "8px";
         im.style.marginBlockStart = "4px";
-        im.style.cursor = "pointer";
-        im.addEventListener("click", () => {
-          document.getElementById("expViewerImg").src = im.src;
-          document.getElementById("expViewerModal").classList.remove("hidden");
-        });
+        im.addEventListener("click", () => PD.openLightbox(im.src, im.alt));
         b.appendChild(im);
       });
       chatBox.appendChild(b);
@@ -143,7 +169,9 @@
     document.getElementById("expertDetailCard").classList.remove("hidden");
     const pred = (c.ai_result && c.ai_result.predicted_label) || "unknown";
     document.getElementById("expCaseTitle").textContent = PD.displayLabel(pred);
-    document.getElementById("expPhoto").src = "/api/consults/" + c.id + "/image";
+    const expPhotoEl = document.getElementById("expPhoto");
+    expPhotoEl.src = "/api/consults/" + c.id + "/image";
+    expPhotoEl.onclick = () => PD.openLightbox(expPhotoEl.src, PD.displayLabel(pred));
     document.getElementById("expFarmerNote").textContent = c.farmer_note || "-";
     const match = document.getElementById("expMatch");
     const matchValue = c.ai_result && c.ai_result.confidence;
@@ -161,13 +189,23 @@
       top3El.appendChild(chip);
     });
 
+    const isMine = PD.state.user && c.engineer_id === PD.state.user.id;
     document.getElementById("claimBtn").classList.toggle("hidden", c.status !== "open");
-    document.getElementById("openVerdictModalBtn").classList.toggle("hidden", c.status === "closed");
+    document.getElementById("unclaimBtn").classList.toggle("hidden", !(c.status === "claimed" && isMine));
+    document.getElementById("openVerdictModalBtn").classList.toggle("hidden", !(c.status === "claimed" && isMine));
+    const canChat = Boolean(isMine && c.status !== "open");
+    document.getElementById("expChatFormRow").classList.toggle("hidden", !canChat);
+    document.getElementById("expChatClaimNotice").classList.toggle("hidden", canChat);
     if (pred && PD.state.labelMap[pred]) document.getElementById("verdictSelect").value = pred;
 
-    await pollMessages(true);
-    if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(() => pollMessages(false), 5000);
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    if (canChat) {
+      await pollMessages(true);
+      pollTimer = setInterval(() => pollMessages(false), 5000);
+    } else {
+      lastMsgId = 0;
+      document.getElementById("expChatBox").textContent = "";
+    }
   }
 
   async function loadQueue() {
@@ -199,13 +237,36 @@
 
     document.getElementById("expertContent").classList.remove("hidden");
     fillVerdictOptions();
+    document.querySelectorAll("#expertFilterBar .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterStatus = btn.getAttribute("data-filter") || "all";
+        renderQueue();
+      });
+    });
+
     await Promise.all([loadStats(), loadQueue()]);
     if (queue.length) selectCase(queue[0].id);
 
     document.getElementById("claimBtn").addEventListener("click", async () => {
       if (!activeId) return;
       const resp = await PD.postJson("/api/consults/" + activeId + "/claim", {});
-      if (resp.ok) { await loadQueue(); await selectCase(activeId); }
+      if (resp.ok) {
+        await loadQueue();
+        await selectCase(activeId);
+      } else {
+        const err = await resp.json().catch(() => ({}));
+        PD.showToast(PD.translateError(err.error_code));
+        await loadQueue();
+      }
+    });
+
+    document.getElementById("unclaimBtn").addEventListener("click", async () => {
+      if (!activeId) return;
+      const resp = await PD.postJson("/api/consults/" + activeId + "/unclaim", {});
+      if (resp.ok) {
+        await loadQueue();
+        await selectCase(activeId);
+      }
     });
 
     document.getElementById("openVerdictModalBtn").addEventListener("click", () => {
@@ -215,9 +276,6 @@
       document.getElementById("verdictModal").classList.add("hidden");
     });
 
-    document.getElementById("expCloseViewerBtn").addEventListener("click", () => {
-      document.getElementById("expViewerModal").classList.add("hidden");
-    });
     document.getElementById("expSendBtn").addEventListener("click", async () => {
       if (!activeId) return;
       const inp = document.getElementById("expChatInput");

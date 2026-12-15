@@ -5,6 +5,19 @@
     if (!u) return;
     document.getElementById("profName").value = u.full_name || "";
     document.getElementById("profPhone").value = u.phone || "";
+    const bioField = document.getElementById("profBioField");
+    const ratingBox = document.getElementById("profRatingBox");
+    if (u.role === "engineer") {
+      bioField.classList.remove("hidden");
+      document.getElementById("profBio").value = u.bio || "";
+      ratingBox.classList.remove("hidden");
+      ratingBox.textContent = u.rating_count
+        ? (PD.state.strings.rating_summary_prefix + ": ★ " + u.avg_rating + " (" + u.rating_count + ")")
+        : PD.state.strings.rating_none;
+    } else {
+      bioField.classList.add("hidden");
+      ratingBox.classList.add("hidden");
+    }
     if (u.avatar_file) {
       PDFilePicker.setAvatar("/api/auth/avatar/" + encodeURIComponent(u.avatar_file));
     }
@@ -37,10 +50,14 @@
     });
 
     document.getElementById("saveProfBtn").addEventListener("click", async () => {
-      const resp = await PD.postJson("/api/auth/profile", {
+      const payload = {
         full_name: document.getElementById("profName").value,
         phone: document.getElementById("profPhone").value,
-      });
+      };
+      if (PD.state.user && PD.state.user.role === "engineer") {
+        payload.bio = document.getElementById("profBio").value;
+      }
+      const resp = await PD.postJson("/api/auth/profile", payload);
       if (resp.ok) {
         PD.state.user = (await resp.json()).user;
         PD.showToast(PD.state.strings.profile_saved);

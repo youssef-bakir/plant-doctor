@@ -265,7 +265,7 @@ window.PD = (function () {
       langBtn.addEventListener("click", async () => {
         state.lang = state.lang === "ar" ? "en" : "ar";
         localStorage.setItem("pd_lang", state.lang);
-        const res = await fetch("/static/i18n/" + state.lang + ".json");
+        const res = await fetch("/static/i18n/" + state.lang + ".json?v=17", { cache: "no-store" });
         state.strings = await res.json();
         applyStrings();
         buildRoleNav();
@@ -320,7 +320,7 @@ window.PD = (function () {
   async function initCommon(onChange) {
     applyThemeAndMotion();
     const [trRes, lblRes, meRes] = await Promise.all([
-      fetch("/static/i18n/" + state.lang + ".json"),
+      fetch("/static/i18n/" + state.lang + ".json?v=17", { cache: "no-store" }),
       fetch("/api/labels"),
       fetch("/api/auth/me"),
     ]);
@@ -370,5 +370,71 @@ window.PD = (function () {
     setTimeout(() => t.remove(), 3500);
   }
 
-  return { state, initCommon, displayLabel, translateError, postJson, showToast, applyStrings };
+  let lightboxState = null;
+  function openLightbox(src, caption) {
+    if (!src) return;
+    if (!lightboxState) {
+      const overlay = document.createElement("div");
+      overlay.id = "pdLightbox";
+      overlay.className = "pd-lightbox hidden";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+
+      const bar = document.createElement("div");
+      bar.className = "pd-lightbox-bar";
+      const capEl = document.createElement("div");
+      capEl.className = "pd-lightbox-caption";
+      const btns = document.createElement("div");
+      btns.className = "pd-lightbox-actions";
+      const zoomBtn = document.createElement("button");
+      zoomBtn.type = "button";
+      zoomBtn.className = "pd-lightbox-btn";
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "pd-lightbox-btn";
+      closeBtn.textContent = "×";
+      closeBtn.setAttribute("aria-label", state.strings.cam_close || "Close");
+      btns.appendChild(zoomBtn);
+      btns.appendChild(closeBtn);
+      bar.appendChild(capEl);
+      bar.appendChild(btns);
+
+      const stage = document.createElement("div");
+      stage.className = "pd-lightbox-stage";
+      const img = document.createElement("img");
+      img.className = "pd-lightbox-img";
+      stage.appendChild(img);
+
+      overlay.appendChild(bar);
+      overlay.appendChild(stage);
+      document.body.appendChild(overlay);
+
+      const setZoom = (zoomed) => {
+        lightboxState.zoomed = zoomed;
+        img.classList.toggle("is-zoomed", zoomed);
+        stage.classList.toggle("is-zoomed", zoomed);
+        zoomBtn.textContent = zoomed ? (state.strings.lightbox_zoom_out || "1x") : (state.strings.lightbox_zoom_in || "2x");
+      };
+      const close = () => {
+        overlay.classList.add("hidden");
+        setZoom(false);
+      };
+
+      zoomBtn.addEventListener("click", (e) => { e.stopPropagation(); setZoom(!lightboxState.zoomed); });
+      img.addEventListener("click", (e) => { e.stopPropagation(); setZoom(!lightboxState.zoomed); });
+      closeBtn.addEventListener("click", close);
+      overlay.addEventListener("click", (e) => { if (e.target === overlay || e.target === stage) close(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
+      });
+      lightboxState = { overlay, capEl, img, setZoom };
+    }
+    lightboxState.img.src = src;
+    lightboxState.img.alt = caption || "";
+    lightboxState.capEl.textContent = caption || "";
+    lightboxState.setZoom(false);
+    lightboxState.overlay.classList.remove("hidden");
+  }
+
+  return { state, initCommon, displayLabel, translateError, postJson, showToast, applyStrings, openLightbox };
 })();

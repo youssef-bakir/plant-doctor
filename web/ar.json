@@ -273,5 +273,20 @@
   "dev_health": "حالة السيرفر",
   "not_found_title": "الصفحة غير موجودة (404)",
   "not_found_sub": "عذراً، الرابط الذي طلبته غير متاح.",
-  "btn_go_home": "العودة للرئيسية"
+  "btn_go_home": "العودة للرئيسية",
+  "btn_unclaim_case": "إلغاء الاستلام",
+  "chat_claim_required": "استلم الاستشارة أولاً لتفعيل المحادثة وإرسال القرار النهائي.",
+  "profile_bio": "نبذة عن المهندس الزراعي",
+  "rating_summary_prefix": "التقييم",
+  "rating_none": "لا توجد تقييمات بعد",
+  "case_engineer_title": "المهندس الزراعي المسؤول",
+  "rate_engineer_title": "قيّم المهندس الزراعي",
+  "rate_note_placeholder": "ملاحظة اختيارية حول الاستشارة...",
+  "rate_submit": "إرسال التقييم",
+  "rate_saved": "تم حفظ التقييم بنجاح.",
+  "err_ALREADY_CLAIMED": "تم استلام هذه الاستشارة بالفعل من مهندس آخر.",
+  "expert_filter_open": "مفتوحة — بانتظار الاستلام",
+  "expert_filter_claimed": "قيد المتابعة — حالاتي المستلمة",
+  "lightbox_zoom_in": "تكبير ٢×",
+  "lightbox_zoom_out": "تصغير ١×"
 }

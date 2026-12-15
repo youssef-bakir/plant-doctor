@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Plant Doctor — Profile</title>
   <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
-  <link rel="stylesheet" href="/static/css/fonts.css">
-  <link rel="stylesheet" href="/static/css/tokens.css">
-  <link rel="stylesheet" href="/static/css/components.css">
-  <link rel="stylesheet" href="/static/css/pages.css">
+  <link rel="stylesheet" href="/static/css/fonts.css?v=15">
+  <link rel="stylesheet" href="/static/css/tokens.css?v=15">
+  <link rel="stylesheet" href="/static/css/components.css?v=15">
+  <link rel="stylesheet" href="/static/css/pages.css?v=15">
 </head>
 <body>
   <header class="topbar" id="siteHeader">
@@ -34,6 +34,7 @@
       <section class="card">
         <h1 data-i18n="profile_title"></h1>
         <p id="profileEngNotice" class="alert alert-accent hidden"></p>
+        <p id="profRatingBox" class="muted hidden"></p>
         <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-block-end:1rem">
           <div class="shared-file-picker" data-file-picker="avatar" data-input-id="avatarInput" data-title-key="profile_photo" data-hint-key="file_picker_hint"></div>
         </div>
@@ -44,6 +45,10 @@
         <div class="form-field">
           <label for="profPhone" data-i18n="auth_phone"></label>
           <input type="text" id="profPhone">
+        </div>
+        <div id="profBioField" class="form-field hidden">
+          <label for="profBio" data-i18n="profile_bio"></label>
+          <textarea id="profBio" rows="3"></textarea>
         </div>
         <button type="button" id="saveProfBtn" class="btn btn-primary" data-i18n="profile_save"></button>
       </section>
@@ -74,8 +79,8 @@
     </div>
   </footer>
 
-  <script src="/static/js/common.js"></script>
-  <script src="/static/js/file-picker.js"></script>
-  <script src="/static/js/profile.js"></script>
+  <script src="/static/js/common.js?v=15"></script>
+  <script src="/static/js/file-picker.js?v=15"></script>
+  <script src="/static/js/profile.js?v=15"></script>
 </body>
 </html>
