@@ -1,0 +1,14 @@
+name: Keep Plant Doctor & Supabase Awake
+
+on:
+  schedule:
+    - cron: "*/25 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping HF Space and Supabase DB
+        run: |
+          curl -fsS --max-time 20 "https://youssef-bakir-plant-doctor.hf.space/api/health?db_ping=1" > /dev/null
