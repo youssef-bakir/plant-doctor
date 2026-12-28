@@ -87,18 +87,62 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", async () => {
-    const [, cropsRes] = await Promise.all([
-      PD.initCommon(() => { if (lastResult) renderSoil(lastResult); }),
-      fetch("/static/soil_crops.json"),
-    ]);
-    if (cropsRes.ok) cropNames = await cropsRes.json();
+  PD.onReady(async () => {
+    await PD.initCommon(() => { if (lastResult) renderSoil(lastResult); });
+    fetch("/static/soil_crops.json").then((r) => r.ok ? r.json() : {}).then((d) => { cropNames = d || {}; }).catch(() => {});
 
     [["rangeN", "soilN"], ["rangeP", "soilP"], ["rangeK", "soilK"], ["rangeTemp", "soilTemp"],
       ["rangeHum", "soilHum"], ["rangePh", "soilPh"], ["rangeWater", "soilWater"]].forEach(([r, n]) => bindSliderPair(r, n));
 
     document.getElementById("presetNile").addEventListener("click", () => applyPreset([105, 45, 45, 25, 72, 7.1, 140]));
     document.getElementById("presetSandy").addEventListener("click", () => applyPreset([45, 30, 35, 29, 55, 7.6, 80]));
+    const clayBtn = document.getElementById("presetClay");
+    if (clayBtn) clayBtn.addEventListener("click", () => applyPreset([85, 55, 65, 23, 76, 7.4, 175]));
+    const resetBtn = document.getElementById("soilResetBtn");
+    if (resetBtn) resetBtn.addEventListener("click", () => applyPreset([90, 42, 43, 25, 75, 6.5, 180]));
+    const printBtn = document.getElementById("soilPrintBtn");
+    if (printBtn) printBtn.addEventListener("click", () => window.print());
+    if (PD.bindListenButton) {
+      PD.bindListenButton("soilListenBtn", () => {
+        const wrap = document.getElementById("soilTop3Wrap");
+        if (!wrap) return "";
+        const names = Array.from(wrap.querySelectorAll("h3, strong")).map((el) => el.textContent.trim()).filter(Boolean);
+        if (!names.length) return "";
+        const top = names.slice(0, 3);
+        if (PD.state.lang === "ar") {
+          return "بناءً على بيانات التربة والمية اللي دخلتها، أنسب محاصيل لأرضك هما: "
+            + top.join("، و ")
+            + ". وافتكر إن ده ترشيح مبدئي ومهم تتأكد بتحليل التربة في المعمل قبل الزراعة.";
+        }
+        return "Based on the soil and water values you entered, the best matching crops for your land are: "
+          + top.join(", ")
+          + ". Keep in mind this is an initial estimate, so a lab soil test is still recommended.";
+      });
+    }
+    const wxFillBtn = document.getElementById("soilWeatherFillBtn");
+    if (wxFillBtn) {
+      wxFillBtn.addEventListener("click", async () => {
+        wxFillBtn.disabled = true;
+        try {
+          const gov = localStorage.getItem("pd_gov") || (PD.state.user && PD.state.user.governorate) || "cairo";
+          const r = await fetch("/api/weather?gov=" + encodeURIComponent(gov));
+          if (!r.ok) throw new Error("unavailable");
+          const d = await r.json();
+          const t = Math.max(8, Math.min(44, Math.round(d.temperature_c * 2) / 2));
+          const h = Math.max(14, Math.min(100, Math.round(d.humidity_pct)));
+          document.getElementById("rangeTemp").value = String(t);
+          document.getElementById("soilTemp").value = String(t);
+          document.getElementById("rangeHum").value = String(h);
+          document.getElementById("soilHum").value = String(h);
+          const govName = PD.state.strings["gov_" + (d.detected_gov || gov)] || gov;
+          PD.showToast((PD.state.strings.soil_weather_filled || "Filled from live weather") + ": " + govName + " (" + t + "°C / " + h + "%)");
+        } catch (e) {
+          PD.showToast(PD.state.strings.weather_unavailable || "Weather unavailable", "warn");
+        } finally {
+          wxFillBtn.disabled = false;
+        }
+      });
+    }
 
     document.getElementById("soilBtn").addEventListener("click", async () => {
       const err = document.getElementById("soilErr");

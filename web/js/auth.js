@@ -1,27 +1,60 @@
 /* What it does: Handles separate login.html and register.html (with engineer ID card upload). */
 (function () {
-  document.addEventListener("DOMContentLoaded", async () => {
+  function getSafeNext() {
+    const raw = new URLSearchParams(window.location.search).get("next") || "";
+    if (raw.startsWith("/") && !raw.startsWith("//") && !raw.startsWith("/login") && !raw.startsWith("/register")) {
+      return raw;
+    }
+    return "";
+  }
+
+  PD.onReady(async () => {
     await PD.initCommon();
+    const safeNext = getSafeNext();
+    if (safeNext) {
+      document.querySelectorAll('a[href="/register.html"], a[href="/login.html"]').forEach((a) => {
+        a.href = a.getAttribute("href") + "?next=" + encodeURIComponent(safeNext);
+      });
+    }
 
     const loginBtn = document.getElementById("loginBtn");
     if (loginBtn) {
-      loginBtn.addEventListener("click", async () => {
+      const doLogin = async () => {
+        if (loginBtn.disabled) return;
         const err = document.getElementById("loginErr");
         err.classList.add("hidden");
-        const resp = await PD.postJson("/api/auth/login", {
-          username: document.getElementById("loginUser").value,
-          password: document.getElementById("loginPass").value,
-        });
-        const data = await resp.json();
-        if (!resp.ok) {
-          err.textContent = PD.translateError(data.error_code);
+        const prevTxt = loginBtn.textContent;
+        loginBtn.disabled = true;
+        loginBtn.textContent = PD.state.strings.msg_sending || "...";
+        try {
+          const resp = await PD.postJson("/api/auth/login", {
+            username: document.getElementById("loginUser").value,
+            password: document.getElementById("loginPass").value,
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            err.textContent = PD.translateError(data.error_code);
+            err.classList.remove("hidden");
+            loginBtn.disabled = false;
+            loginBtn.textContent = prevTxt;
+            return;
+          }
+          const u = data.user;
+          try { sessionStorage.setItem("pd_user_cache", JSON.stringify(u)); } catch (e) {}
+          if (u.role === "admin") window.location.href = "/admin.html";
+          else if (u.role === "engineer") window.location.href = "/expert.html";
+          else window.location.href = safeNext || "/cases.html";
+        } catch (e) {
+          err.textContent = PD.translateError("network");
           err.classList.remove("hidden");
-          return;
+          loginBtn.disabled = false;
+          loginBtn.textContent = prevTxt;
         }
-        const u = data.user;
-        if (u.role === "admin") window.location.href = "/admin.html";
-        else if (u.role === "engineer") window.location.href = "/expert.html";
-        else window.location.href = "/cases.html";
+      };
+      loginBtn.addEventListener("click", doLogin);
+      ["loginUser", "loginPass"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
       });
     }
 
@@ -37,6 +70,7 @@
       roleSel.dispatchEvent(new Event("change"));
 
       regBtn.addEventListener("click", async () => {
+        if (regBtn.disabled) return;
         const err = document.getElementById("regErr");
         err.classList.add("hidden");
         const role = roleSel.value;
@@ -57,19 +91,32 @@
           }
           form.append("id_card", idFile);
         }
-        const resp = await fetch("/api/auth/register", {
-          method: "POST",
-          headers: { "X-Requested-With": "fetch" },
-          body: form,
-        });
-        const data = await resp.json();
-        if (!resp.ok) {
-          err.textContent = PD.translateError(data.error_code);
+        const prevTxt = regBtn.textContent;
+        regBtn.disabled = true;
+        regBtn.textContent = PD.state.strings.msg_sending || "...";
+        try {
+          const resp = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: { "X-Requested-With": "fetch" },
+            body: form,
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            err.textContent = PD.translateError(data.error_code);
+            err.classList.remove("hidden");
+            regBtn.disabled = false;
+            regBtn.textContent = prevTxt;
+            return;
+          }
+          try { sessionStorage.setItem("pd_user_cache", JSON.stringify(data.user)); } catch (e) {}
+          if (data.user.role === "engineer") window.location.href = "/expert.html";
+          else window.location.href = safeNext || "/cases.html";
+        } catch (e) {
+          err.textContent = PD.translateError("network");
           err.classList.remove("hidden");
-          return;
+          regBtn.disabled = false;
+          regBtn.textContent = prevTxt;
         }
-        if (data.user.role === "engineer") window.location.href = "/expert.html";
-        else window.location.href = "/cases.html";
       });
     }
   });

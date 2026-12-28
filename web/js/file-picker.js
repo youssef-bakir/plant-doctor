@@ -86,7 +86,8 @@
     area.addEventListener("drop", (event) => { event.preventDefault(); area.classList.remove("is-dragging"); setFiles(input, Array.from(event.dataTransfer.files).slice(0, kind === "chat" ? 3 : 1)); input.dispatchEvent(new Event("change")); });
   }
   function setFiles(input, files) { const data = new DataTransfer(); files.forEach((file) => data.items.add(file)); input.files = data.files; }
-  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("[data-file-picker]").forEach(initPicker));
+  const _initAllPickers = () => document.querySelectorAll("[data-file-picker]").forEach(initPicker);
+  if (window.PD && PD.onReady) PD.onReady(_initAllPickers); else document.addEventListener("DOMContentLoaded", _initAllPickers);
   window.PDFilePicker = {
     sync(input) { input.dispatchEvent(new Event("change")); },
     showError(input, key) { const alert = input.closest(".shared-file-picker").querySelector(".file-picker-chat-error"); alert.textContent = text(key); alert.classList.remove("hidden"); },

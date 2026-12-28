@@ -1,6 +1,7 @@
 /* What it does: Camera/gallery/drop/paste leaf capture, scan animation, localized results, and consult submit. */
 (function () {
   const MAX_PX = 1024;
+  const PENDING_KEY = "pd_pending_diagnosis";
   let selectedFile = null;
   let lastBlob = null;
   let lastRes = null;
@@ -9,6 +10,66 @@
   let facingMode = "environment";
   let scanTimer = null;
   let activeTab = "symptoms";
+
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = reject;
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = String(dataUrl).split(",");
+    const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+    const bin = atob(parts[1] || "");
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  async function savePendingDiagnosis(blob, res) {
+    try {
+      const target = blob || lastBlob || selectedFile;
+      if (!target || !res) return;
+      const dataUrl = await blobToDataUrl(target);
+      const noteEl = document.getElementById("consultNote");
+      sessionStorage.setItem(PENDING_KEY, JSON.stringify({
+        dataUrl: dataUrl,
+        res: res,
+        note: noteEl ? noteEl.value : "",
+      }));
+    } catch (e) {}
+  }
+
+  function clearPendingDiagnosis() {
+    try { sessionStorage.removeItem(PENDING_KEY); } catch (e) {}
+  }
+
+  function restorePendingDiagnosis() {
+    try {
+      const raw = sessionStorage.getItem(PENDING_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || !saved.dataUrl || !saved.res) return;
+      const blob = dataUrlToBlob(saved.dataUrl);
+      selectedFile = blob;
+      lastBlob = blob;
+      lastRes = saved.res;
+      if (prevUrl) URL.revokeObjectURL(prevUrl);
+      prevUrl = URL.createObjectURL(blob);
+      const prevEl = document.getElementById("previewImg");
+      prevEl.src = prevUrl;
+      prevEl.classList.add("zoomable-img");
+      prevEl.onclick = () => PD.openLightbox(prevEl.src, prevEl.alt);
+      document.getElementById("capturePrompt").classList.add("hidden");
+      document.getElementById("previewStage").classList.remove("hidden");
+      const noteEl = document.getElementById("consultNote");
+      if (noteEl && saved.note) noteEl.value = saved.note;
+      renderResult(saved.res);
+    } catch (e) {}
+  }
 
   function resizeToMax1024(fileOrBlob) {
     return new Promise((resolve, reject) => {
@@ -52,6 +113,7 @@
 
   function setPreviewFile(file) {
     if (!file) return;
+    clearPendingDiagnosis();
     selectedFile = file;
     lastBlob = null;
     document.getElementById("uploadError").classList.add("hidden");
@@ -67,8 +129,11 @@
   }
 
   function resetCapture(openGallery) {
+    clearPendingDiagnosis();
     selectedFile = null;
     lastBlob = null;
+    lastRes = null;
+    document.getElementById("resultCard").classList.add("hidden");
     document.getElementById("previewStage").classList.add("hidden");
     document.getElementById("capturePrompt").classList.remove("hidden");
     if (openGallery) document.getElementById("galleryInput").click();
@@ -110,40 +175,98 @@
 
   function renderTabs(res) {
     const st = PD.state;
+    const lang = st.lang;
     const info = st.labelMap[res.predicted_label] || {};
-    const bodyEl = document.getElementById("tabBodyText");
+    const symEl = document.getElementById("planSymptomsText");
+    const prevEl = document.getElementById("planPreventionText");
+    const trIntro = document.getElementById("planTreatmentIntro");
+    const trCard = document.getElementById("planTreatmentCard");
     const pestBox = document.getElementById("pesticideDetailBox");
     const pestList = document.getElementById("pesticideList");
-    const trBtn = document.getElementById("treatmentTabBtn");
+    const srcRow = document.getElementById("planSourceRow");
+    const srcLink = document.getElementById("planSourceLink");
+
+    const symptoms = info["symptoms_" + lang] || info["cultural_" + lang] || st.strings.status_ok || "";
+    const prevention = info["prevention_" + lang] || info["cultural_" + lang] || st.strings.no_treatment_available || "";
+    if (symEl) symEl.textContent = symptoms;
+    if (prevEl) prevEl.textContent = prevention;
+
+    const isHealthy = res.predicted_label && (res.predicted_label.endsWith("___healthy") || res.predicted_label.endsWith("___healthy_plant"));
     const canChem = Boolean(res.show_pesticide && info.active_ingredients && info.active_ingredients.length);
-    trBtn.classList.toggle("hidden", !canChem && !info.is_viral);
 
-    document.querySelectorAll(".tab-btn").forEach((b) => {
-      b.classList.toggle("active", b.getAttribute("data-tab") === activeTab);
-    });
+    if (trCard) trCard.classList.toggle("hidden", Boolean(isHealthy));
+    if (pestBox) pestBox.classList.add("hidden");
+    if (pestList) pestList.textContent = "";
 
-    pestBox.classList.add("hidden");
-    const cultural = info["cultural_" + st.lang] || "";
-    if (activeTab === "symptoms") {
-      bodyEl.textContent = PD.displayLabel(res.predicted_label) + " — " + (cultural || st.strings.status_ok);
-    } else if (activeTab === "care") {
-      bodyEl.textContent = cultural || st.strings.no_treatment_available;
-    } else {
-      bodyEl.textContent = info.is_viral ? st.strings.pesticide_viral_note : (canChem ? st.strings.pesticide_gate_open : st.strings.no_treatment_available);
-      if (canChem && !info.is_viral) {
-        pestList.textContent = "";
-        info.active_ingredients.forEach((ing) => {
-          const li = document.createElement("li");
-          li.textContent = (st.lang === "ar" ? ing.name_ar : ing.name_en) + " (" + ing.dose + " — " + ing.source_name + ")";
-          pestList.appendChild(li);
-        });
-        pestBox.classList.remove("hidden");
+    if (!isHealthy && trIntro) {
+      if (info.is_viral) {
+        trIntro.textContent = st.strings.pesticide_viral_note || "";
+      } else if (canChem) {
+        trIntro.textContent = st.strings.plan_treatment_examples || st.strings.pesticide_gate_open || "";
+        if (pestList) {
+          info.active_ingredients.forEach((ing) => {
+            const card = document.createElement("div");
+            card.className = "pest-item";
+            const trade = (lang === "ar" ? ing.trade_names_ar : ing.trade_names_en) || "";
+            const active = (lang === "ar" ? ing.name_ar : ing.name_en) || "";
+            const title = document.createElement("strong");
+            title.textContent = trade ? trade : active;
+            card.appendChild(title);
+
+            if (trade && active) {
+              const sub = document.createElement("div");
+              sub.className = "pest-meta";
+              sub.textContent = (lang === "ar" ? "المادة الفعّالة: " : "Active ingredient: ") + active;
+              card.appendChild(sub);
+            }
+            if (ing.dose) {
+              const ds = document.createElement("div");
+              ds.className = "pest-meta";
+              ds.textContent = (lang === "ar" ? "الجرعة: " : "Dose: ") + ing.dose;
+              card.appendChild(ds);
+            }
+            if (ing.source_url) {
+              const a = document.createElement("a");
+              a.href = ing.source_url;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.className = "pest-src-link";
+              a.textContent = ing.source_name || ing.source_url;
+              card.appendChild(a);
+            }
+            pestList.appendChild(card);
+          });
+        }
+        if (pestBox) pestBox.classList.remove("hidden");
+      } else {
+        trIntro.textContent = st.strings.pesticide_gate_blocked || st.strings.no_treatment_available || "";
+      }
+    }
+
+    if (srcRow && srcLink) {
+      if (info.source_url) {
+        srcLink.href = info.source_url;
+        srcLink.textContent = info.source_name || info.source_url;
+        srcRow.classList.remove("hidden");
+      } else {
+        srcRow.classList.add("hidden");
       }
     }
   }
 
   function renderResult(res) {
     lastRes = res;
+    if (PD.setChatContext) {
+      if (res && res.predicted_label && res.status !== "blurry" && res.status !== "too_small" && res.status !== "invalid_image") {
+        PD.setChatContext({
+          label: res.predicted_label,
+          display_name: PD.displayLabel(res.predicted_label),
+          status: res.status || "",
+        });
+      } else {
+        PD.setChatContext(null);
+      }
+    }
     const st = PD.state;
     const card = document.getElementById("resultCard");
     const stateBox = document.getElementById("stateVisualBox");
@@ -275,13 +398,46 @@
     document.getElementById("cameraModal").classList.add("hidden");
   }
 
-  document.addEventListener("DOMContentLoaded", async () => {
+  let supportedCropsData = null;
+
+  function renderSupportedCrops(filterText) {
+    const chipsEl = document.getElementById("supportedCropsChips");
+    const sumEl = document.getElementById("supportedCropsSummary");
+    if (!chipsEl || !supportedCropsData) return;
+    const lang = PD.state.lang || "ar";
+    const entries = Object.entries(supportedCropsData);
+    if (sumEl) {
+      sumEl.textContent = (PD.state.strings.diag_supported_toggle || "Supported crops") + " (" + entries.length + ")";
+    }
+    const q = String(filterText || "").trim().toLowerCase();
+    chipsEl.textContent = "";
+    entries.forEach(([key, val]) => {
+      const arName = val.ar || key;
+      const enName = val.en || key;
+      if (q && !arName.toLowerCase().includes(q) && !enName.toLowerCase().includes(q) && !key.toLowerCase().includes(q)) return;
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = lang === "ar" ? arName : enName;
+      chipsEl.appendChild(chip);
+    });
+  }
+
+  PD.onReady(async () => {
+    window.addEventListener("pd:leave", () => { if (typeof scanTimer !== "undefined" && scanTimer) { clearInterval(scanTimer); scanTimer = null; } }, { once: true });
     await PD.initCommon(() => {
       if (lastRes) renderResult(lastRes);
+      renderSupportedCrops((document.getElementById("supportedCropsSearch") || {}).value);
     });
+    fetch("/static/crops_meta.json").then((r) => r.ok ? r.json() : null).then((d) => {
+      supportedCropsData = (d && d.crops) || {};
+      renderSupportedCrops("");
+    }).catch(() => {});
+    const searchEl = document.getElementById("supportedCropsSearch");
+    if (searchEl) searchEl.addEventListener("input", () => renderSupportedCrops(searchEl.value));
     if (new URLSearchParams(window.location.search).get("dev") === "1") {
       fetch("/api/health").then((r) => r.json()).then((health) => { document.getElementById("devHealthValue").textContent = health.status + " · " + health.project + " · " + health.started_at; }).catch(() => { document.getElementById("devHealthValue").textContent = PD.state.strings.err_network; });
     }
+    restorePendingDiagnosis();
 
     const gal = document.getElementById("galleryInput");
     const mob = document.getElementById("mobileCamInput");
@@ -363,6 +519,7 @@
         } else {
           saveLocalHistory(data);
           renderResult(data);
+          savePendingDiagnosis(lastBlob, data);
         }
       } catch (e) {
         errEl.textContent = PD.state.strings.err_network;
@@ -374,6 +531,104 @@
     });
 
     document.getElementById("printReportBtn").addEventListener("click", () => window.print());
+    if (PD.bindListenButton) {
+      PD.bindListenButton("diagListenBtn", () => {
+        const st = PD.state;
+        const lang = st.lang;
+        if (!lastRes) {
+          const title = (document.getElementById("stateCardTitle") || {}).textContent?.trim() || "";
+          const sub = (document.getElementById("stateCardSub") || {}).textContent?.trim() || "";
+          return [title, sub].filter(Boolean).join(". ");
+        }
+
+        const info = st.labelMap[lastRes.predicted_label] || {};
+        const fullLbl = PD.displayLabel(lastRes.predicted_label);
+        const parts = fullLbl.split("—");
+        const crop = (parts[0] || fullLbl).trim();
+        const cond = (parts.slice(1).join("—") || fullLbl).trim();
+        const symptoms = (info["symptoms_" + lang] || "").trim();
+        const prevention = (info["prevention_" + lang] || info["cultural_" + lang] || "").trim();
+        const canChem = Boolean(lastRes.show_pesticide && info.active_ingredients && info.active_ingredients.length);
+        const isViral = Boolean(info.is_viral);
+        const isHealthy = lastRes.predicted_label && (lastRes.predicted_label.endsWith("___healthy") || lastRes.predicted_label.endsWith("___healthy_plant"));
+
+        if (lang === "ar") {
+          const lines = ["أهلاً بحضرتك في ثِمار."];
+          if (lastRes.predicted_label === "unknown" || lastRes.status === "unknown") {
+            lines.push("الصُّورَة دِي مِش واضِحَة كِفايَة أو خارِج المَحاصِيل المَدعُومَة حالياً. صَوَّر الوَرَقَة مِن قَرِيب في ضوء النهار، أو ابعَتها لِمُهَندِس زِراعي مُعتمَد.");
+            return lines.join(" ");
+          }
+          if (isHealthy) {
+            lines.push("خَبَر حِلو! حَسَب الصُّورَة، وَرَقَة " + crop + " بايِن إنَّها سَليمَة وَكُويِّسَة.");
+            if (prevention) lines.push("عَشان تِحافِظ عَلَيها: " + prevention);
+            return lines.join(" ");
+          }
+          lines.push("حَسَب الصُّورَة اللي رَفَعتَها، المَحصُول هُوَ " + crop + "، والأَقْرَب لِلعَلامات الظّاهِرَة هُوَ " + cond + ".");
+          if (symptoms) {
+            lines.push("الأَعراض الواضْحَة: " + symptoms);
+          }
+          if (prevention) {
+            lines.push("خُطَّة الوِقايَة والرِّعايَة: " + prevention);
+          }
+          if (isViral) {
+            lines.push("العِلاج: الإِصابَة دِي فِيرُوسِيَّة، مَافِيش مَبيد كيميائي بيِعالِجها. أَهَمّ حاجَة تِشيل النَّباتات المُصابَة وتِكافِح الحَشَرات النّاقِلَة.");
+          } else if (canChem) {
+            const ings = info.active_ingredients.map((ing) => {
+              const trade = ing.trade_names_ar || ing.name_ar || "";
+              const act = ing.name_ar || ing.name_en || "";
+              return trade && trade !== act ? (trade + "، بالمادة الفعّالة " + act) : act;
+            }).filter(Boolean);
+            if (ings.length) {
+              lines.push("أَمْثِلَة المُبيدات المَعروفَة: " + ings.join("، أو ") + ". وَتَأَكَّد دايْماً إِنَّ العُبوَّة مُسجَّلَة في مِصر وَالتَزِم بِجُرعَة المُلصَق وَفَترَة الأَمان.");
+            }
+          } else {
+            lines.push("بالنِّسبَة لِلعِلاج الكيميائي، الأَفضَل تِسأَل مُهَندِس زِراعي مُعتمَد قَبْل أَي رَشّ عَشان سَلامِة مَحصُولَك.");
+          }
+          return lines.join(" ");
+        }
+
+        // English full plan (NO other possibilities list!)
+        const lines = ["Here is your full care plan from Thimar."];
+        if (lastRes.predicted_label === "unknown" || lastRes.status === "unknown") {
+          lines.push("This photo is unclear or outside our supported crops. Please retake a close daylight photo of a single leaf, or ask a verified agronomist.");
+          return lines.join(" ");
+        }
+        if (isHealthy) {
+          lines.push("Good news: this " + crop + " leaf looks healthy.");
+          if (prevention) lines.push("To keep it healthy: " + prevention);
+          return lines.join(" ");
+        }
+        lines.push("Based on your photo, the crop looks like " + crop + ", and the closest match is " + cond + ".");
+        if (symptoms) lines.push("Key symptoms: " + symptoms);
+        if (prevention) lines.push("Prevention and care: " + prevention);
+        if (isViral) {
+          lines.push("Treatment: this is a viral disease, so no chemical pesticide cures it. Remove infected plants and control insect vectors.");
+        } else if (canChem) {
+          const ings = info.active_ingredients.map((ing) => {
+            const trade = ing.trade_names_en || ing.name_en || "";
+            const act = ing.name_en || "";
+            return trade && trade !== act ? (trade + " (" + act + ")") : act;
+          }).filter(Boolean);
+          if (ings.length) {
+            lines.push("Common pesticide examples: " + ings.join(", or ") + ". Always verify official registration in Egypt and follow the label dose and pre-harvest interval.");
+          }
+        } else {
+          lines.push("For chemical treatment, please consult a verified agronomist before applying any spray.");
+        }
+        return lines.join(" ");
+      });
+    }
+    const cropWxBtn = document.getElementById("checkCropWeatherBtn");
+    if (cropWxBtn) {
+      cropWxBtn.addEventListener("click", () => {
+        if (lastRes && lastRes.predicted_label && lastRes.predicted_label !== "unknown") {
+          const rawCrop = String(lastRes.predicted_label).split("___")[0].toLowerCase();
+          const key = rawCrop.split("_")[0];
+          try { localStorage.setItem("pd_wx_crop", key); } catch (e) {}
+        }
+        window.location.href = "/weather.html";
+      });
+    }
 
     document.getElementById("askEngineerBtn").addEventListener("click", () => {
       const cErr = document.getElementById("consultError");
@@ -387,15 +642,11 @@
 
     document.getElementById("submitConsultBtn").addEventListener("click", async () => {
       if (!PD.state.user) {
-        window.location.href = "/login.html";
+        await savePendingDiagnosis(lastBlob || selectedFile, lastRes);
+        window.location.href = "/login.html?next=" + encodeURIComponent("/diagnose.html");
         return;
       }
       const cErr = document.getElementById("consultError");
-      if (!document.getElementById("consultConsent").checked) {
-        cErr.textContent = PD.state.strings.err_consent_required;
-        cErr.classList.remove("hidden");
-        return;
-      }
       const form = new FormData();
       form.append("file", lastBlob || selectedFile, "leaf.jpg");
       form.append("consent", "true");
@@ -412,6 +663,7 @@
         cErr.classList.remove("hidden");
         return;
       }
+      clearPendingDiagnosis();
       window.location.href = "/cases.html?id=" + data.id;
     });
   });

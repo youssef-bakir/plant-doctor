@@ -3,11 +3,32 @@
   function syncProfileUi() {
     const u = PD.state.user;
     if (!u) return;
+    const roleBadge = document.getElementById("profRoleBadge");
+    if (roleBadge) {
+      const rName = PD.state.strings["role_" + u.role] || u.role;
+      const engSt = u.role === "engineer" && u.engineer_status && u.engineer_status !== "none"
+        ? " — " + (PD.state.strings["engineer_status_" + u.engineer_status] || u.engineer_status)
+        : "";
+      roleBadge.textContent = rName + engSt;
+      roleBadge.classList.remove("hidden");
+    }
+    const msEl = document.getElementById("profMemberSince");
+    if (msEl && u.created_at) {
+      msEl.textContent = (PD.state.strings.profile_member_since || "Joined") + ": " + String(u.created_at).slice(0, 10);
+    }
     document.getElementById("profName").value = u.full_name || "";
     document.getElementById("profPhone").value = u.phone || "";
+    const govSel = document.getElementById("profGov");
+    if (govSel && window.PDWeather) {
+      PDWeather.fillGovSelect(govSel, u.governorate || "cairo");
+    }
+    const specField = document.getElementById("profSpecialtyField");
+    const specSel = document.getElementById("profSpecialty");
     const bioField = document.getElementById("profBioField");
     const ratingBox = document.getElementById("profRatingBox");
     if (u.role === "engineer") {
+      if (specField) specField.classList.remove("hidden");
+      if (specSel) specSel.value = u.specialty || "";
       bioField.classList.remove("hidden");
       document.getElementById("profBio").value = u.bio || "";
       ratingBox.classList.remove("hidden");
@@ -15,6 +36,7 @@
         ? (PD.state.strings.rating_summary_prefix + ": ★ " + u.avg_rating + " (" + u.rating_count + ")")
         : PD.state.strings.rating_none;
     } else {
+      if (specField) specField.classList.add("hidden");
       bioField.classList.add("hidden");
       ratingBox.classList.add("hidden");
     }
@@ -31,7 +53,7 @@
     }
   }
 
-  document.addEventListener("DOMContentLoaded", async () => {
+  PD.onReady(async () => {
     await PD.initCommon(syncProfileUi);
     if (!PD.state.user) return;
     syncProfileUi();
@@ -44,6 +66,7 @@
       const resp = await fetch("/api/auth/avatar", { method: "POST", headers: { "X-Requested-With": "fetch" }, body: form });
       if (resp.ok) {
         PD.state.user = (await resp.json()).user;
+        try { sessionStorage.setItem("pd_user_cache", JSON.stringify(PD.state.user)); } catch (e) {}
         syncProfileUi();
         PD.showToast(PD.state.strings.profile_saved);
       }
@@ -53,13 +76,16 @@
       const payload = {
         full_name: document.getElementById("profName").value,
         phone: document.getElementById("profPhone").value,
+        governorate: (document.getElementById("profGov") || {}).value || "",
       };
       if (PD.state.user && PD.state.user.role === "engineer") {
         payload.bio = document.getElementById("profBio").value;
+        payload.specialty = (document.getElementById("profSpecialty") || {}).value || "";
       }
       const resp = await PD.postJson("/api/auth/profile", payload);
       if (resp.ok) {
         PD.state.user = (await resp.json()).user;
+        try { sessionStorage.setItem("pd_user_cache", JSON.stringify(PD.state.user)); } catch (e) {}
         PD.showToast(PD.state.strings.profile_saved);
       }
     });

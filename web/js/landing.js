@@ -38,12 +38,15 @@
     const counts = getCropCounts();
 
     const unit = PD.state.strings.browse_diseases_unit || "diseases";
+    const metaLookup = (key) => cropsMeta[String(key || "").toLowerCase()] || {};
     const crops = Object.keys(counts)
       .filter((k) => {
-        const m = cropsMeta[k] || { type: "vegetables", season: "year_round" };
-        return (typeFilter === "all" || m.type === typeFilter) && (seasonFilter === "all" || m.season === seasonFilter);
+        const m = metaLookup(k);
+        const type = m.type || "vegetables";
+        const season = m.season || "year_round";
+        return (typeFilter === "all" || type === typeFilter) && (seasonFilter === "all" || season === seasonFilter);
       })
-      .sort((a, b) => (cropsMeta[a]?.[PD.state.lang] || a).localeCompare(cropsMeta[b]?.[PD.state.lang] || b, PD.state.lang));
+      .sort((a, b) => (metaLookup(a)[PD.state.lang] || a).localeCompare(metaLookup(b)[PD.state.lang] || b, PD.state.lang));
     if (!crops.length) {
       const empty = document.createElement("p");
       empty.className = "empty-state muted";
@@ -51,11 +54,16 @@
       grid.appendChild(empty);
     }
     crops.forEach((k) => {
-        const m = cropsMeta[k] || {};
-        const card = document.createElement("div");
+        const lk = String(k).toLowerCase();
+        const m = metaLookup(k);
+        const card = document.createElement("a");
+        card.href = "/weather.html";
         card.className = "crop-pill crop-card";
+        card.addEventListener("click", () => {
+          try { localStorage.setItem("pd_wx_crop", lk); } catch (e) {}
+        });
         const nm = document.createElement("strong");
-        nm.textContent = (m[PD.state.lang]) || k;
+        nm.textContent = m[PD.state.lang] || k;
         const detail = document.createElement("span");
         detail.className = "crop-detail muted";
         const type = PD.state.strings["type_" + (m.type || "vegetables")] || "";
@@ -75,7 +83,7 @@
     renderBrowsePlants();
   }
 
-  document.addEventListener("DOMContentLoaded", async () => {
+  PD.onReady(async () => {
     const [, metaRes] = await Promise.all([
       PD.initCommon(renderLanding),
       fetch("/static/crops_meta.json"),
