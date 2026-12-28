@@ -123,3 +123,23 @@ All `47` covered disease/pest classes carry `reviewed: false`, `"Informational o
 
 ## 6. Limitations & Conclusion
 Key limitations include: (1) `single_source` inflation risk on Cotton and Wheat (`85.58%` within-dataset test accuracy may drop on unseen farms); (2) domain shift on `test_external` (`71.00%` Top-1, `72.81%` pesticide precision, `86.64%` conformal coverage vs. `90%` target); (3) unverified local Egyptian APC product-brand registration for international extension active ingredients; and (4) a clean, origin-unclear soil dataset missing 9 staple Egyptian crops. Even with these honest bounds, Plant Doctor demonstrates that frozen foundation vision ensembles paired with wild-calibrated conformal gates and human-in-the-loop engineer review deliver reliable, transparent decision support.
+
+## Post-v1.4 Production & Feature Updates
+
+- **Cloud deployment & performance (`v1.5`):** Deployed on Hugging Face Spaces (Gradio SDK / ZeroGPU Free running FastAPI alongside a minimal `@spaces.GPU` hook) backed by Supabase PostgreSQL and Supabase Storage (`plant-doctor-uploads`), with local SQLite and `uploads/` fallback. Added `GZipMiddleware`, `Cache-Control` headers, iframe-safe `SameSite=None; Secure` cookies, a 25-minute GitHub Actions keep-alive ping, `sessionStorage` caching with a Vanilla JS soft navigation router, and diagnosis photo/result persistence across login redirects.
+- **Claim requests, unassign limit & notifications (`SCHEMA_VERSION = 7`):** Added `claim_requests` and `notifications` tables via safe non-destructive auto-migration on both SQLite and PostgreSQL. Approved engineers submit claim requests (`POST /api/consults/{id}/request-claim`, `409` on duplicate), and farmers atomically accept one (`POST /api/consults/{id}/accept-request/{req_id}`). Farmers may change an assigned engineer up to **2 times** per case (`POST /api/consults/{id}/unassign`, `409 SWITCH_LIMIT_REACHED` thereafter), notifying **both sides** on farmer unassign or engineer unclaim. Added a navbar notification bell (8s polling, immediate mark-read on open/click, click-outside/Escape closing), fixed navbar alignment, a polished pending/rejected engineer status card, and a deduplicated icon-composer chat UI.
+- **Engineer specialty, governorate & dynamic weather/irrigation advisor:** Added `specialty` (6 agricultural fields) and `governorate` (all 27 Egyptian governorates) on `users`, editable in `profile.html` and shown on farmer request cards and assigned engineer boxes. Added a dedicated `/weather.html` advisor page (plus compact widgets on `/diagnose.html` and `/soil.html`) backed by `GET /api/weather` (Open-Meteo proxy with 15-minute cache, GPS or governorate coordinates) and `GET /api/weather/crops` reading dynamic rule-based thresholds from `app/weather_rules.json` for all **38 unique supported crops** (plus `general` = 39 entries) and 3 soil types (`loamy`, `sandy`, `clay`). Outputs include live spraying status, best 24-hour spraying and irrigation windows, 12-hour and 5-day forecasts, tailored agronomy tips, and a collapsible rules panel displaying the exact thresholds applied (approximate, not site-calibrated).
+
+| Group | Example crops | Ideal temp (°C) | Max spray temp (°C) | Max spray wind (km/h) | Fungal humidity alert | Water need |
+|---|---|---:|---:|---:|---:|---|
+| Leafy | Lettuce, cabbage, broccoli, cauliflower, celery, basil | 10–24 | 27 | 12 | ≥ 72% | High |
+| Fruiting veg | Tomato, pepper, eggplant, cucumber, squash | 16–32 | 30 | 13 | ≥ 72% (Tomato 70%) | Medium |
+| Tubers / roots | Potato, garlic, ginger | 12–28 | 29 | 13 | ≥ 70% (Potato 68%) | Medium |
+| Cereals / field | Wheat, maize, cotton | 10–32 (Wheat from 8) | 32 | 14–15 | ≥ 78% | Medium |
+| High water | Rice, banana | 18–36 | 32 | 14 | ≥ 78% | High |
+| Legumes | Bean, chickpea, lentil, soybean | 14–30 | 30 | 14 | ≥ 74% | Low |
+| Fruit trees | Apple, grape, mango, citrus, pomegranate, peach, plum, cherry | 12–34 | 31 | 14 | ≥ 75% | Medium (Pomegranate Low) |
+| Berries | Strawberry, blueberry, raspberry | 12–26 | 28 | 12 | ≥ 70% | High |
+| Melons | Watermelon, muskmelon | 20–36 | 32 | 14 | ≥ 72% | Medium |
+
+Global defaults in `app/weather_rules.json`: avoid spraying when rain ≥ `0.5 mm`, rain probability ≥ `25%`, or temperature `< 12 °C`; delay irrigation when rain ≥ `1.0 mm` or rain probability ≥ `50%`; preferred irrigation hours `05:00–09:00` or `17:00–21:00`; frost alert when temperature ≤ `5 °C` on frost-sensitive crops.
