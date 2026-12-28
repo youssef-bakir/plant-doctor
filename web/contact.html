@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thimar — Contact</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg?v=74">
+  <link rel="stylesheet" href="/static/css/fonts.css?v=74">
+  <link rel="stylesheet" href="/static/css/tokens.css?v=74">
+  <link rel="stylesheet" href="/static/css/components.css?v=74">
+  <link rel="stylesheet" href="/static/css/pages.css?v=74">
+</head>
+<body>
+  <header class="topbar" id="siteHeader">
+    <div class="topbar-inner">
+      <a href="/" class="brand" id="brandHome" data-i18n-aria-label="app_title">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="thBrandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0f4733"/>
+              <stop offset="100%" stop-color="#22855e"/>
+            </linearGradient>
+          </defs>
+          <rect width="36" height="36" rx="10" fill="url(#thBrandGrad)"/>
+          <path d="M18 28.5c-5.8-1.8-9.5-6.6-9.5-12.3 3.7.4 7.3 2.5 9.5 6.1 2.2-3.6 5.8-5.7 9.5-6.1 0 5.7-3.7 10.5-9.5 12.3Z" fill="#f7faf8"/>
+          <path d="M18 21.8c-1.8-2.8-2.4-6 0-10.2 2.4 4.2 1.8 7.4 0 10.2Z" fill="#e5ab2d"/>
+          <circle cx="18" cy="8.2" r="2.2" fill="#f5c654"/>
+        </svg>
+        <span data-i18n="app_title">ثمار</span>
+      </a>
+      <button type="button" id="navBurger" class="nav-toggle" aria-expanded="false" aria-controls="navDrawer" aria-label="القائمة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div id="navDrawer" class="nav-drawer">
+        <nav id="navLinks" class="nav-links" aria-label="التنقل الرئيسي"></nav>
+        <div id="navActions" class="nav-actions"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="card contact-hero-card">
+        <h1 data-i18n="contact_title"></h1>
+        <p class="muted" data-i18n="contact_dev_credit"></p>
+        <div class="contact-direct-row">
+          <a href="mailto:youssebakir19@gmail.com" class="contact-email-pill">
+            <bdi dir="ltr">youssebakir19@gmail.com</bdi>
+          </a>
+          <div class="contact-direct-btns">
+            <button type="button" id="copyEmailBtn" class="btn btn-secondary" data-i18n="contact_copy_email"></button>
+            <a href="mailto:youssebakir19@gmail.com" class="btn btn-primary" data-i18n="contact_open_mail"></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-block-start:1rem">
+        <h2 data-i18n="contact_form_title"></h2>
+        <p class="muted" data-i18n="contact_form_desc"></p>
+        <form id="contactForm" class="contact-form-grid" novalidate>
+          <label class="form-field">
+            <span data-i18n="contact_name_label"></span>
+            <input type="text" id="contactName" maxlength="100" required>
+          </label>
+          <label class="form-field">
+            <span data-i18n="contact_email_label"></span>
+            <input type="email" id="contactEmail" dir="ltr" maxlength="160" required>
+          </label>
+          <label class="form-field contact-span-2">
+            <span data-i18n="contact_subject_label"></span>
+            <input type="text" id="contactSubject" maxlength="160">
+          </label>
+          <label class="form-field contact-span-2">
+            <span data-i18n="contact_message_label"></span>
+            <textarea id="contactMessage" rows="5" maxlength="3000" required></textarea>
+          </label>
+          <div class="contact-form-actions contact-span-2">
+            <button type="submit" id="contactSubmitBtn" class="btn btn-primary" data-i18n="contact_send_btn"></button>
+            <a id="contactMailtoFallback" href="mailto:youssebakir19@gmail.com" class="btn btn-secondary" data-i18n="contact_send_mailto"></a>
+          </div>
+        </form>
+        <p id="contactStatus" class="contact-status hidden" role="status"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong data-i18n="footer_credits"></strong></div>
+    </div>
+  </footer>
+
+  <script src="/static/js/common.js?v=74"></script>
+  <script src="/static/js/contact.js?v=74"></script>
+</body>
+</html>

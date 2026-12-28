@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thimar — Agricultural Jobs</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg?v=74">
+  <link rel="stylesheet" href="/static/css/fonts.css?v=74">
+  <link rel="stylesheet" href="/static/css/tokens.css?v=74">
+  <link rel="stylesheet" href="/static/css/components.css?v=74">
+  <link rel="stylesheet" href="/static/css/pages.css?v=74">
+</head>
+<body>
+  <header class="topbar" id="siteHeader">
+    <div class="topbar-inner">
+      <a href="/" class="brand" id="brandHome" data-i18n-aria-label="app_title">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="thBrandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0f4733"/>
+              <stop offset="100%" stop-color="#22855e"/>
+            </linearGradient>
+          </defs>
+          <rect width="36" height="36" rx="10" fill="url(#thBrandGrad)"/>
+          <path d="M18 28.5c-5.8-1.8-9.5-6.6-9.5-12.3 3.7.4 7.3 2.5 9.5 6.1 2.2-3.6 5.8-5.7 9.5-6.1 0 5.7-3.7 10.5-9.5 12.3Z" fill="#f7faf8"/>
+          <path d="M18 21.8c-1.8-2.8-2.4-6 0-10.2 2.4 4.2 1.8 7.4 0 10.2Z" fill="#e5ab2d"/>
+          <circle cx="18" cy="8.2" r="2.2" fill="#f5c654"/>
+        </svg>
+        <span data-i18n="app_title">ثمار</span>
+      </a>
+      <button type="button" id="navBurger" class="nav-toggle" aria-expanded="false" aria-controls="navDrawer" aria-label="القائمة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div id="navDrawer" class="nav-drawer">
+        <nav id="navLinks" class="nav-links" aria-label="التنقل الرئيسي"></nav>
+        <div id="navActions" class="nav-actions"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="card">
+        <div class="weather-head">
+          <div>
+            <h1 data-i18n="jobs_title" style="margin:0"></h1>
+            <p class="muted" data-i18n="jobs_sub" style="margin:0.25rem 0 0"></p>
+            <div class="hub-stats-row"><span id="jobsCountBadge" class="badge badge-accent"></span></div>
+          </div>
+          <button type="button" id="toggleJobFormBtn" class="btn btn-primary page-cta-full" data-i18n="jobs_post_btn"></button>
+        </div>
+
+        <form id="jobFormCard" class="request-box hidden" style="margin-block-start:1rem" novalidate>
+          <div class="grid-2">
+            <div class="form-field"><label for="jbTitle"><span data-i18n="jobs_field_title"></span><span class="req-mark">*</span></label><input type="text" id="jbTitle"></div>
+            <div class="form-field"><label for="jbGov" data-i18n="profile_governorate"></label><select id="jbGov"></select></div>
+            <div class="form-field"><label for="jbType" data-i18n="jobs_field_type"></label>
+              <select id="jbType">
+                <option value="engineer" data-i18n="jt_engineer"></option>
+                <option value="supervisor" data-i18n="jt_supervisor"></option>
+                <option value="technician" data-i18n="jt_technician"></option>
+                <option value="sales" data-i18n="jt_sales"></option>
+                <option value="livestock" data-i18n="jt_livestock"></option>
+                <option value="harvest" data-i18n="jt_harvest"></option>
+                <option value="planting" data-i18n="jt_planting"></option>
+                <option value="spraying" data-i18n="jt_spraying"></option>
+                <option value="irrigation" data-i18n="jt_irrigation"></option>
+                <option value="general" data-i18n="jt_general"></option>
+              </select>
+            </div>
+            <div class="form-field"><label for="jbWorkers" data-i18n="jobs_field_workers"></label><input type="number" id="jbWorkers" min="1" max="500" value="5"></div>
+            <div class="form-field"><label for="jbWage" data-i18n="jobs_field_wage"></label><input type="text" id="jbWage"></div>
+            <div class="form-field"><label for="jbPhone"><span data-i18n="contact_phone_required"></span><span class="req-mark">*</span></label><input type="tel" id="jbPhone" dir="ltr" placeholder="010xxxxxxxx"></div>
+          </div>
+          <div class="form-field"><label for="jbNotes" data-i18n="jobs_field_notes_opt"></label><textarea id="jbNotes" rows="2"></textarea></div>
+          <div><button type="button" id="jbSaveBtn" class="btn btn-primary" data-i18n="jobs_publish"></button></div>
+          <p id="jbErr" class="alert alert-danger hidden"></p>
+        </form>
+
+        <div class="grid-3" style="margin-block-start:1rem">
+          <div class="form-field"><label for="jbSearch" data-i18n="hub_search_label"></label><input type="search" id="jbSearch" data-i18n-placeholder="jobs_search_ph"></div>
+          <div class="form-field"><label for="jbFilterGov" data-i18n="profile_governorate"></label><select id="jbFilterGov"></select></div>
+          <div class="form-field"><label for="jbFilterType" data-i18n="jobs_field_type"></label>
+            <select id="jbFilterType">
+              <option value="" data-i18n="filter_all"></option>
+              <option value="engineer" data-i18n="jt_engineer"></option>
+              <option value="supervisor" data-i18n="jt_supervisor"></option>
+              <option value="technician" data-i18n="jt_technician"></option>
+              <option value="sales" data-i18n="jt_sales"></option>
+              <option value="livestock" data-i18n="jt_livestock"></option>
+              <option value="harvest" data-i18n="jt_harvest"></option>
+              <option value="planting" data-i18n="jt_planting"></option>
+              <option value="spraying" data-i18n="jt_spraying"></option>
+              <option value="irrigation" data-i18n="jt_irrigation"></option>
+              <option value="general" data-i18n="jt_general"></option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-block-start:1rem">
+        <p id="jobsEmpty" class="muted hidden" data-i18n="jobs_empty"></p>
+        <div id="jobsList" class="grid-2"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong data-i18n="footer_credits"></strong></div>
+    </div>
+  </footer>
+
+  <script src="/static/js/common.js?v=74"></script>
+  <script src="/static/js/weather-widget.js?v=74"></script>
+  <script src="/static/js/jobs.js?v=74"></script>
+</body>
+</html>
