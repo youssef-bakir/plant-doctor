@@ -1,0 +1,13 @@
+.venv/
+.git/
+.pytest_cache/
+__pycache__/
+**/__pycache__/
+data/
+uploads/
+notebooks/
+docs/screens/
+demo_raw.mp4
+*.docx
+*.log
+.secret_key
