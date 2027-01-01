@@ -476,7 +476,13 @@ class _DiagnoseScreenState extends State<DiagnoseScreen> {
                       const Text('نسبة التطابق', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                       Text(
                         '${(conf * 100).round()}%',
-                        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: ThimarTheme.emerald),
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFF7BE0B5)
+                              : ThimarTheme.emerald,
+                        ),
                       ),
                     ],
                   ),
@@ -486,7 +492,9 @@ class _DiagnoseScreenState extends State<DiagnoseScreen> {
                     child: LinearProgressIndicator(
                       value: conf,
                       minHeight: 8,
-                      backgroundColor: ThimarTheme.emeraldSoft,
+                      backgroundColor: Theme.of(context).brightness == Brightness.dark
+                          ? ThimarTheme.borderDark
+                          : ThimarTheme.emeraldSoft,
                       valueColor: const AlwaysStoppedAnimation<Color>(ThimarTheme.emeraldBright),
                     ),
                   ),

@@ -46,7 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (results.length > 4) {
           final nd = results[4] as Map<String, dynamic>;
           _notifs = (nd['notifications'] as List<dynamic>?) ?? [];
-          _unread = (nd['unread'] as num?)?.toInt() ?? 0;
+          _unread = (nd['unread_count'] as num?)?.toInt() ?? 0;
         } else {
           _notifs = [];
           _unread = 0;
@@ -56,6 +56,23 @@ class _HomeScreenState extends State<HomeScreen> {
       // Keep graceful defaults when offline.
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  String _notifTitleAr(String raw) {
+    switch (raw) {
+      case 'notif_new_msg':
+        return 'رسالة جديدة في استشارة';
+      case 'notif_consult_claimed':
+        return 'استلم مهندس زراعي استشارتك';
+      case 'notif_consult_closed':
+        return 'تم الرد النهائي على استشارتك';
+      case 'notif_claim_request':
+        return 'طلب مراجعة من مهندس زراعي';
+      case 'notif_engineer_approved':
+        return 'تم اعتماد حسابك كمهندس زراعي';
+      default:
+        return raw;
     }
   }
 
@@ -124,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         title: Text(
-                          (n['title'] ?? n['message'] ?? 'تنبيه').toString(),
+                          _notifTitleAr((n['title'] ?? n['message'] ?? 'تنبيه').toString()),
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: isRead ? FontWeight.w600 : FontWeight.w800,
@@ -278,11 +295,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         flex: 2,
                         child: OutlinedButton.icon(
                           onPressed: () => widget.onNavigate(2),
-                          icon: const Icon(Icons.smart_toy_outlined, size: 19),
-                          label: const Text('اسأل ثمار'),
+                          icon: const Icon(Icons.smart_toy_outlined, size: 19, color: Colors.white),
+                          label: const Text('اسأل ثمار', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                           style: OutlinedButton.styleFrom(
+                            backgroundColor: Colors.white.withValues(alpha: 0.12),
                             foregroundColor: Colors.white,
-                            side: BorderSide(color: Colors.white.withValues(alpha: 0.45)),
+                            side: BorderSide(color: Colors.white.withValues(alpha: 0.6)),
                             minimumSize: const Size(0, 48),
                           ),
                         ),

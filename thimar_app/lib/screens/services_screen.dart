@@ -12,27 +12,109 @@ class ServicesScreen extends StatefulWidget {
 }
 
 class _ServicesScreenState extends State<ServicesScreen> {
-  static const List<String> _govs = [
-    'القاهرة',
-    'الجيزة',
-    'البحيرة',
-    'الغربية',
-    'الدقهلية',
-    'الشرقية',
-    'المنوفية',
-    'القليوبية',
-    'كفر الشيخ',
-    'الإسكندرية',
-    'الإسماعيلية',
-    'الفيوم',
-    'بني سويف',
-    'المنيا',
-    'أسيوط',
-    'سوهاج',
-    'قنا',
-    'الأقصر',
-    'أسوان',
+  // Exact English keys required by app/main.py EGYPT_GOV_COORDS
+  static const List<Map<String, String>> _govs = [
+    {'key': 'beheira', 'ar': 'البحيرة'},
+    {'key': 'cairo', 'ar': 'القاهرة'},
+    {'key': 'giza', 'ar': 'الجيزة'},
+    {'key': 'alexandria', 'ar': 'الإسكندرية'},
+    {'key': 'dakahlia', 'ar': 'الدقهلية'},
+    {'key': 'sharqia', 'ar': 'الشرقية'},
+    {'key': 'gharbia', 'ar': 'الغربية'},
+    {'key': 'menoufia', 'ar': 'المنوفية'},
+    {'key': 'qalyubia', 'ar': 'القليوبية'},
+    {'key': 'kafr_el_sheikh', 'ar': 'كفر الشيخ'},
+    {'key': 'damietta', 'ar': 'دمياط'},
+    {'key': 'ismailia', 'ar': 'الإسماعيلية'},
+    {'key': 'suez', 'ar': 'السويس'},
+    {'key': 'port_said', 'ar': 'بورسعيد'},
+    {'key': 'fayoum', 'ar': 'الفيوم'},
+    {'key': 'beni_suef', 'ar': 'بني سويف'},
+    {'key': 'minya', 'ar': 'المنيا'},
+    {'key': 'assiut', 'ar': 'أسيوط'},
+    {'key': 'sohag', 'ar': 'سوهاج'},
+    {'key': 'qena', 'ar': 'قنا'},
+    {'key': 'luxor', 'ar': 'الأقصر'},
+    {'key': 'aswan', 'ar': 'أسوان'},
+    {'key': 'red_sea', 'ar': 'البحر الأحمر'},
+    {'key': 'new_valley', 'ar': 'الوادي الجديد'},
+    {'key': 'matrouh', 'ar': 'مطروح'},
+    {'key': 'north_sinai', 'ar': 'شمال سيناء'},
+    {'key': 'south_sinai', 'ar': 'جنوب سيناء'},
   ];
+
+  static const List<Map<String, String>> _weatherCrops = [
+    {'key': 'general', 'ar': 'محصول عام'},
+    {'key': 'tomato', 'ar': 'طماطم'},
+    {'key': 'potato', 'ar': 'بطاطس'},
+    {'key': 'wheat', 'ar': 'قمح'},
+    {'key': 'cotton', 'ar': 'قطن'},
+    {'key': 'maize', 'ar': 'ذرة'},
+    {'key': 'grape', 'ar': 'عنب'},
+    {'key': 'citrus', 'ar': 'موالح'},
+  ];
+
+  static const List<Map<String, String>> _weatherSoils = [
+    {'key': 'loamy', 'ar': 'صفراء/طمية'},
+    {'key': 'sandy', 'ar': 'رملية'},
+    {'key': 'clay', 'ar': 'طينية'},
+  ];
+
+  static const Map<String, String> _soilCropAr = {
+    'rice': 'أرز',
+    'maize': 'ذرة شامية',
+    'chickpea': 'حمص',
+    'kidneybeans': 'فاصوليا حمراء',
+    'pigeonpeas': 'لوبيا/بسلة هندية',
+    'mothbeans': 'لوبيا علفية',
+    'mungbean': 'فول مونج',
+    'blackgram': 'عدس أسود',
+    'lentil': 'عدس',
+    'pomegranate': 'رمان',
+    'banana': 'موز',
+    'mango': 'مانجو',
+    'grapes': 'عنب',
+    'watermelon': 'بطيخ',
+    'muskmelon': 'شمام/كانتالوب',
+    'apple': 'تفاح',
+    'orange': 'برتقال/موالح',
+    'papaya': 'بابايا',
+    'coconut': 'جوز هند',
+    'cotton': 'قطن',
+    'jute': 'جوت/تيل',
+    'coffee': 'بن',
+  };
+
+  static const Map<String, String> _featureAr = {
+    'N': 'النيتروجين (N)',
+    'P': 'الفوسفور (P)',
+    'K': 'البوتاسيوم (K)',
+    'temperature': 'الحرارة',
+    'humidity': 'الرطوبة',
+    'ph': 'الحموضة (pH)',
+    'rainfall': 'الأمطار/المياه',
+  };
+
+  static const Map<String, String> _weatherTipAr = {
+    'tip_rain_wash': 'احتمال أمطار مرتفع — تجنّب الرش الآن حتى لا يُغسل المبيد.',
+    'tip_wind_drift': 'الرياح نشطة — أجّل الرش لتفادي انجراف الرذاذ.',
+    'tip_fungal_risk': 'الرطوبة عالية — راقب ظهور الفطريات والندوة على الأوراق.',
+    'tip_heat_stress': 'الحرارة مرتفعة — اروِ في الصباح الباكر أو المساء لتقليل الإجهاد الحراري.',
+    'tip_frost_risk': 'خطر صقيع — احمِ المحاصيل الحساسة والشتلات ليلاً.',
+    'tip_cool_crop': 'الطقس بارد نسبياً على هذا المحصول — تابع النمو بعناية.',
+    'tip_water_high': 'هذا المحصول يحتاج رطوبة تربة منتظمة وعالية نسبياً.',
+    'tip_water_low': 'هذا المحصول يفضّل الري المعتدل وتفادي التغريق.',
+    'tip_soil_sandy': 'التربة الرملية تحتاج رياً متقارباً بكميات أصغر وتسميداً مقسماً.',
+    'tip_soil_clay': 'التربة الطينية تحتفظ بالماء — تجنّب الري الزائد حتى لا تختنق الجذور.',
+    'tip_soil_loamy': 'التربة الصفراء متوازنة الصرف والتهوية وممتازة لأغلب المحاصيل.',
+    'tip_crop_tomato': 'للطماطم: تجنّب بلل الأوراق ليلاً لتقليل خطر الندوة.',
+    'tip_crop_potato': 'للبطاطس: راقب الندوة المتأخرة مع انخفاض الحرارة وارتفاع الرطوبة.',
+    'tip_crop_wheat': 'للقمح: احرص على انتظام الري في مرحلتي المحاياه وطرد السنابل.',
+    'tip_crop_cotton': 'للقطن: راقب الآفات الثاقبة الماصة مع تغير درجات الحرارة.',
+    'tip_crop_maize': 'للذرة: الري المنتظم عند التزهير أساسي لامتلاء الكيزان.',
+    'tip_crop_grape': 'للعنب: التهوية الجيدة داخل العريشة تقلل البياض الدقيقي والزغبي.',
+    'tip_crop_citrus': 'للموالح: تجنّب الرش وقت الظهيرة الحارة لحماية الأوراق والثمار.',
+  };
 
   static const List<Map<String, String>> _calendarData = [
     {'season': 'الشتوي', 'crop': 'القمح', 'plant': 'نوفمبر – ديسمبر', 'harvest': 'أبريل – مايو', 'tip': 'الري عند الحرث والمحاياه وطرد السنابل'},
@@ -53,7 +135,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
   List<dynamic> _jobs = [];
   List<dynamic> _market = [];
   Map<String, dynamic>? _weather;
-  String _selectedGov = 'البحيرة';
+  String? _weatherError;
+  String _selectedGovKey = 'beheira';
+  String _selectedCropKey = 'general';
+  String _selectedSoilKey = 'loamy';
   String _supplyCat = 'all';
   String _supplyQuery = '';
   String _diseaseQuery = '';
@@ -64,14 +149,15 @@ class _ServicesScreenState extends State<ServicesScreen> {
   final TextEditingController _diseaseCtrl = TextEditingController();
 
   // Soil advisor state
-  double _n = 70;
-  double _p = 45;
-  double _k = 45;
-  double _temp = 26;
-  double _hum = 62;
-  double _ph = 6.8;
-  double _rain = 120;
+  double _n = 90;
+  double _p = 42;
+  double _k = 43;
+  double _temp = 24;
+  double _hum = 75;
+  double _ph = 6.5;
+  double _rain = 180;
   bool _soilBusy = false;
+  String? _soilError;
   Map<String, dynamic>? _soilResult;
 
   final List<Map<String, dynamic>> _sections = const [
@@ -89,7 +175,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     super.initState();
     _section = widget.initialSection.clamp(0, _sections.length - 1);
     _loadAll();
-    _loadWeather(_selectedGov);
+    _loadWeather();
   }
 
   @override
@@ -127,22 +213,37 @@ class _ServicesScreenState extends State<ServicesScreen> {
     }
   }
 
-  Future<void> _loadWeather(String gov) async {
-    setState(() => _loadingWeather = true);
+  Future<void> _loadWeather() async {
+    setState(() {
+      _loadingWeather = true;
+      _weatherError = null;
+    });
     try {
-      final w = await ThimarApi.instance.getWeather(gov);
+      final w = await ThimarApi.instance.getWeather(
+        _selectedGovKey,
+        crop: _selectedCropKey,
+        soil: _selectedSoilKey,
+      );
       if (!mounted) return;
       setState(() {
         _weather = w;
         _loadingWeather = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _loadingWeather = false);
+      if (!mounted) return;
+      setState(() {
+        _weather = null;
+        _weatherError = 'تعذر تحميل بيانات الطقس الآن. تأكد من الإنترنت وجرب التحديث.';
+        _loadingWeather = false;
+      });
     }
   }
 
   Future<void> _runSoil() async {
-    setState(() => _soilBusy = true);
+    setState(() {
+      _soilBusy = true;
+      _soilError = null;
+    });
     try {
       final res = await ThimarApi.instance.recommendSoil(
         n: _n,
@@ -156,13 +257,43 @@ class _ServicesScreenState extends State<ServicesScreen> {
       if (!mounted) return;
       setState(() => _soilResult = res);
     } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذر تحليل بيانات التربة حالياً، حاول مرة أخرى.')),
-        );
-      }
+      if (!mounted) return;
+      setState(() => _soilError = 'تعذر تحليل بيانات التربة الآن. تأكد من اتصال الإنترنت وحاول مرة أخرى.');
     } finally {
       if (mounted) setState(() => _soilBusy = false);
+    }
+  }
+
+  String _govNameAr(String key) {
+    for (final g in _govs) {
+      if (g['key'] == key) return g['ar']!;
+    }
+    return key;
+  }
+
+  String _sprayStatusText(String code) {
+    switch (code) {
+      case 'spray_ok':
+        return 'الطقس مناسب للرش الآن';
+      case 'spray_avoid_rain':
+        return 'تجنّب الرش — توجد أمطار';
+      case 'spray_avoid_wind':
+        return 'تجنّب الرش — الرياح مرتفعة';
+      case 'spray_avoid_heat':
+        return 'تجنّب الرش — الحرارة عالية';
+      default:
+        return 'راجع حالة الرياح والحرارة قبل الرش';
+    }
+  }
+
+  String _irrigationStatusText(String code) {
+    switch (code) {
+      case 'irrigate_delay_rain':
+        return 'أجّل الري بسبب الأمطار';
+      case 'irrigate_evening':
+        return 'يفضّل الري مساءً لتفادي البخر';
+      default:
+        return 'الري طبيعي (صباحاً مبكراً أو مساءً)';
     }
   }
 
@@ -177,6 +308,12 @@ class _ServicesScreenState extends State<ServicesScreen> {
     final uri = Uri(scheme: 'tel', path: phone);
     if (await canLaunchUrl(uri)) await launchUrl(uri);
   }
+
+  Color _muted(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? ThimarTheme.mutedDark : ThimarTheme.mutedLight;
+
+  Color _ink(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? ThimarTheme.inkDark : ThimarTheme.inkLight;
 
   @override
   Widget build(BuildContext context) {
@@ -196,23 +333,44 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   final active = _section == i;
                   return Padding(
                     padding: const EdgeInsets.only(left: 8),
-                    child: ChoiceChip(
-                      avatar: Icon(
-                        _sections[i]['icon'] as IconData,
-                        size: 16,
-                        color: active ? Colors.white : ThimarTheme.emerald,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => setState(() => _section = i),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: active
+                              ? ThimarTheme.emerald
+                              : (isDark ? ThimarTheme.surfaceDarkElevated : ThimarTheme.bgLight),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: active
+                                ? ThimarTheme.emerald
+                                : (isDark ? ThimarTheme.borderDark : ThimarTheme.borderLight),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              _sections[i]['icon'] as IconData,
+                              size: 16,
+                              color: active
+                                  ? Colors.white
+                                  : (isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              _sections[i]['label'] as String,
+                              style: TextStyle(
+                                color: active ? Colors.white : _ink(context),
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      label: Text(_sections[i]['label'] as String),
-                      selected: active,
-                      selectedColor: ThimarTheme.emerald,
-                      backgroundColor: isDark ? const Color(0xFF172720) : ThimarTheme.bgLight,
-                      side: BorderSide(color: active ? ThimarTheme.emerald : (isDark ? ThimarTheme.borderDark : ThimarTheme.borderLight)),
-                      labelStyle: TextStyle(
-                        color: active ? Colors.white : null,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12.5,
-                      ),
-                      onSelected: (_) => setState(() => _section = i),
                     ),
                   );
                 }),
@@ -240,6 +398,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
   }
 
   Widget _buildSuppliesTab() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final q = _supplyQuery.trim().toLowerCase();
     final items = _supplies.where((item) {
       final m = item as Map<String, dynamic>;
@@ -260,9 +419,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
     }
 
     Color catColor(String c) {
-      if (c == 'seed') return ThimarTheme.emeraldBright;
-      if (c == 'fertilizer') return ThimarTheme.gold;
-      if (c == 'outlet') return ThimarTheme.info;
+      if (c == 'seed') return isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emeraldBright;
+      if (c == 'fertilizer') return isDark ? ThimarTheme.goldLight : ThimarTheme.gold;
+      if (c == 'outlet') return isDark ? const Color(0xFF7EC5F0) : ThimarTheme.info;
       return ThimarTheme.emerald;
     }
 
@@ -292,19 +451,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
           ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             child: Row(
               children: ['all', 'seed', 'fertilizer', 'outlet'].map((cat) {
                 final selected = _supplyCat == cat;
                 return Padding(
                   padding: const EdgeInsets.only(left: 8),
-                  child: ChoiceChip(
-                    label: Text(catLabel(cat)),
-                    selected: selected,
-                    selectedColor: ThimarTheme.emeraldSoft,
-                    labelStyle: TextStyle(color: selected ? ThimarTheme.emerald : null, fontWeight: FontWeight.w700),
-                    onSelected: (_) => setState(() => _supplyCat = cat),
-                  ),
+                  child: _filterChip(catLabel(cat), selected, () => setState(() => _supplyCat = cat)),
                 );
               }).toList(),
             ),
@@ -335,7 +488,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                       _pill(catLabel(cat), catColor(cat)),
                                       if ((m['governorate'] ?? '').toString().isNotEmpty) ...[
                                         const SizedBox(width: 8),
-                                        Text(m['governorate'].toString(), style: const TextStyle(fontSize: 12.5, color: ThimarTheme.mutedLight)),
+                                        Text(
+                                          m['governorate'].toString(),
+                                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _muted(context)),
+                                        ),
                                       ],
                                     ],
                                   ),
@@ -343,14 +499,20 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                   Text((m['name'] ?? '').toString(), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
                                   if ((m['price_info'] ?? '').toString().isNotEmpty) ...[
                                     const SizedBox(height: 4),
-                                    Text(m['price_info'].toString(), style: const TextStyle(color: ThimarTheme.emeraldBright, fontWeight: FontWeight.w700)),
+                                    Text(
+                                      m['price_info'].toString(),
+                                      style: TextStyle(
+                                        color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emeraldBright,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
                                   ],
                                   if (loc.isNotEmpty) ...[
                                     const SizedBox(height: 6),
                                     Row(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        const Icon(Icons.location_on_outlined, size: 17, color: ThimarTheme.emerald),
+                                        Icon(Icons.location_on_outlined, size: 17, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
                                         const SizedBox(width: 4),
                                         Expanded(child: Text(loc, style: const TextStyle(fontSize: 13))),
                                       ],
@@ -358,7 +520,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                   ],
                                   if (notes.isNotEmpty) ...[
                                     const SizedBox(height: 5),
-                                    Text(notes, style: const TextStyle(fontSize: 12.5, color: ThimarTheme.mutedLight)),
+                                    Text(notes, style: TextStyle(fontSize: 12.5, color: _muted(context))),
                                   ],
                                   if (phone != null) ...[
                                     const SizedBox(height: 10),
@@ -366,7 +528,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                       onPressed: () => _call(phone),
                                       icon: const Icon(Icons.call, size: 18),
                                       label: Text('اتصال مباشر: $phone'),
-                                      style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 42)),
+                                      style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 44)),
                                     ),
                                   ],
                                 ],
@@ -382,9 +544,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
   }
 
   Widget _buildSoilTab() {
-    final recs = (_soilResult?['recommendations'] as List<dynamic>?) ??
-        (_soilResult?['top_crops'] as List<dynamic>?) ??
-        [];
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Exact key returned by app/soil.py: "top3"
+    final recs = (_soilResult?['top3'] as List<dynamic>?) ?? [];
+
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
@@ -394,17 +557,57 @@ class _ServicesScreenState extends State<ServicesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.science_outlined, color: ThimarTheme.emerald),
-                    SizedBox(width: 8),
-                    Text('تحليل خصائص التربة والمناخ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                    Icon(Icons.science_outlined, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
+                    const SizedBox(width: 8),
+                    const Text('تحليل خصائص التربة والمناخ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                   ],
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'حرّك المؤشرات حسب نتيجة تحليل تربتك واحصل على أنسب المحاصيل المقترحة.',
-                  style: TextStyle(fontSize: 12.5, color: ThimarTheme.mutedLight),
+                Text(
+                  'اضبط المؤشرات أو اختر نموذجاً جاهزاً ثم اضغط اقتراح أنسب المحاصيل.',
+                  style: TextStyle(fontSize: 12.5, color: _muted(context)),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _filterChip('تربة الدلتا (طينية)', false, () {
+                      setState(() {
+                        _n = 90;
+                        _p = 45;
+                        _k = 40;
+                        _ph = 6.8;
+                        _temp = 24;
+                        _hum = 75;
+                        _rain = 180;
+                      });
+                    }),
+                    _filterChip('أرض صحراوية (رملية)', false, () {
+                      setState(() {
+                        _n = 35;
+                        _p = 25;
+                        _k = 30;
+                        _ph = 7.4;
+                        _temp = 30;
+                        _hum = 45;
+                        _rain = 60;
+                      });
+                    }),
+                    _filterChip('مناخ بارد (شتوي)', false, () {
+                      setState(() {
+                        _n = 60;
+                        _p = 55;
+                        _k = 45;
+                        _ph = 6.5;
+                        _temp = 17;
+                        _hum = 65;
+                        _rain = 95;
+                      });
+                    }),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 _slider('النيتروجين (N)', _n, 0, 140, (v) => setState(() => _n = v)),
@@ -420,32 +623,97 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   icon: _soilBusy
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.grass_rounded),
-                  label: Text(_soilBusy ? 'جاري التحليل...' : 'اقترح أنسب المحاصيل'),
+                  label: Text(_soilBusy ? 'جاري التحليل...' : 'اقترح أنسب 3 محاصيل'),
                   style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 48)),
                 ),
               ],
             ),
           ),
         ),
+        if (_soilError != null) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF3E1813) : ThimarTheme.dangerSoft,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: ThimarTheme.danger.withValues(alpha: 0.4)),
+            ),
+            child: Text(
+              _soilError!,
+              style: TextStyle(color: isDark ? const Color(0xFFFFB2A8) : ThimarTheme.danger, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
         if (recs.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          const Text('أفضل المحاصيل المناسبة لتربتك', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          ...recs.take(5).map((r) {
-            final m = r as Map<String, dynamic>;
-            final name = (m['crop_ar'] ?? m['name_ar'] ?? m['crop'] ?? '').toString();
-            final prob = ((m['probability'] ?? m['confidence'] ?? m['score'] ?? 0) as num).toDouble();
-            final pct = prob <= 1.0 ? (prob * 100).round() : prob.round();
+          const SizedBox(height: 16),
+          const Text('أفضل 3 محاصيل مناسبة لبياناتك', style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          ...recs.asMap().entries.map((entry) {
+            final idx = entry.key;
+            final m = entry.value as Map<String, dynamic>;
+            final rawCrop = (m['crop'] ?? '').toString().toLowerCase();
+            final name = _soilCropAr[rawCrop] ?? rawCrop;
+            final prob = ((m['probability'] as num?)?.toDouble() ?? 0).clamp(0.0, 1.0);
+            final checks = (m['checks'] as List<dynamic>?) ?? [];
             return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 12),
               child: Card(
-                child: ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: ThimarTheme.emeraldSoft,
-                    child: Icon(Icons.eco_rounded, color: ThimarTheme.emerald),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 19,
+                            backgroundColor: idx == 0 ? ThimarTheme.emerald : (isDark ? ThimarTheme.surfaceDarkElevated : ThimarTheme.emeraldSoft),
+                            child: Text(
+                              '${idx + 1}',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: idx == 0 ? Colors.white : (isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(name, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
+                          ),
+                          _pill('${(prob * 100).round()}%', isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emeraldBright),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: prob,
+                          minHeight: 7,
+                          backgroundColor: isDark ? ThimarTheme.borderDark : ThimarTheme.emeraldSoft,
+                          valueColor: const AlwaysStoppedAnimation<Color>(ThimarTheme.emeraldBright),
+                        ),
+                      ),
+                      if (checks.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: checks.map((ch) {
+                            final cm = ch as Map<String, dynamic>;
+                            final ok = cm['status'] == 'inside';
+                            final feat = _featureAr[cm['feature']] ?? cm['feature'].toString();
+                            return _pill(
+                              '${ok ? '✓' : '!'} $feat',
+                              ok
+                                  ? (isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emeraldBright)
+                                  : (isDark ? ThimarTheme.goldLight : ThimarTheme.gold),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ],
                   ),
-                  title: Text(name, style: const TextStyle(fontWeight: FontWeight.w800)),
-                  trailing: _pill('$pct%', ThimarTheme.emeraldBright),
                 ),
               ),
             );
@@ -456,45 +724,119 @@ class _ServicesScreenState extends State<ServicesScreen> {
   }
 
   Widget _slider(String label, double val, double min, double max, ValueChanged<double> onChanged, {int decimals = 0}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-            Text(val.toStringAsFixed(decimals), style: const TextStyle(color: ThimarTheme.emerald, fontWeight: FontWeight.w800)),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: isDark ? ThimarTheme.surfaceDarkElevated : ThimarTheme.emeraldSoft,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                val.toStringAsFixed(decimals),
+                style: TextStyle(
+                  color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12.5,
+                ),
+              ),
+            ),
           ],
         ),
-        Slider(value: val.clamp(min, max), min: min, max: max, activeColor: ThimarTheme.emerald, onChanged: onChanged),
+        Slider(value: val.clamp(min, max), min: min, max: max, onChanged: onChanged),
       ],
     );
   }
 
   Widget _buildWeatherTab() {
-    final current = _weather?['current'] as Map<String, dynamic>?;
-    final advice = _weather?['advice'] ?? _weather?['agricultural_advice'];
-    final daily = (_weather?['daily'] as List<dynamic>?) ?? [];
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final w = _weather;
+    final daily = (w?['daily'] as List<dynamic>?) ?? [];
+    final tips = (w?['tips'] as List<dynamic>?) ?? [];
+    final sprayWindows = (w?['best_spray_windows'] as List<dynamic>?) ?? [];
+    final irrWindows = (w?['best_irrigate_windows'] as List<dynamic>?) ?? [];
+    final sprayLevel = (w?['spray_level'] ?? 'ok').toString();
+    final sprayCode = (w?['spray_code'] ?? '').toString();
+    final irrCode = (w?['irrigation_code'] ?? '').toString();
+    final sprayScore = w?['spray_score'];
+
     return RefreshIndicator(
-      onRefresh: () => _loadWeather(_selectedGov),
+      onRefresh: _loadWeather,
       child: ListView(
         padding: const EdgeInsets.all(14),
         children: [
           DropdownButtonFormField<String>(
-            value: _selectedGov,
-            decoration: const InputDecoration(labelText: 'اختر المحافظة', prefixIcon: Icon(Icons.place_outlined)),
-            items: _govs.map((g) => DropdownMenuItem(value: g, child: Text(g))).toList(),
+            value: _selectedGovKey,
+            dropdownColor: isDark ? ThimarTheme.surfaceDarkElevated : Colors.white,
+            decoration: const InputDecoration(labelText: 'المحافظة', prefixIcon: Icon(Icons.place_outlined)),
+            items: _govs.map((g) => DropdownMenuItem(value: g['key'], child: Text(g['ar']!))).toList(),
             onChanged: (v) {
               if (v == null) return;
-              setState(() => _selectedGov = v);
-              _loadWeather(v);
+              setState(() => _selectedGovKey = v);
+              _loadWeather();
             },
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  value: _selectedCropKey,
+                  dropdownColor: isDark ? ThimarTheme.surfaceDarkElevated : Colors.white,
+                  decoration: const InputDecoration(labelText: 'المحصول'),
+                  items: _weatherCrops.map((c) => DropdownMenuItem(value: c['key'], child: Text(c['ar']!))).toList(),
+                  onChanged: (v) {
+                    if (v == null) return;
+                    setState(() => _selectedCropKey = v);
+                    _loadWeather();
+                  },
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  value: _selectedSoilKey,
+                  dropdownColor: isDark ? ThimarTheme.surfaceDarkElevated : Colors.white,
+                  decoration: const InputDecoration(labelText: 'نوع التربة'),
+                  items: _weatherSoils.map((s) => DropdownMenuItem(value: s['key'], child: Text(s['ar']!))).toList(),
+                  onChanged: (v) {
+                    if (v == null) return;
+                    setState(() => _selectedSoilKey = v);
+                    _loadWeather();
+                  },
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
           if (_loadingWeather)
-            const Padding(padding: EdgeInsets.all(36), child: Center(child: CircularProgressIndicator()))
-          else if (_weather == null)
-            const Card(child: Padding(padding: EdgeInsets.all(20), child: Text('تعذر تحميل بيانات الطقس حالياً، اسحب للتحديث.')))
+            const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
+          else if (_weatherError != null || w == null)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Icon(Icons.cloud_off_rounded, size: 42, color: _muted(context)),
+                    const SizedBox(height: 8),
+                    Text(_weatherError ?? 'تعذر تحميل الطقس حالياً.', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
+                      onPressed: _loadWeather,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('إعادة المحاولة'),
+                    ),
+                  ],
+                ),
+              ),
+            )
           else ...[
+            // Main current weather gradient card
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -505,41 +847,143 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 ),
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: Row(
+              child: Column(
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(_selectedGov, style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${current?['temp_c'] ?? _weather?['temp_c'] ?? '--'}° م',
-                          style: const TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.w800),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _govNameAr((w['gov'] ?? _selectedGovKey).toString()),
+                              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+                            ),
+                            Text(
+                              '${w['temperature_c'] ?? '--'}° م',
+                              style: const TextStyle(color: Colors.white, fontSize: 44, fontWeight: FontWeight.w800, height: 1.1),
+                            ),
+                            Text(
+                              'المحسوسة: ${w['feels_like_c'] ?? '--'}° م  •  تحديث: ${w['updated_at'] ?? '--'}',
+                              style: const TextStyle(color: Colors.white70, fontSize: 12),
+                            ),
+                          ],
                         ),
-                        Text(
-                          'الرطوبة: ${current?['humidity'] ?? _weather?['humidity'] ?? '--'}%  •  الرياح: ${current?['wind_kmh'] ?? _weather?['wind_kmh'] ?? '--'} كم/س',
-                          style: const TextStyle(color: Colors.white, fontSize: 13),
-                        ),
-                      ],
-                    ),
+                      ),
+                      const Icon(Icons.wb_sunny_rounded, color: ThimarTheme.goldLight, size: 58),
+                    ],
                   ),
-                  const Icon(Icons.wb_sunny_rounded, color: ThimarTheme.goldLight, size: 54),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _weatherMini(Icons.water_drop_outlined, 'الرطوبة', '${w['humidity_pct'] ?? '--'}%'),
+                      _weatherMini(Icons.air_rounded, 'الرياح', '${w['wind_kmh'] ?? '--'} كم/س'),
+                      _weatherMini(Icons.grain_rounded, 'فرصة مطر', '${w['max_rain_prob_24'] ?? 0}%'),
+                    ],
+                  ),
                 ],
               ),
             ),
-            if (advice != null && advice.toString().trim().isNotEmpty) ...[
+            const SizedBox(height: 12),
+            // Spray & Irrigation Decision Card
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('توصية الرش والري اليوم', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+                        if (sprayScore != null)
+                          _pill(
+                            'مؤشر الرش: $sprayScore/100',
+                            sprayLevel == 'ok'
+                                ? (isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emeraldBright)
+                                : (isDark ? ThimarTheme.goldLight : ThimarTheme.gold),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          sprayLevel == 'ok' ? Icons.check_circle_rounded : Icons.warning_amber_rounded,
+                          color: sprayLevel == 'ok' ? ThimarTheme.emeraldBright : ThimarTheme.gold,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(_sprayStatusText(sprayCode), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(Icons.water_outlined, color: isDark ? const Color(0xFF7EC5F0) : ThimarTheme.info),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(_irrigationStatusText(irrCode), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                        ),
+                      ],
+                    ),
+                    if (sprayWindows.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'أفضل ساعات الرش: ${sprayWindows.join('  •  ')}',
+                        style: TextStyle(fontSize: 12.5, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald, fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                    if (irrWindows.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'أفضل ساعات الري: ${irrWindows.join('  •  ')}',
+                        style: TextStyle(fontSize: 12.5, color: isDark ? const Color(0xFF7EC5F0) : ThimarTheme.info, fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            if (tips.isNotEmpty) ...[
               const SizedBox(height: 12),
               Card(
-                color: ThimarTheme.goldSoft,
+                color: isDark ? const Color(0xFF2B2210) : ThimarTheme.goldSoft,
                 child: Padding(
                   padding: const EdgeInsets.all(14),
-                  child: Row(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.lightbulb_outline, color: ThimarTheme.gold),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(advice.toString(), style: const TextStyle(color: ThimarTheme.inkLight, fontSize: 13.5, height: 1.55))),
+                      Row(
+                        children: [
+                          Icon(Icons.lightbulb_rounded, color: isDark ? ThimarTheme.goldLight : ThimarTheme.gold, size: 20),
+                          const SizedBox(width: 6),
+                          Text(
+                            'إرشادات زراعية سريعة',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: isDark ? ThimarTheme.goldLight : const Color(0xFF5D3D07),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      ...tips.map((t) {
+                        final msg = _weatherTipAr[t.toString()] ?? t.toString();
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Text(
+                            '• $msg',
+                            style: TextStyle(
+                              fontSize: 13,
+                              height: 1.5,
+                              color: isDark ? const Color(0xFFFFEFC7) : const Color(0xFF4F3406),
+                            ),
+                          ),
+                        );
+                      }),
                     ],
                   ),
                 ),
@@ -547,19 +991,24 @@ class _ServicesScreenState extends State<ServicesScreen> {
             ],
             if (daily.isNotEmpty) ...[
               const SizedBox(height: 14),
-              const Text('توقعات الأيام القادمة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              const Text('توقعات الـ 5 أيام القادمة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
-              ...daily.take(5).map((d) {
+              ...daily.map((d) {
                 final dm = d as Map<String, dynamic>;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Card(
                     child: ListTile(
-                      leading: const Icon(Icons.cloud_outlined, color: ThimarTheme.emerald),
-                      title: Text((dm['date'] ?? dm['day'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      leading: Icon(Icons.cloud_outlined, color: isDark ? const Color(0xFF7EC5F0) : ThimarTheme.info),
+                      title: Text((dm['date'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text('فرصة مطر ${dm['rain_prob'] ?? 0}%  •  رياح ${dm['wind_max'] ?? '--'} كم/س', style: TextStyle(fontSize: 12, color: _muted(context))),
                       trailing: Text(
-                        '${dm['temp_max'] ?? dm['max'] ?? '--'}° / ${dm['temp_min'] ?? dm['min'] ?? '--'}°',
-                        style: const TextStyle(fontWeight: FontWeight.w800, color: ThimarTheme.emerald),
+                        '${dm['t_max'] ?? '--'}° / ${dm['t_min'] ?? '--'}°',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald,
+                        ),
                       ),
                     ),
                   ),
@@ -572,24 +1021,37 @@ class _ServicesScreenState extends State<ServicesScreen> {
     );
   }
 
+  Widget _weatherMini(IconData icon, String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: Colors.white, size: 18),
+          const SizedBox(height: 2),
+          Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+        ],
+      ),
+    );
+  }
+
   Widget _buildCalendarTab() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final rows = _calendarData.where((r) => _seasonFilter == 'الكل' || r['season'] == _seasonFilter).toList();
     return Column(
       children: [
-        Padding(
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
           child: Row(
             children: ['الكل', 'الشتوي', 'الصيفي', 'النيلي'].map((s) {
-              final sel = _seasonFilter == s;
               return Padding(
                 padding: const EdgeInsets.only(left: 8),
-                child: ChoiceChip(
-                  label: Text(s),
-                  selected: sel,
-                  selectedColor: ThimarTheme.emeraldSoft,
-                  labelStyle: TextStyle(color: sel ? ThimarTheme.emerald : null, fontWeight: FontWeight.w700),
-                  onSelected: (_) => setState(() => _seasonFilter = s),
-                ),
+                child: _filterChip(s, _seasonFilter == s, () => setState(() => _seasonFilter = s)),
               );
             }).toList(),
           ),
@@ -611,14 +1073,24 @@ class _ServicesScreenState extends State<ServicesScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(r['crop']!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                          _pill('الموسم ${r['season']}', r['season'] == 'الشتوي' ? ThimarTheme.info : r['season'] == 'الصيفي' ? ThimarTheme.gold : ThimarTheme.emerald),
+                          _pill(
+                            'الموسم ${r['season']}',
+                            r['season'] == 'الشتوي'
+                                ? (isDark ? const Color(0xFF7EC5F0) : ThimarTheme.info)
+                                : r['season'] == 'الصيفي'
+                                    ? (isDark ? ThimarTheme.goldLight : ThimarTheme.gold)
+                                    : (isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text('الزراعة: ${r['plant']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-                      Text('الحصاد: ${r['harvest']}', style: const TextStyle(fontSize: 13, color: ThimarTheme.emeraldBright, fontWeight: FontWeight.w700)),
+                      Text('الزراعة: ${r['plant']}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+                      Text(
+                        'الحصاد: ${r['harvest']}',
+                        style: TextStyle(fontSize: 13.5, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emeraldBright, fontWeight: FontWeight.w700),
+                      ),
                       const SizedBox(height: 4),
-                      Text(r['tip']!, style: const TextStyle(fontSize: 12.5, color: ThimarTheme.mutedLight)),
+                      Text(r['tip']!, style: TextStyle(fontSize: 12.5, color: _muted(context))),
                     ],
                   ),
                 ),
@@ -631,6 +1103,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
   }
 
   Widget _buildJobsTab() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return RefreshIndicator(
       onRefresh: _loadAll,
       child: _loadingLists
@@ -656,9 +1129,12 @@ class _ServicesScreenState extends State<ServicesScreen> {
                               spacing: 8,
                               runSpacing: 6,
                               children: [
-                                if ((m['governorate'] ?? '').toString().isNotEmpty) _pill(m['governorate'].toString(), ThimarTheme.info),
-                                if ((m['daily_wage'] ?? '').toString().isNotEmpty) _pill(m['daily_wage'].toString(), ThimarTheme.gold),
-                                if (m['workers_needed'] != null) _pill('مطلوب: ${m['workers_needed']}', ThimarTheme.emerald),
+                                if ((m['governorate'] ?? '').toString().isNotEmpty)
+                                  _pill(m['governorate'].toString(), isDark ? const Color(0xFF7EC5F0) : ThimarTheme.info),
+                                if ((m['daily_wage'] ?? '').toString().isNotEmpty)
+                                  _pill(m['daily_wage'].toString(), isDark ? ThimarTheme.goldLight : ThimarTheme.gold),
+                                if (m['workers_needed'] != null)
+                                  _pill('مطلوب: ${m['workers_needed']}', isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
                               ],
                             ),
                             if ((m['notes'] ?? '').toString().isNotEmpty) ...[
@@ -684,6 +1160,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
   }
 
   Widget _buildMarketTab() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return RefreshIndicator(
       onRefresh: _loadAll,
       child: _loadingLists
@@ -708,7 +1185,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
                               children: [
                                 Expanded(child: Text((m['crop'] ?? '').toString(), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
                                 if ((m['price_text'] ?? '').toString().isNotEmpty)
-                                  Text(m['price_text'].toString(), style: const TextStyle(color: ThimarTheme.emeraldBright, fontWeight: FontWeight.w800, fontSize: 14)),
+                                  Text(
+                                    m['price_text'].toString(),
+                                    style: TextStyle(
+                                      color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emeraldBright,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 14.5,
+                                    ),
+                                  ),
                               ],
                             ),
                             const SizedBox(height: 8),
@@ -716,8 +1200,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
                               spacing: 8,
                               runSpacing: 6,
                               children: [
-                                if ((m['quantity_text'] ?? '').toString().isNotEmpty) _pill(m['quantity_text'].toString(), ThimarTheme.emerald),
-                                if ((m['governorate'] ?? '').toString().isNotEmpty) _pill(m['governorate'].toString(), ThimarTheme.info),
+                                if ((m['quantity_text'] ?? '').toString().isNotEmpty)
+                                  _pill(m['quantity_text'].toString(), isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
+                                if ((m['governorate'] ?? '').toString().isNotEmpty)
+                                  _pill(m['governorate'].toString(), isDark ? const Color(0xFF7EC5F0) : ThimarTheme.info),
                               ],
                             ),
                             if ((m['notes'] ?? '').toString().isNotEmpty) ...[
@@ -743,6 +1229,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
   }
 
   Widget _buildDiseaseGuideTab() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final q = _diseaseQuery.trim().toLowerCase();
     final entries = ThimarApi.instance.labels.entries.where((e) {
       if (e.key == 'unknown') return false;
@@ -781,7 +1268,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
                       child: ExpansionTile(
                         leading: Icon(
                           e.key.contains('healthy') ? Icons.verified_rounded : Icons.eco_outlined,
-                          color: e.key.contains('healthy') ? ThimarTheme.emeraldBright : ThimarTheme.gold,
+                          color: e.key.contains('healthy')
+                              ? (isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emeraldBright)
+                              : (isDark ? ThimarTheme.goldLight : ThimarTheme.gold),
                         ),
                         title: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
@@ -789,7 +1278,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                           if (sym.isNotEmpty)
                             Text(sym, style: const TextStyle(fontSize: 13, height: 1.55))
                           else
-                            const Text('حالة مدعومة داخل نموذج التشخيص في ثمار.', style: TextStyle(fontSize: 12.5, color: ThimarTheme.mutedLight)),
+                            Text('حالة مدعومة داخل نموذج التشخيص في ثمار.', style: TextStyle(fontSize: 12.5, color: _muted(context))),
                         ],
                       ),
                     );
@@ -800,12 +1289,44 @@ class _ServicesScreenState extends State<ServicesScreen> {
     );
   }
 
+  Widget _filterChip(String label, bool selected, VoidCallback onTap) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: selected
+              ? ThimarTheme.emerald
+              : (isDark ? ThimarTheme.surfaceDarkElevated : Colors.white),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected
+                ? ThimarTheme.emerald
+                : (isDark ? ThimarTheme.borderDark : ThimarTheme.borderLight),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? Colors.white : _ink(context),
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _pill(String text, Color color) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: color.withValues(alpha: isDark ? 0.2 : 0.12),
         borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(text, style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w800)),
     );

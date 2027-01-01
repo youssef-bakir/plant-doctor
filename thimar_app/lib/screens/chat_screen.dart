@@ -248,10 +248,32 @@ class _ChatScreenState extends State<ChatScreen> {
               children: chips
                   .map((c) => Padding(
                         padding: const EdgeInsets.only(left: 8),
-                        child: ActionChip(
-                          avatar: const Icon(Icons.auto_awesome, size: 14, color: ThimarTheme.emerald),
-                          label: Text(c, style: const TextStyle(fontSize: 12)),
-                          onPressed: () => _send(c),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => _send(c),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: isDark ? ThimarTheme.surfaceDarkElevated : Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: isDark ? ThimarTheme.borderDark : ThimarTheme.borderLight),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.auto_awesome, size: 14, color: isDark ? ThimarTheme.goldLight : ThimarTheme.emerald),
+                                const SizedBox(width: 5),
+                                Text(
+                                  c,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: isDark ? ThimarTheme.inkDark : ThimarTheme.inkLight,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ))
                   .toList(),

@@ -15,7 +15,7 @@ class ThimarApi {
   Map<String, String> _headers({bool json = false}) {
     final h = <String, String>{
       'X-Requested-With': 'fetch',
-      'User-Agent': 'Thimar-Android/2.0',
+      'User-Agent': 'Thimar-Android/2.1',
     };
     if (json) h['Content-Type'] = 'application/json';
     if (_cookie != null && _cookie!.isNotEmpty) {
@@ -120,6 +120,8 @@ class ThimarApi {
     throw Exception(d['error_code'] ?? 'CHAT_ERROR');
   }
 
+  /// Backend expects {N, P, K, temperature, humidity, ph, rainfall}
+  /// and returns {winner_model, top3: [{crop, probability, checks: [...]}]}.
   Future<Map<String, dynamic>> recommendSoil({
     required double n,
     required double p,
@@ -143,8 +145,13 @@ class ThimarApi {
             'rainfall': rainfall,
           }),
         )
-        .timeout(const Duration(seconds: 25));
-    return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+        .timeout(const Duration(seconds: 30));
+    final raw = utf8.decode(r.bodyBytes);
+    final d = jsonDecode(raw) as Map<String, dynamic>;
+    if (r.statusCode != 200) {
+      throw Exception(d['error_code'] ?? 'SOIL_HTTP_${r.statusCode}');
+    }
+    return d;
   }
 
   Future<List<dynamic>> getSupplies() async {
@@ -180,14 +187,23 @@ class ThimarApi {
     return [];
   }
 
-  Future<Map<String, dynamic>?> getWeather(String gov) async {
-    final r = await http
-        .get(Uri.parse('$baseUrl/api/weather?gov=${Uri.encodeQueryComponent(gov)}'), headers: _headers())
-        .timeout(const Duration(seconds: 20));
-    if (r.statusCode == 200) {
-      return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+  /// Backend requires English governorate keys (e.g. "beheira", "cairo", "giza").
+  Future<Map<String, dynamic>> getWeather(
+    String govKey, {
+    String crop = 'general',
+    String soil = 'loamy',
+  }) async {
+    final uri = Uri.parse(
+      '$baseUrl/api/weather?gov=${Uri.encodeQueryComponent(govKey)}'
+      '&crop=${Uri.encodeQueryComponent(crop)}'
+      '&soil=${Uri.encodeQueryComponent(soil)}',
+    );
+    final r = await http.get(uri, headers: _headers()).timeout(const Duration(seconds: 25));
+    final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    if (r.statusCode != 200) {
+      throw Exception(d['error_code'] ?? 'WEATHER_HTTP_${r.statusCode}');
     }
-    return null;
+    return d;
   }
 
   Future<Map<String, dynamic>?> refreshMe() async {
@@ -260,16 +276,21 @@ class ThimarApi {
     await clearSession();
   }
 
+  /// Backend returns {notifications: [...], unread_count: N}.
   Future<Map<String, dynamic>> getNotifications() async {
     try {
       final r = await http
           .get(Uri.parse('$baseUrl/api/notifications'), headers: _headers())
           .timeout(const Duration(seconds: 15));
       if (r.statusCode == 200) {
-        return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+        final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+        return {
+          'notifications': (d['notifications'] as List<dynamic>?) ?? [],
+          'unread_count': (d['unread_count'] as num?)?.toInt() ?? 0,
+        };
       }
     } catch (_) {}
-    return {'notifications': [], 'unread': 0};
+    return {'notifications': [], 'unread_count': 0};
   }
 
   Future<void> markNotificationsRead({int? id}) async {
@@ -313,26 +334,36 @@ class ThimarApi {
     return r.statusCode == 200;
   }
 
+  /// Backend returns {messages: [{id, sender_id, sender_username, sender_role, text, images, created_at}]}.
   Future<List<dynamic>> getConsultMessages(int cid) async {
     final r = await http
         .get(Uri.parse('$baseUrl/api/consults/$cid/messages'), headers: _headers())
-        .timeout(const Duration(seconds: 15));
+        .timeout(const Duration(seconds: 20));
     if (r.statusCode == 200) {
       final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       return (d['messages'] as List<dynamic>?) ?? [];
     }
-    return [];
+    throw Exception('MSG_LOAD_${r.statusCode}');
   }
 
-  Future<bool> sendConsultMessage(int cid, String body) async {
+  /// Backend expects JSON {"text": "..."} (NOT "body").
+  Future<Map<String, dynamic>> sendConsultMessage(int cid, String text) async {
     final r = await http
         .post(
           Uri.parse('$baseUrl/api/consults/$cid/messages'),
           headers: _headers(json: true),
-          body: jsonEncode({'body': body}),
+          body: jsonEncode({'text': text}),
         )
-        .timeout(const Duration(seconds: 15));
-    return r.statusCode == 200 || r.statusCode == 201;
+        .timeout(const Duration(seconds: 20));
+    final raw = utf8.decode(r.bodyBytes);
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {}
+    if (r.statusCode == 200 || r.statusCode == 201) {
+      return {'ok': true, 'data': d};
+    }
+    return {'ok': false, 'error': d['error_code'] ?? 'HTTP_${r.statusCode}'};
   }
 
   Future<bool> postContact({

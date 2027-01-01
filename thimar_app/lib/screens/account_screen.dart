@@ -129,80 +129,223 @@ class _AccountScreenState extends State<AccountScreen> {
     if (deleted) _loadConsults();
   }
 
-  Future<void> _openConsultChat(int cid) async {
+  Future<void> _openConsultChat(int cid, {required bool hasEngineer}) async {
     final msgCtrl = TextEditingController();
-    List<dynamic> msgs = await ThimarApi.instance.getConsultMessages(cid);
-    if (!mounted) return;
+    final scrollCtrl = ScrollController();
+    List<dynamic> msgs = [];
+    bool loading = true;
+    bool sending = false;
+    String? chatErr;
+
+    Future<void> fetchMsgs(StateSetter setSheet) async {
+      try {
+        final fresh = await ThimarApi.instance.getConsultMessages(cid);
+        setSheet(() {
+          msgs = fresh;
+          loading = false;
+          chatErr = null;
+        });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (scrollCtrl.hasClients) {
+            scrollCtrl.jumpTo(scrollCtrl.position.maxScrollExtent);
+          }
+        });
+      } catch (_) {
+        setSheet(() {
+          loading = false;
+          chatErr = 'تعذر تحميل الرسائل — تأكد من الإنترنت وحاول التحديث.';
+        });
+      }
+    }
+
+    bool firstLoad = true;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) => Padding(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
-          child: SizedBox(
-            height: 400,
-            child: Column(
-              children: [
-                Text('محادثة الاستشارة #$cid', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
-                const Divider(),
-                Expanded(
-                  child: msgs.isEmpty
-                      ? const Center(child: Text('لا توجد رسائل بعد — ابدأ المحادثة مع المهندس.'))
-                      : ListView.builder(
-                          itemCount: msgs.length,
-                          itemBuilder: (_, i) {
-                            final m = msgs[i] as Map<String, dynamic>;
-                            final mine = m['sender_id'] == ThimarApi.instance.currentUser?['id'];
-                            return Align(
-                              alignment: mine ? Alignment.centerLeft : Alignment.centerRight,
-                              child: Container(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: mine ? ThimarTheme.emerald : ThimarTheme.emeraldSoft,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  (m['body'] ?? '').toString(),
-                                  style: TextStyle(color: mine ? Colors.white : ThimarTheme.inkLight),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: msgCtrl,
-                        decoration: const InputDecoration(hintText: 'اكتب رسالتك للمهندس...'),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return StatefulBuilder(
+          builder: (ctx, setSheet) {
+            if (firstLoad) {
+              firstLoad = false;
+              fetchMsgs(setSheet);
+            }
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.of(ctx).viewInsets.bottom + 14),
+                child: SizedBox(
+                  height: MediaQuery.of(ctx).size.height * 0.68,
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('محادثة الاستشارة #$cid', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                          IconButton(
+                            tooltip: 'تحديث الرسائل',
+                            onPressed: () {
+                              setSheet(() => loading = true);
+                              fetchMsgs(setSheet);
+                            },
+                            icon: const Icon(Icons.refresh_rounded),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton.filled(
-                      icon: const Icon(Icons.send_rounded),
-                      style: IconButton.styleFrom(backgroundColor: ThimarTheme.emerald, foregroundColor: Colors.white),
-                      onPressed: () async {
-                        final txt = msgCtrl.text.trim();
-                        if (txt.isEmpty) return;
-                        msgCtrl.clear();
-                        final ok = await ThimarApi.instance.sendConsultMessage(cid, txt);
-                        if (ok) {
-                          final fresh = await ThimarApi.instance.getConsultMessages(cid);
-                          setSheet(() => msgs = fresh);
-                        }
-                      },
-                    ),
-                  ],
+                      if (!hasEngineer)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: isDark ? const Color(0xFF2B2210) : ThimarTheme.goldSoft,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: ThimarTheme.goldLight.withValues(alpha: 0.6)),
+                          ),
+                          child: Text(
+                            'الاستشارة بانتظار استلام مهندس معتمد. يمكنك ترك تفاصيل إضافية هنا الآن.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: isDark ? ThimarTheme.goldLight : const Color(0xFF5D3D07),
+                            ),
+                          ),
+                        ),
+                      if (chatErr != null)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: isDark ? const Color(0xFF3E1813) : ThimarTheme.dangerSoft,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            chatErr!,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: isDark ? const Color(0xFFFFB2A8) : ThimarTheme.danger,
+                            ),
+                          ),
+                        ),
+                      const Divider(height: 1),
+                      Expanded(
+                        child: loading
+                            ? const Center(child: CircularProgressIndicator())
+                            : msgs.isEmpty
+                                ? const Center(
+                                    child: Text(
+                                      'لا توجد رسائل بعد — اكتب أول رسالة أدناه.',
+                                      style: TextStyle(fontWeight: FontWeight.w600),
+                                    ),
+                                  )
+                                : ListView.builder(
+                                    controller: scrollCtrl,
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    itemCount: msgs.length,
+                                    itemBuilder: (_, i) {
+                                      final m = msgs[i] as Map<String, dynamic>;
+                                      final mine = m['sender_id'] == ThimarApi.instance.currentUser?['id'];
+                                      // Exact backend key from app/db.py: "text"
+                                      final bodyText = (m['text'] ?? '').toString();
+                                      final senderName = (m['sender_username'] ?? '').toString();
+                                      final senderRole = (m['sender_role'] ?? '') == 'engineer' ? 'مهندس زراعي' : 'مزارع';
+                                      return Align(
+                                        alignment: mine ? Alignment.centerLeft : Alignment.centerRight,
+                                        child: Container(
+                                          margin: const EdgeInsets.only(bottom: 8),
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                                          constraints: BoxConstraints(maxWidth: MediaQuery.of(ctx).size.width * 0.78),
+                                          decoration: BoxDecoration(
+                                            color: mine
+                                                ? ThimarTheme.emerald
+                                                : (isDark ? ThimarTheme.surfaceDarkElevated : ThimarTheme.emeraldSoft),
+                                            borderRadius: BorderRadius.circular(14),
+                                            border: mine ? null : Border.all(color: isDark ? ThimarTheme.borderDark : ThimarTheme.borderLight),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              if (!mine && senderName.isNotEmpty)
+                                                Text(
+                                                  '$senderName • $senderRole',
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald,
+                                                  ),
+                                                ),
+                                              Text(
+                                                bodyText,
+                                                style: TextStyle(
+                                                  fontSize: 13.8,
+                                                  height: 1.45,
+                                                  color: mine ? Colors.white : (isDark ? ThimarTheme.inkDark : ThimarTheme.inkLight),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: msgCtrl,
+                              textInputAction: TextInputAction.send,
+                              decoration: const InputDecoration(hintText: 'اكتب رسالتك...'),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          IconButton.filled(
+                            icon: sending
+                                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                : const Icon(Icons.send_rounded),
+                            style: IconButton.styleFrom(
+                              backgroundColor: ThimarTheme.emerald,
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(48, 48),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                            onPressed: sending
+                                ? null
+                                : () async {
+                                    final txt = msgCtrl.text.trim();
+                                    if (txt.isEmpty) return;
+                                    setSheet(() {
+                                      sending = true;
+                                      chatErr = null;
+                                    });
+                                    try {
+                                      final res = await ThimarApi.instance.sendConsultMessage(cid, txt);
+                                      if (res['ok'] == true) {
+                                        msgCtrl.clear();
+                                        await fetchMsgs(setSheet);
+                                      } else {
+                                        setSheet(() => chatErr = 'تعذر إرسال الرسالة (${res['error']}).');
+                                      }
+                                    } catch (_) {
+                                      setSheet(() => chatErr = 'تعذر الاتصال بالسيرفر أثناء الإرسال.');
+                                    } finally {
+                                      setSheet(() => sending = false);
+                                    }
+                                  },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          ),
-        ),
-      ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -215,43 +358,44 @@ class _AccountScreenState extends State<AccountScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.of(ctx).viewInsets.bottom + 20),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text('تواصل مع إدارة ثمار', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 12),
-              TextField(controller: nameC, decoration: const InputDecoration(labelText: 'الاسم')),
-              const SizedBox(height: 10),
-              TextField(controller: emailC, decoration: const InputDecoration(labelText: 'البريد الإلكتروني')),
-              const SizedBox(height: 10),
-              TextField(controller: subjC, decoration: const InputDecoration(labelText: 'الموضوع')),
-              const SizedBox(height: 10),
-              TextField(controller: msgC, maxLines: 3, decoration: const InputDecoration(labelText: 'الرسالة')),
-              const SizedBox(height: 14),
-              ElevatedButton(
-                onPressed: () async {
-                  if (nameC.text.trim().isEmpty || msgC.text.trim().isEmpty) return;
-                  final ok = await ThimarApi.instance.postContact(
-                    name: nameC.text.trim(),
-                    email: emailC.text.trim(),
-                    subject: subjC.text.trim(),
-                    message: msgC.text.trim(),
-                  );
-                  if (ctx.mounted) Navigator.pop(ctx);
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(ok ? 'تم إرسال رسالتك بنجاح!' : 'تعذر إرسال الرسالة حالياً.')),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.of(ctx).viewInsets.bottom + 20),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('تواصل مع إدارة ثمار', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 12),
+                TextField(controller: nameC, decoration: const InputDecoration(labelText: 'الاسم')),
+                const SizedBox(height: 10),
+                TextField(controller: emailC, decoration: const InputDecoration(labelText: 'البريد الإلكتروني')),
+                const SizedBox(height: 10),
+                TextField(controller: subjC, decoration: const InputDecoration(labelText: 'الموضوع')),
+                const SizedBox(height: 10),
+                TextField(controller: msgC, maxLines: 3, decoration: const InputDecoration(labelText: 'الرسالة')),
+                const SizedBox(height: 14),
+                ElevatedButton(
+                  onPressed: () async {
+                    if (nameC.text.trim().isEmpty || msgC.text.trim().isEmpty) return;
+                    final ok = await ThimarApi.instance.postContact(
+                      name: nameC.text.trim(),
+                      email: emailC.text.trim(),
+                      subject: subjC.text.trim(),
+                      message: msgC.text.trim(),
                     );
-                  }
-                },
-                child: const Text('إرسال الرسالة'),
-              ),
-            ],
+                    if (ctx.mounted) Navigator.pop(ctx);
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(ok ? 'تم إرسال رسالتك بنجاح!' : 'تعذر إرسال الرسالة حالياً.')),
+                      );
+                    }
+                  },
+                  child: const Text('إرسال الرسالة'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -267,6 +411,7 @@ class _AccountScreenState extends State<AccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final user = ThimarApi.instance.currentUser;
     return Scaffold(
       appBar: AppBar(
@@ -316,7 +461,7 @@ class _AccountScreenState extends State<AccountScreen> {
               child: Column(
                 children: [
                   SwitchListTile(
-                    secondary: Icon(widget.isDark ? Icons.dark_mode : Icons.light_mode, color: ThimarTheme.emerald),
+                    secondary: Icon(widget.isDark ? Icons.dark_mode : Icons.light_mode, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
                     title: const Text('الوضع الداكن', style: TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: const Text('مريح للعين في الإضاءة الضعيفة'),
                     value: widget.isDark,
@@ -324,7 +469,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   ),
                   const Divider(height: 1),
                   ListTile(
-                    leading: const Icon(Icons.mail_outline_rounded, color: ThimarTheme.emerald),
+                    leading: Icon(Icons.mail_outline_rounded, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
                     title: const Text('تواصل معنا / اقترح ميزة', style: TextStyle(fontWeight: FontWeight.w700)),
                     trailing: const Icon(Icons.chevron_left_rounded),
                     onTap: _openContact,
@@ -338,9 +483,13 @@ class _AccountScreenState extends State<AccountScreen> {
                 children: [
                   SvgPicture.asset('assets/logo.svg', width: 42, height: 42),
                   const SizedBox(height: 8),
-                  const Text(
-                    'منصة ثمار الزراعية • الإصدار 2.0.0',
-                    style: TextStyle(fontSize: 12.5, color: ThimarTheme.mutedLight, fontWeight: FontWeight.w600),
+                  Text(
+                    'منصة ثمار الزراعية • الإصدار 2.1.0',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: isDark ? ThimarTheme.mutedDark : ThimarTheme.mutedLight,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -353,22 +502,71 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Widget _buildAuthCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('تسجيل الدخول')),
-                ButtonSegment(value: true, label: Text('حساب جديد')),
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => setState(() {
+                      _registerMode = false;
+                      _error = null;
+                    }),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      decoration: BoxDecoration(
+                        color: !_registerMode
+                            ? ThimarTheme.emerald
+                            : (isDark ? ThimarTheme.surfaceDarkElevated : ThimarTheme.bgLight),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: !_registerMode ? ThimarTheme.emerald : (isDark ? ThimarTheme.borderDark : ThimarTheme.borderLight)),
+                      ),
+                      child: Text(
+                        'تسجيل الدخول',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: !_registerMode ? Colors.white : (isDark ? ThimarTheme.inkDark : ThimarTheme.inkLight),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => setState(() {
+                      _registerMode = true;
+                      _error = null;
+                    }),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      decoration: BoxDecoration(
+                        color: _registerMode
+                            ? ThimarTheme.emerald
+                            : (isDark ? ThimarTheme.surfaceDarkElevated : ThimarTheme.bgLight),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: _registerMode ? ThimarTheme.emerald : (isDark ? ThimarTheme.borderDark : ThimarTheme.borderLight)),
+                      ),
+                      child: Text(
+                        'حساب جديد',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: _registerMode ? Colors.white : (isDark ? ThimarTheme.inkDark : ThimarTheme.inkLight),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ],
-              selected: {_registerMode},
-              onSelectionChanged: (s) => setState(() {
-                _registerMode = s.first;
-                _error = null;
-              }),
             ),
             const SizedBox(height: 14),
             if (_registerMode) ...[
@@ -399,7 +597,10 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 10),
-              Text(_error!, style: const TextStyle(color: ThimarTheme.danger, fontWeight: FontWeight.w700)),
+              Text(
+                _error!,
+                style: TextStyle(color: isDark ? const Color(0xFFFF9B8F) : ThimarTheme.danger, fontWeight: FontWeight.w700),
+              ),
             ],
             const SizedBox(height: 14),
             ElevatedButton(
@@ -415,6 +616,7 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Widget _buildUserCard(Map<String, dynamic> user) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final name = (user['full_name'] ?? user['username'] ?? 'مستخدم').toString();
     final role = user['role'] == 'engineer' ? 'مهندس زراعي' : user['role'] == 'admin' ? 'مدير المنصة' : 'مزارع';
     return Card(
@@ -422,10 +624,10 @@ class _AccountScreenState extends State<AccountScreen> {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            const CircleAvatar(
+            CircleAvatar(
               radius: 26,
-              backgroundColor: ThimarTheme.emeraldSoft,
-              child: Icon(Icons.person, color: ThimarTheme.emerald, size: 28),
+              backgroundColor: isDark ? ThimarTheme.surfaceDarkElevated : ThimarTheme.emeraldSoft,
+              child: Icon(Icons.person, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald, size: 28),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -433,7 +635,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(name, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
-                  Text(role, style: const TextStyle(color: ThimarTheme.emeraldBright, fontWeight: FontWeight.w700)),
+                  Text(role, style: TextStyle(color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emeraldBright, fontWeight: FontWeight.w700)),
                 ],
               ),
             ),
@@ -449,9 +651,11 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Widget _buildConsultCard(Map<String, dynamic> c) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final id = (c['id'] as num?)?.toInt() ?? 0;
     final status = (c['status'] ?? '').toString();
-    final canDelete = status == 'open' && c['engineer_id'] == null;
+    final hasEngineer = c['engineer_id'] != null;
+    final canDelete = status == 'open' && !hasEngineer;
     final note = (c['farmer_note'] ?? '').toString();
     final verdict = (c['verdict_label'] ?? '').toString();
     final verdictNote = (c['verdict_note'] ?? '').toString();
@@ -477,8 +681,8 @@ class _AccountScreenState extends State<AccountScreen> {
                       errorBuilder: (_, __, ___) => Container(
                         width: 66,
                         height: 66,
-                        color: ThimarTheme.emeraldSoft,
-                        child: const Icon(Icons.eco_outlined, color: ThimarTheme.emerald),
+                        color: isDark ? ThimarTheme.surfaceDarkElevated : ThimarTheme.emeraldSoft,
+                        child: Icon(Icons.eco_outlined, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
                       ),
                     ),
                   ),
@@ -494,7 +698,9 @@ class _AccountScreenState extends State<AccountScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: status == 'closed' ? ThimarTheme.emeraldSoft : ThimarTheme.goldSoft,
+                                color: status == 'closed'
+                                    ? (isDark ? const Color(0xFF1A3A2D) : ThimarTheme.emeraldSoft)
+                                    : (isDark ? const Color(0xFF382C13) : ThimarTheme.goldSoft),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -502,7 +708,9 @@ class _AccountScreenState extends State<AccountScreen> {
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w800,
-                                  color: status == 'closed' ? ThimarTheme.emerald : ThimarTheme.gold,
+                                  color: status == 'closed'
+                                      ? (isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald)
+                                      : (isDark ? ThimarTheme.goldLight : ThimarTheme.gold),
                                 ),
                               ),
                             ),
@@ -522,10 +730,13 @@ class _AccountScreenState extends State<AccountScreen> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: ThimarTheme.emeraldSoft, borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1A3A2D) : ThimarTheme.emeraldSoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   child: Text(
                     'رد المهندس: ${verdict.isNotEmpty ? ThimarApi.instance.displayLabel(verdict) : ''}${verdictNote.isNotEmpty ? '\n$verdictNote' : ''}',
-                    style: const TextStyle(color: ThimarTheme.inkLight, fontSize: 13),
+                    style: TextStyle(color: isDark ? ThimarTheme.inkDark : ThimarTheme.inkLight, fontSize: 13),
                   ),
                 ),
               ],
@@ -534,13 +745,13 @@ class _AccountScreenState extends State<AccountScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   TextButton.icon(
-                    onPressed: () => _openConsultChat(id),
+                    onPressed: () => _openConsultChat(id, hasEngineer: hasEngineer),
                     icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
                     label: const Text('محادثة المهندس'),
                   ),
                   if (canDelete)
                     TextButton.icon(
-                      style: TextButton.styleFrom(foregroundColor: ThimarTheme.danger),
+                      style: TextButton.styleFrom(foregroundColor: isDark ? const Color(0xFFFF9B8F) : ThimarTheme.danger),
                       onPressed: () => _deleteConsult(id),
                       icon: const Icon(Icons.delete_outline, size: 18),
                       label: const Text('حذف'),
