@@ -29,6 +29,16 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('thimar_app/pubspec.yaml') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: Install librsvg2-bin for vector launcher icons
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
 
@@ -149,7 +159,18 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          flutter build apk --release --no-tree-shake-icons 2>&1 | tee /tmp/flutter_build.log
+          for attempt in 1 2 3; do
+            echo "=== Build attempt $attempt ==="
+            if flutter build apk --release --no-tree-shake-icons 2>&1 | tee /tmp/flutter_build.log; then
+              exit 0
+            fi
+            if grep -q "429\|Too Many Requests" /tmp/flutter_build.log && [ "$attempt" -lt 3 ]; then
+              echo "Maven rate-limited (429); sleeping 35s before retry..."
+              sleep 35
+            else
+              exit 1
+            fi
+          done
 
       - name: Upload build log on failure
         if: failure()
