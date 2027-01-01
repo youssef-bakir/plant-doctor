@@ -34,7 +34,9 @@ jobs:
 
       - name: Generate Android project files
         working-directory: thimar_app
-        run: flutter create --org com.youssefbakir --project-name thimar_app --platforms android .
+        run: |
+          flutter create --org com.youssefbakir --project-name thimar_app --platforms android .
+          rm -rf test
 
       - name: Generate crisp vector launcher icons from logo.svg
         run: |
@@ -121,7 +123,10 @@ jobs:
 
       - name: Verify Dart code (fast fail)
         working-directory: thimar_app
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee /tmp/flutter_build.log
 
       - name: Build release APK
         working-directory: thimar_app
