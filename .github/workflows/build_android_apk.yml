@@ -1,0 +1,98 @@
+name: Build Thimar Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "mobile-android/**"
+      - ".github/workflows/build_android_apk.yml"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor dependencies
+        working-directory: mobile-android
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Android project
+        working-directory: mobile-android
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Set Thimar launcher icons and permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil, xml.etree.ElementTree as ET
+
+          # Copy high-res Thimar icon into Android mipmap folders
+          src_icon = Path("web/img/icons/icon-512.png")
+          res_dir = Path("mobile-android/android/app/src/main/res")
+          if src_icon.exists() and res_dir.exists():
+              for d in res_dir.glob("mipmap-*"):
+                  if d.is_dir():
+                      shutil.copyfile(src_icon, d / "ic_launcher.png")
+                      shutil.copyfile(src_icon, d / "ic_launcher_round.png")
+                      # Remove adaptive xml only if present so PNG icon always renders cleanly
+                      for xml_name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+                          xp = d / xml_name
+                          if xp.exists():
+                              xp.unlink()
+
+          # Ensure INTERNET, CAMERA, and LOCATION permissions are declared
+          manifest_path = Path("mobile-android/android/app/src/main/AndroidManifest.xml")
+          txt = manifest_path.read_text(encoding="utf-8")
+          perms = [
+              "android.permission.INTERNET",
+              "android.permission.CAMERA",
+              "android.permission.ACCESS_COARSE_LOCATION",
+              "android.permission.ACCESS_FINE_LOCATION",
+          ]
+          inject = []
+          for p in perms:
+              if p not in txt:
+                  inject.append(f'    <uses-permission android:name="{p}" />')
+          if inject:
+              txt = txt.replace("<application", "\n".join(inject) + "\n\n    <application", 1)
+              manifest_path.write_text(txt, encoding="utf-8")
+          print("Icons & permissions updated.")
+          PY
+
+      - name: Sync Capacitor Android project
+        working-directory: mobile-android
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: mobile-android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Thimar-Android-APK
+          path: mobile-android/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
