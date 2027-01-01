@@ -352,7 +352,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
         padding: const EdgeInsets.all(14),
         children: [
           DropdownButtonFormField<String>(
-            initialValue: _selectedGov,
+            value: _selectedGov,
             decoration: const InputDecoration(
               labelText: 'اختر المحافظة',
               prefixIcon: Icon(Icons.place_outlined),

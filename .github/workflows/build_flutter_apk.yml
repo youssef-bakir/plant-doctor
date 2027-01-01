@@ -119,9 +119,25 @@ jobs:
         working-directory: thimar_app
         run: flutter pub get
 
+      - name: Verify Dart code (fast fail)
+        working-directory: thimar_app
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
       - name: Build release APK
         working-directory: thimar_app
-        run: flutter build apk --release --no-tree-shake-icons
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter build apk --release --no-tree-shake-icons 2>&1 | tee /tmp/flutter_build.log
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-error-log
+          path: /tmp/flutter_build.log
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Upload Thimar Flutter APK
         uses: actions/upload-artifact@v4
