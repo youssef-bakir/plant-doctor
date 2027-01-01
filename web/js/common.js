@@ -674,9 +674,9 @@ window.PD = (function () {
         stopSpeaking();
         state.lang = state.lang === "ar" ? "en" : "ar";
         localStorage.setItem("pd_lang", state.lang);
-        const res = await fetch("/static/i18n/" + state.lang + ".json?v=74", { cache: "no-store" });
+        const res = await fetch("/static/i18n/" + state.lang + ".json?v=76", { cache: "no-store" });
         state.strings = await res.json();
-        try { sessionStorage.setItem("pd_i18n_v74_" + state.lang, JSON.stringify(state.strings)); } catch (e) {}
+        try { sessionStorage.setItem("pd_i18n_v76_" + state.lang, JSON.stringify(state.strings)); } catch (e) {}
         applyStrings();
         buildRoleNav();
         buildBreadcrumb(true);
@@ -983,6 +983,9 @@ window.PD = (function () {
     if (onChange) activeLangCallback = onChange;
     applyThemeAndMotion();
     runIntroSplash();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
     installPrefetch();
     installSoftRouter();
     installScrollTop();
@@ -991,7 +994,7 @@ window.PD = (function () {
     let cachedLbl = null;
     let cachedUser = null;
     try {
-      const t = sessionStorage.getItem("pd_i18n_v74_" + state.lang);
+      const t = sessionStorage.getItem("pd_i18n_v76_" + state.lang);
       const l = sessionStorage.getItem("pd_labels_v59");
       const u = sessionStorage.getItem("pd_user_cache");
       if (t) cachedTr = JSON.parse(t);
@@ -1033,7 +1036,7 @@ window.PD = (function () {
     }
 
     const [trData, lblData, meRes] = await Promise.all([
-      cachedTr ? Promise.resolve(cachedTr) : loadCachedJson("pd_i18n_v74_" + state.lang, "/static/i18n/" + state.lang + ".json?v=74"),
+      cachedTr ? Promise.resolve(cachedTr) : loadCachedJson("pd_i18n_v76_" + state.lang, "/static/i18n/" + state.lang + ".json?v=76"),
       cachedLbl ? Promise.resolve(cachedLbl) : loadCachedJson("pd_labels_v59", "/api/labels"),
       fetch("/api/auth/me"),
     ]);

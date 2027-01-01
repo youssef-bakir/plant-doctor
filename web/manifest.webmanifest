@@ -1,0 +1,53 @@
+{
+  "name": "ثمار — المنصة الرقمية للزراعة في مصر",
+  "short_name": "ثمار",
+  "description": "فحص أمراض النباتات بالذكاء الاصطناعي، استشارات مهندسين زراعيين، طقس الرش والري، مستشار التربة، وخدمات المزارع.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f4733",
+  "theme_color": "#14533c",
+  "icons": [
+    {
+      "src": "/static/img/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/img/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/img/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "تشخيص الورقة",
+      "short_name": "تشخيص",
+      "url": "/diagnose.html",
+      "icons": [{ "src": "/static/img/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "خدمات المزارع",
+      "short_name": "الخدمات",
+      "url": "/hub.html",
+      "icons": [{ "src": "/static/img/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "استشاراتي",
+      "short_name": "استشاراتي",
+      "url": "/cases.html",
+      "icons": [{ "src": "/static/img/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -287,6 +287,24 @@ def contact_page():
     return FileResponse(str(config.WEB_DIR / "contact.html"))
 
 
+@app.get("/manifest.webmanifest")
+def pwa_manifest():
+    return FileResponse(
+        str(config.WEB_DIR / "manifest.webmanifest"),
+        media_type="application/manifest+json",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
+@app.get("/sw.js")
+def pwa_service_worker():
+    return FileResponse(
+        str(config.WEB_DIR / "sw.js"),
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"},
+    )
+
+
 @app.get("/api/health")
 def health_check(db_ping: int = 0):
     if db_ping:
