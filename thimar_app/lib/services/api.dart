@@ -15,7 +15,7 @@ class ThimarApi {
   Map<String, String> _headers({bool json = false}) {
     final h = <String, String>{
       'X-Requested-With': 'fetch',
-      'User-Agent': 'Thimar-Android/1.0',
+      'User-Agent': 'Thimar-Android/2.0',
     };
     if (json) h['Content-Type'] = 'application/json';
     if (_cookie != null && _cookie!.isNotEmpty) {
@@ -55,7 +55,9 @@ class ThimarApi {
 
   Future<void> loadLabels() async {
     try {
-      final r = await http.get(Uri.parse('$baseUrl/api/labels'), headers: _headers()).timeout(const Duration(seconds: 20));
+      final r = await http
+          .get(Uri.parse('$baseUrl/api/labels'), headers: _headers())
+          .timeout(const Duration(seconds: 20));
       if (r.statusCode == 200) {
         final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
         labels = (d['labels'] as Map<String, dynamic>?) ?? {};
@@ -73,7 +75,9 @@ class ThimarApi {
   }
 
   Future<Map<String, dynamic>?> getHealth() async {
-    final r = await http.get(Uri.parse('$baseUrl/api/health'), headers: _headers()).timeout(const Duration(seconds: 15));
+    final r = await http
+        .get(Uri.parse('$baseUrl/api/health'), headers: _headers())
+        .timeout(const Duration(seconds: 15));
     if (r.statusCode == 200) {
       return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
     }
@@ -116,8 +120,37 @@ class ThimarApi {
     throw Exception(d['error_code'] ?? 'CHAT_ERROR');
   }
 
+  Future<Map<String, dynamic>> recommendSoil({
+    required double n,
+    required double p,
+    required double k,
+    required double temperature,
+    required double humidity,
+    required double ph,
+    required double rainfall,
+  }) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/soil/recommend'),
+          headers: _headers(json: true),
+          body: jsonEncode({
+            'N': n,
+            'P': p,
+            'K': k,
+            'temperature': temperature,
+            'humidity': humidity,
+            'ph': ph,
+            'rainfall': rainfall,
+          }),
+        )
+        .timeout(const Duration(seconds: 25));
+    return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+  }
+
   Future<List<dynamic>> getSupplies() async {
-    final r = await http.get(Uri.parse('$baseUrl/api/supplies'), headers: _headers()).timeout(const Duration(seconds: 20));
+    final r = await http
+        .get(Uri.parse('$baseUrl/api/supplies'), headers: _headers())
+        .timeout(const Duration(seconds: 20));
     if (r.statusCode == 200) {
       final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       return (d['items'] as List<dynamic>?) ?? [];
@@ -126,7 +159,9 @@ class ThimarApi {
   }
 
   Future<List<dynamic>> getJobs() async {
-    final r = await http.get(Uri.parse('$baseUrl/api/jobs'), headers: _headers()).timeout(const Duration(seconds: 20));
+    final r = await http
+        .get(Uri.parse('$baseUrl/api/jobs'), headers: _headers())
+        .timeout(const Duration(seconds: 20));
     if (r.statusCode == 200) {
       final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       return (d['jobs'] as List<dynamic>?) ?? [];
@@ -135,7 +170,9 @@ class ThimarApi {
   }
 
   Future<List<dynamic>> getMarket() async {
-    final r = await http.get(Uri.parse('$baseUrl/api/market'), headers: _headers()).timeout(const Duration(seconds: 20));
+    final r = await http
+        .get(Uri.parse('$baseUrl/api/market'), headers: _headers())
+        .timeout(const Duration(seconds: 20));
     if (r.statusCode == 200) {
       final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       return (d['listings'] as List<dynamic>?) ?? [];
@@ -155,7 +192,9 @@ class ThimarApi {
 
   Future<Map<String, dynamic>?> refreshMe() async {
     try {
-      final r = await http.get(Uri.parse('$baseUrl/api/auth/me'), headers: _headers()).timeout(const Duration(seconds: 15));
+      final r = await http
+          .get(Uri.parse('$baseUrl/api/auth/me'), headers: _headers())
+          .timeout(const Duration(seconds: 15));
       if (r.statusCode == 200) {
         final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
         currentUser = d['user'] as Map<String, dynamic>?;
@@ -183,15 +222,72 @@ class ThimarApi {
     return {'ok': false, 'error': d['error_code'] ?? 'INVALID_CREDENTIALS'};
   }
 
+  Future<Map<String, dynamic>> register({
+    required String username,
+    required String password,
+    required String fullName,
+    String phone = '',
+  }) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/auth/register'),
+          headers: _headers(json: true),
+          body: jsonEncode({
+            'username': username,
+            'password': password,
+            'full_name': fullName,
+            'phone': phone,
+            'language': 'ar',
+            'role': 'farmer',
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+    await _saveCookieFrom(r);
+    final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    if ((r.statusCode == 200 || r.statusCode == 201) && d['user'] != null) {
+      currentUser = d['user'] as Map<String, dynamic>;
+      return {'ok': true, 'user': currentUser};
+    }
+    return {'ok': false, 'error': d['error_code'] ?? 'REGISTER_FAILED'};
+  }
+
   Future<void> logout() async {
     try {
-      await http.post(Uri.parse('$baseUrl/api/auth/logout'), headers: _headers()).timeout(const Duration(seconds: 10));
+      await http
+          .post(Uri.parse('$baseUrl/api/auth/logout'), headers: _headers())
+          .timeout(const Duration(seconds: 10));
     } catch (_) {}
     await clearSession();
   }
 
+  Future<Map<String, dynamic>> getNotifications() async {
+    try {
+      final r = await http
+          .get(Uri.parse('$baseUrl/api/notifications'), headers: _headers())
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) {
+        return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+      }
+    } catch (_) {}
+    return {'notifications': [], 'unread': 0};
+  }
+
+  Future<void> markNotificationsRead({int? id}) async {
+    try {
+      await http
+          .post(
+            Uri.parse('$baseUrl/api/notifications/read'),
+            headers: _headers(json: true),
+            body: jsonEncode({'id': id}),
+          )
+          .timeout(const Duration(seconds: 10));
+    } catch (_) {}
+  }
+
   Future<List<dynamic>> getConsults() async {
-    final r = await http.get(Uri.parse('$baseUrl/api/consults'), headers: _headers()).timeout(const Duration(seconds: 20));
+    final r = await http
+        .get(Uri.parse('$baseUrl/api/consults'), headers: _headers())
+        .timeout(const Duration(seconds: 20));
     if (r.statusCode == 200) {
       final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       return (d['consultations'] as List<dynamic>?) ?? [];
@@ -211,8 +307,53 @@ class ThimarApi {
   }
 
   Future<bool> deleteConsult(int id) async {
-    final r = await http.delete(Uri.parse('$baseUrl/api/consults/$id'), headers: _headers()).timeout(const Duration(seconds: 15));
+    final r = await http
+        .delete(Uri.parse('$baseUrl/api/consults/$id'), headers: _headers())
+        .timeout(const Duration(seconds: 15));
     return r.statusCode == 200;
+  }
+
+  Future<List<dynamic>> getConsultMessages(int cid) async {
+    final r = await http
+        .get(Uri.parse('$baseUrl/api/consults/$cid/messages'), headers: _headers())
+        .timeout(const Duration(seconds: 15));
+    if (r.statusCode == 200) {
+      final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+      return (d['messages'] as List<dynamic>?) ?? [];
+    }
+    return [];
+  }
+
+  Future<bool> sendConsultMessage(int cid, String body) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/consults/$cid/messages'),
+          headers: _headers(json: true),
+          body: jsonEncode({'body': body}),
+        )
+        .timeout(const Duration(seconds: 15));
+    return r.statusCode == 200 || r.statusCode == 201;
+  }
+
+  Future<bool> postContact({
+    required String name,
+    required String email,
+    required String subject,
+    required String message,
+  }) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/contact'),
+          headers: _headers(json: true),
+          body: jsonEncode({
+            'name': name,
+            'email': email,
+            'subject': subject,
+            'message': message,
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+    return r.statusCode == 200 || r.statusCode == 201;
   }
 
   String consultImageUrl(int id) => '$baseUrl/api/consults/$id/image';

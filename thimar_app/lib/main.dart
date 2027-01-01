@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/account_screen.dart';
 import 'screens/chat_screen.dart';
@@ -10,6 +11,12 @@ import 'theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Ensure clean status bar styling with zero overlap under system icons.
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+  ));
   await ThimarApi.instance.init();
   runApp(const ThimarApp());
 }
@@ -57,8 +64,14 @@ class ThimarShell extends StatefulWidget {
 
 class _ThimarShellState extends State<ThimarShell> {
   int _index = 0;
+  int _serviceSection = 0;
 
-  void _go(int i) => setState(() => _index = i);
+  void _go(int i, {int serviceIndex = 0}) {
+    setState(() {
+      _index = i;
+      if (i == 3) _serviceSection = serviceIndex;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +79,7 @@ class _ThimarShellState extends State<ThimarShell> {
       HomeScreen(onNavigate: _go),
       const DiagnoseScreen(),
       const ChatScreen(),
-      const ServicesScreen(),
+      ServicesScreen(initialSection: _serviceSection),
       AccountScreen(isDark: widget.isDark, onToggleTheme: widget.onToggleTheme),
     ];
 
@@ -74,31 +87,31 @@ class _ThimarShellState extends State<ThimarShell> {
       body: IndexedStack(index: _index, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: _go,
+        onDestinationSelected: (i) => _go(i),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
+            selectedIcon: Icon(Icons.home_rounded),
             label: 'الرئيسية',
           ),
           NavigationDestination(
             icon: Icon(Icons.document_scanner_outlined),
-            selectedIcon: Icon(Icons.document_scanner),
+            selectedIcon: Icon(Icons.document_scanner_rounded),
             label: 'تشخيص',
           ),
           NavigationDestination(
             icon: Icon(Icons.smart_toy_outlined),
-            selectedIcon: Icon(Icons.smart_toy),
+            selectedIcon: Icon(Icons.smart_toy_rounded),
             label: 'المساعد',
           ),
           NavigationDestination(
             icon: Icon(Icons.grid_view_outlined),
-            selectedIcon: Icon(Icons.grid_view),
+            selectedIcon: Icon(Icons.grid_view_rounded),
             label: 'الخدمات',
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
             label: 'حسابي',
           ),
         ],
