@@ -1,0 +1,29 @@
+name: thimar_app
+description: Native Flutter Android app for Thimar (ثمار) agricultural platform
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.2.2
+  image_picker: ^1.1.2
+  audioplayers: ^6.1.0
+  shared_preferences: ^2.3.3
+  url_launcher: ^6.3.1
+  flutter_svg: ^2.0.10+1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.svg

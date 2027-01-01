@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-label="Thimar">
+  <defs>
+    <linearGradient id="thBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f4733"/>
+      <stop offset="100%" stop-color="#1f7a56"/>
+    </linearGradient>
+    <linearGradient id="thGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f3c14b"/>
+      <stop offset="100%" stop-color="#c7881a"/>
+    </linearGradient>
+  </defs>
+  <rect width="36" height="36" rx="9" fill="url(#thBg)"/>
+  <path d="M18 28.5c-5.8-1.8-9.5-6.6-9.5-12.3 3.7.4 7.3 2.5 9.5 6.1 2.2-3.6 5.8-5.7 9.5-6.1 0 5.7-3.7 10.5-9.5 12.3Z" fill="#f7faf8"/>
+  <path d="M18 21.8c-1.8-2.8-2.4-6 0-10.2 2.4 4.2 1.8 7.4 0 10.2Z" fill="url(#thGold)"/>
+  <circle cx="18" cy="8.2" r="2.2" fill="#f3c14b"/>
+</svg>
