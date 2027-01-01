@@ -2,10 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api.dart';
 import '../theme.dart';
+import 'service_guide_card.dart';
 
 class ServicesScreen extends StatefulWidget {
   final int initialSection;
-  const ServicesScreen({super.key, this.initialSection = 0});
+  final bool standalone;
+  final String? standaloneTitle;
+  final bool isAr;
+  const ServicesScreen({
+    super.key,
+    this.initialSection = 0,
+    this.standalone = false,
+    this.standaloneTitle,
+    this.isAr = true,
+  });
 
   @override
   State<ServicesScreen> createState() => _ServicesScreenState();
@@ -315,9 +325,89 @@ class _ServicesScreenState extends State<ServicesScreen> {
   Color _ink(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? ThimarTheme.inkDark : ThimarTheme.inkLight;
 
+  Widget _guideFor(int section) {
+    final ar = widget.isAr;
+    switch (section) {
+      case 0:
+        return ServiceGuideCard(
+          title: ar ? 'كيف تستخدم دليل الأسمدة والتقاوي؟' : 'How to use Supplies & Outlets?',
+          steps: ar
+              ? ['ابحث باسم الصنف أو المحصول أو المحافظة.', 'استخدم أزرار التصنيف (الكل / تقاوي / أسمدة / منافذ).', 'اضغط «اتصال مباشر» للاتصال بالمنفذ أو المديرية فوراً.']
+              : ['Search by item, crop, or governorate.', 'Filter by category (All / Seeds / Fertilizers / Outlets).', 'Tap Direct Call to dial the outlet immediately.'],
+        );
+      case 1:
+        return ServiceGuideCard(
+          title: ar ? 'كيف تستخدم مستشار التربة؟' : 'How to use Soil Advisor?',
+          steps: ar
+              ? ['اختر نموذجاً جاهزاً (الدلتا / صحراوية / بارد) أو حرّك المؤشرات حسب تحليل تربتك.', 'اضغط «اقترح أنسب 3 محاصيل» ليقوم الذكاء الاصطناعي بترتيب الخيارات.', 'راجع الشارات الخضراء (داخل المدى) والصفراء (خارج المدى) لكل عنصر.']
+              : ['Pick a preset or adjust sliders from your soil test.', 'Tap Recommend Top 3 Crops.', 'Check green (in range) vs amber (out of range) badges per parameter.'],
+        );
+      case 2:
+        return ServiceGuideCard(
+          title: ar ? 'كيف تستخدم الطقس الحي للرش والري؟' : 'How to use Live Weather?',
+          steps: ar
+              ? ['اختر محافظتك من قائمة الـ 27 محافظة مصرية.', 'حدد المحصول ونوع التربة للحصول على توصيات دقيقة.', 'راجع مؤشر الرش (0–100) وأفضل ساعات الرش والري قبل النزول للحقل.']
+              : ['Select your Egyptian governorate (all 27 supported).', 'Choose crop and soil type for tailored rules.', 'Review the spray score (0–100) and optimal windows before spraying.'],
+        );
+      case 3:
+        return ServiceGuideCard(
+          title: ar ? 'كيف تستخدم التقويم الزراعي؟' : 'How to use Crop Calendar?',
+          steps: ar
+              ? ['صفّي حسب الموسم الزراعي (الشتوي / الصيفي / النيلي).', 'راجع مواعيد الزراعة والحصاد والنصيحة الذهبية لكل محصول.']
+              : ['Filter by season (Winter / Summer / Nili).', 'Review planting, harvest windows, and key tips.'],
+        );
+      case 4:
+        return ServiceGuideCard(
+          title: ar ? 'كيف تتقدم لفرص العمل؟' : 'How to apply for Jobs?',
+          steps: ar
+              ? ['تصفّح الوظائف المتاحة للمهندسين والعمالة الزراعية.', 'اضغط «تواصل هاتفياً» للاتصال بصاحب العمل مباشرة.']
+              : ['Browse open roles for agronomists and farm workers.', 'Tap Call to contact the employer directly.'],
+        );
+      case 5:
+        return ServiceGuideCard(
+          title: ar ? 'كيف تتعامل مع السوق المباشر؟' : 'How to use Direct Market?',
+          steps: ar
+              ? ['راجع المحصول والكمية والسعر والمحافظة لكل عرض.', 'اضغط «اتصال بالبائع» للتفاوض والاتفاق المباشر بدون وسيط.']
+              : ['Review crop, quantity, price, and governorate.', 'Tap Call Seller to negotiate directly.'],
+        );
+      default:
+        return ServiceGuideCard(
+          title: ar ? 'كيف تستخدم دليل الأمراض؟' : 'How to use Disease Guide?',
+          steps: ar
+              ? ['اكتب اسم المحصول أو المرض في مربع البحث.', 'اضغط على أي حالة لعرض الأعراض الرئيسية المميزة لها.']
+              : ['Search by crop or disease name.', 'Tap any entry to view key symptoms.'],
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pages = [
+      _buildSuppliesTab(),
+      _buildSoilTab(),
+      _buildWeatherTab(),
+      _buildCalendarTab(),
+      _buildJobsTab(),
+      _buildMarketTab(),
+      _buildDiseaseGuideTab(),
+    ];
+
+    if (widget.standalone) {
+      return Scaffold(
+        appBar: AppBar(title: Text(widget.standaloneTitle ?? (_sections[_section]['label'] as String))),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+              child: _guideFor(_section),
+            ),
+            Expanded(child: pages[_section]),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: Text(_sections[_section]['label'] as String)),
       body: Column(
@@ -379,18 +469,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
           ),
           const Divider(height: 1),
           Expanded(
-            child: IndexedStack(
-              index: _section,
-              children: [
-                _buildSuppliesTab(),
-                _buildSoilTab(),
-                _buildWeatherTab(),
-                _buildCalendarTab(),
-                _buildJobsTab(),
-                _buildMarketTab(),
-                _buildDiseaseGuideTab(),
-              ],
-            ),
+            child: IndexedStack(index: _section, children: pages),
           ),
         ],
       ),

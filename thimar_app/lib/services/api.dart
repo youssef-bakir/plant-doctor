@@ -387,6 +387,109 @@ class ThimarApi {
     return r.statusCode == 200 || r.statusCode == 201;
   }
 
+  // --- Engineer APIs ---
+  Future<Map<String, dynamic>> claimConsult(int cid) async {
+    final r = await http
+        .post(Uri.parse('$baseUrl/api/consults/$cid/claim'), headers: _headers())
+        .timeout(const Duration(seconds: 15));
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {}
+    return {'ok': r.statusCode == 200, 'error': d['error_code'] ?? 'HTTP_${r.statusCode}'};
+  }
+
+  Future<Map<String, dynamic>> requestClaimConsult(int cid, String message) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/consults/$cid/request-claim'),
+          headers: _headers(json: true),
+          body: jsonEncode({'message': message}),
+        )
+        .timeout(const Duration(seconds: 15));
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {}
+    return {'ok': r.statusCode == 200 || r.statusCode == 201, 'error': d['error_code'] ?? 'HTTP_${r.statusCode}'};
+  }
+
+  Future<Map<String, dynamic>> submitVerdict(int cid, String verdictLabel, String verdictNote) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/consults/$cid/verdict'),
+          headers: _headers(json: true),
+          body: jsonEncode({
+            'verdict_label': verdictLabel,
+            'verdict_note': verdictNote,
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {}
+    return {'ok': r.statusCode == 200, 'error': d['error_code'] ?? 'HTTP_${r.statusCode}'};
+  }
+
+  // --- Admin APIs ---
+  Future<Map<String, dynamic>> getAdminDashboard() async {
+    final r = await http
+        .get(Uri.parse('$baseUrl/api/admin/dashboard'), headers: _headers())
+        .timeout(const Duration(seconds: 20));
+    final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    if (r.statusCode != 200) throw Exception(d['error_code'] ?? 'ADMIN_${r.statusCode}');
+    return d;
+  }
+
+  Future<bool> decideEngineer(int uid, {required bool approve, String reason = ''}) async {
+    final action = approve ? 'approve' : 'reject';
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/admin/engineers/$uid/$action'),
+          headers: _headers(json: true),
+          body: jsonEncode({'reason': reason}),
+        )
+        .timeout(const Duration(seconds: 15));
+    return r.statusCode == 200;
+  }
+
+  Future<List<dynamic>> getAdminConsults() async {
+    final r = await http
+        .get(Uri.parse('$baseUrl/api/admin/consults'), headers: _headers())
+        .timeout(const Duration(seconds: 20));
+    if (r.statusCode == 200) {
+      final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+      return (d['consultations'] as List<dynamic>?) ?? [];
+    }
+    return [];
+  }
+
+  Future<bool> deleteAdminConsult(int cid) async {
+    final r = await http
+        .delete(Uri.parse('$baseUrl/api/admin/consults/$cid'), headers: _headers())
+        .timeout(const Duration(seconds: 15));
+    return r.statusCode == 200;
+  }
+
+  Future<List<dynamic>> getAdminContacts() async {
+    final r = await http
+        .get(Uri.parse('$baseUrl/api/admin/contact-messages'), headers: _headers())
+        .timeout(const Duration(seconds: 20));
+    if (r.statusCode == 200) {
+      final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+      return (d['messages'] as List<dynamic>?) ?? [];
+    }
+    return [];
+  }
+
+  Future<bool> deleteAdminContact(int mid) async {
+    final r = await http
+        .delete(Uri.parse('$baseUrl/api/admin/contact-messages/$mid'), headers: _headers())
+        .timeout(const Duration(seconds: 15));
+    return r.statusCode == 200;
+  }
+
   String consultImageUrl(int id) => '$baseUrl/api/consults/$id/image';
   Map<String, String> get authHeaders => _headers();
 }

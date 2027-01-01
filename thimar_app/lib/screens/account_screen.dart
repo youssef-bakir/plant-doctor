@@ -2,11 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../services/api.dart';
 import '../theme.dart';
+import 'admin_panel.dart';
+import 'engineer_panel.dart';
 
 class AccountScreen extends StatefulWidget {
   final bool isDark;
+  final bool isAr;
   final VoidCallback onToggleTheme;
-  const AccountScreen({super.key, required this.isDark, required this.onToggleTheme});
+  final VoidCallback onToggleLang;
+  final VoidCallback onUserChanged;
+  const AccountScreen({
+    super.key,
+    required this.isDark,
+    required this.isAr,
+    required this.onToggleTheme,
+    required this.onToggleLang,
+    required this.onUserChanged,
+  });
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
@@ -77,7 +89,10 @@ class _AccountScreenState extends State<AccountScreen> {
       if (res['ok'] == true) {
         _passCtrl.clear();
         setState(() => _busy = false);
-        await _loadConsults();
+        widget.onUserChanged();
+        if (ThimarApi.instance.currentUser?['role'] == 'farmer') {
+          await _loadConsults();
+        }
       } else {
         setState(() {
           _busy = false;
@@ -102,6 +117,7 @@ class _AccountScreenState extends State<AccountScreen> {
       _busy = false;
       _consults = [];
     });
+    widget.onUserChanged();
   }
 
   Future<void> _deleteConsult(int id) async {
@@ -415,7 +431,13 @@ class _AccountScreenState extends State<AccountScreen> {
     final user = ThimarApi.instance.currentUser;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('حسابي واستشاراتي'),
+        title: Text(
+          user?['role'] == 'admin'
+              ? (widget.isAr ? 'لوحة الإدارة وحسابي' : 'Admin Dashboard')
+              : user?['role'] == 'engineer'
+                  ? (widget.isAr ? 'لوحة المهندس الزراعي' : 'Engineer Workbench')
+                  : (widget.isAr ? 'حسابي واستشاراتي' : 'Account & Consultations'),
+        ),
         actions: [
           IconButton(
             tooltip: widget.isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
@@ -427,7 +449,8 @@ class _AccountScreenState extends State<AccountScreen> {
       body: RefreshIndicator(
         onRefresh: () async {
           await ThimarApi.instance.refreshMe();
-          if (ThimarApi.instance.currentUser != null) await _loadConsults();
+          widget.onUserChanged();
+          if (ThimarApi.instance.currentUser?['role'] == 'farmer') await _loadConsults();
           if (mounted) setState(() {});
         },
         child: ListView(
@@ -435,22 +458,35 @@ class _AccountScreenState extends State<AccountScreen> {
           children: [
             if (user == null) _buildAuthCard() else _buildUserCard(user),
             const SizedBox(height: 14),
-            if (user != null) ...[
+            if (user != null && user['role'] == 'engineer') ...[
+              EngineerPanel(
+                user: user,
+                isAr: widget.isAr,
+                onRefreshUser: () async {
+                  await ThimarApi.instance.refreshMe();
+                  widget.onUserChanged();
+                  if (mounted) setState(() {});
+                },
+                onOpenChat: _openConsultChat,
+              ),
+            ] else if (user != null && user['role'] == 'admin') ...[
+              AdminPanel(isAr: widget.isAr),
+            ] else if (user != null) ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('استشاراتي', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                  TextButton.icon(onPressed: _loadConsults, icon: const Icon(Icons.refresh, size: 18), label: const Text('تحديث')),
+                  Text(widget.isAr ? 'استشاراتي' : 'My Consultations', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  TextButton.icon(onPressed: _loadConsults, icon: const Icon(Icons.refresh, size: 18), label: Text(widget.isAr ? 'تحديث' : 'Refresh')),
                 ],
               ),
               const SizedBox(height: 6),
               if (_loadingConsults)
                 const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
               else if (_consults.isEmpty)
-                const Card(
+                Card(
                   child: Padding(
-                    padding: EdgeInsets.all(18),
-                    child: Text('لا توجد استشارات مسجلة حتى الآن. أرسل حالة من تبويب «تشخيص».'),
+                    padding: const EdgeInsets.all(18),
+                    child: Text(widget.isAr ? 'لا توجد استشارات مسجلة حتى الآن. أرسل حالة من تبويب «تشخيص».' : 'No consultations yet. Submit one from the Scan tab.'),
                   ),
                 )
               else
@@ -460,17 +496,25 @@ class _AccountScreenState extends State<AccountScreen> {
             Card(
               child: Column(
                 children: [
+                  ListTile(
+                    leading: Icon(Icons.language_rounded, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
+                    title: Text(widget.isAr ? 'اللغة' : 'Language', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(widget.isAr ? 'العربية (الافتراضية)' : 'English'),
+                    trailing: Text(widget.isAr ? 'English' : 'العربية', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    onTap: widget.onToggleLang,
+                  ),
+                  const Divider(height: 1),
                   SwitchListTile(
                     secondary: Icon(widget.isDark ? Icons.dark_mode : Icons.light_mode, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
-                    title: const Text('الوضع الداكن', style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('مريح للعين في الإضاءة الضعيفة'),
+                    title: Text(widget.isAr ? 'الوضع الداكن' : 'Dark Mode', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(widget.isAr ? 'مريح للعين في الإضاءة الضعيفة' : 'Easier on the eyes in low light'),
                     value: widget.isDark,
                     onChanged: (_) => widget.onToggleTheme(),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: Icon(Icons.mail_outline_rounded, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
-                    title: const Text('تواصل معنا / اقترح ميزة', style: TextStyle(fontWeight: FontWeight.w700)),
+                    title: Text(widget.isAr ? 'تواصل معنا / اقترح ميزة' : 'Contact Us', style: const TextStyle(fontWeight: FontWeight.w700)),
                     trailing: const Icon(Icons.chevron_left_rounded),
                     onTap: _openContact,
                   ),
@@ -484,7 +528,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   SvgPicture.asset('assets/logo.svg', width: 42, height: 42),
                   const SizedBox(height: 8),
                   Text(
-                    'منصة ثمار الزراعية • الإصدار 2.1.0',
+                    widget.isAr ? 'منصة ثمار الزراعية • الإصدار 3.0.0' : 'Thimar Platform • v3.0.0',
                     style: TextStyle(
                       fontSize: 12.5,
                       color: isDark ? ThimarTheme.mutedDark : ThimarTheme.mutedLight,

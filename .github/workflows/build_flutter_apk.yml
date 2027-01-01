@@ -39,6 +39,19 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
 
+      - name: Cache stable Android signing keystore (enables in-place APK updates)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: thimar-android-debug-keystore-v1
+
+      - name: Ensure stable keystore exists
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Thimar,O=Thimar,C=EG"
+          fi
+
       - name: Install librsvg2-bin for vector launcher icons
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
 

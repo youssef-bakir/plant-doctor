@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../l10n.dart';
 import '../services/api.dart';
 import '../theme.dart';
+import 'services_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  final void Function(int tabIndex, {int serviceIndex}) onNavigate;
-  const HomeScreen({super.key, required this.onNavigate});
+  final bool isAr;
+  final VoidCallback onToggleLang;
+  final void Function(int tabIndex) onNavigate;
+  const HomeScreen({
+    super.key,
+    required this.isAr,
+    required this.onToggleLang,
+    required this.onNavigate,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -52,34 +61,47 @@ class _HomeScreenState extends State<HomeScreen> {
           _unread = 0;
         }
       });
-    } catch (_) {
-      // Keep graceful defaults when offline.
-    } finally {
+    } catch (_) {} finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  String _notifTitleAr(String raw) {
+  void _openServicePage(int sectionIndex, String title) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ServicesScreen(
+          initialSection: sectionIndex,
+          standalone: true,
+          standaloneTitle: title,
+          isAr: widget.isAr,
+        ),
+      ),
+    );
+  }
+
+  String _notifTitle(String raw) {
+    final ar = widget.isAr;
     switch (raw) {
       case 'notif_new_msg':
-        return 'رسالة جديدة في استشارة';
+        return ar ? 'رسالة جديدة في استشارة' : 'New consultation message';
       case 'notif_consult_claimed':
-        return 'استلم مهندس زراعي استشارتك';
+        return ar ? 'استلم مهندس زراعي استشارتك' : 'Engineer claimed your case';
       case 'notif_consult_closed':
-        return 'تم الرد النهائي على استشارتك';
+        return ar ? 'تم الرد النهائي على استشارتك' : 'Final verdict received';
       case 'notif_claim_request':
-        return 'طلب مراجعة من مهندس زراعي';
+        return ar ? 'طلب مراجعة من مهندس زراعي' : 'Engineer requested to review';
       case 'notif_engineer_approved':
-        return 'تم اعتماد حسابك كمهندس زراعي';
+        return ar ? 'تم اعتماد حسابك كمهندس زراعي' : 'Your engineer account is approved';
       default:
         return raw;
     }
   }
 
   Future<void> _openNotifications() async {
+    final ar = widget.isAr;
     if (ThimarApi.instance.currentUser == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('سجّل دخولك من تبويب «حسابي» لعرض التنبيهات.')),
+        SnackBar(content: Text(ar ? 'سجّل دخولك من تبويب «حسابي» لعرض التنبيهات.' : 'Log in from Account tab to see notifications.')),
       );
       return;
     }
@@ -87,9 +109,6 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
@@ -100,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('التنبيهات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  Text(ar ? 'التنبيهات' : 'Notifications', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                   if (_unread > 0)
                     TextButton(
                       onPressed: () async {
@@ -110,15 +129,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           Navigator.pop(ctx);
                         }
                       },
-                      child: const Text('تحديد الكل كمقروء'),
+                      child: Text(ar ? 'تحديد الكل كمقروء' : 'Mark all read'),
                     ),
                 ],
               ),
               const SizedBox(height: 8),
               if (_notifs.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 28),
-                  child: Center(child: Text('لا توجد تنبيهات جديدة حالياً.')),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
+                  child: Center(child: Text(ar ? 'لا توجد تنبيهات جديدة حالياً.' : 'No notifications right now.')),
                 )
               else
                 ConstrainedBox(
@@ -141,11 +160,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         title: Text(
-                          _notifTitleAr((n['title'] ?? n['message'] ?? 'تنبيه').toString()),
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: isRead ? FontWeight.w600 : FontWeight.w800,
-                          ),
+                          _notifTitle((n['title'] ?? n['message'] ?? '').toString()),
+                          style: TextStyle(fontSize: 13.5, fontWeight: isRead ? FontWeight.w600 : FontWeight.w800),
                         ),
                         subtitle: n['body'] != null ? Text(n['body'].toString(), style: const TextStyle(fontSize: 12)) : null,
                       );
@@ -161,64 +177,95 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = ThimarL10n(widget.isAr);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final user = ThimarApi.instance.currentUser;
+    final role = (user?['role'] ?? '').toString();
     final firstName = (user?['full_name'] ?? user?['username'] ?? '').toString().trim().split(' ').first;
+    final muted = isDark ? ThimarTheme.mutedDark : ThimarTheme.mutedLight;
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: ThimarTheme.emeraldDeep,
-        toolbarHeight: 62,
+        toolbarHeight: 64,
         title: Row(
           children: [
-            SvgPicture.asset('assets/logo.svg', width: 34, height: 34),
+            SvgPicture.asset('assets/logo.svg', width: 35, height: 35),
             const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('ثِمَار', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, height: 1.1)),
-                Text(
-                  firstName.isNotEmpty ? 'أهلاً، $firstName' : 'منصتك الزراعية الذكية',
-                  style: const TextStyle(fontSize: 11.5, color: Colors.white70, fontWeight: FontWeight.w500),
-                ),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.appName, style: const TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800, height: 1.1)),
+                  Text(
+                    firstName.isNotEmpty
+                        ? (widget.isAr ? 'أهلاً، $firstName' : 'Welcome, $firstName')
+                        : l10n.tagline,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
         actions: [
+          // AR / EN language toggle pill (default Arabic)
           Padding(
-            padding: const EdgeInsets.only(left: 10),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                IconButton(
-                  tooltip: 'التنبيهات',
-                  onPressed: _openNotifications,
-                  icon: const Icon(Icons.notifications_outlined, size: 25),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: widget.onToggleLang,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white30),
                 ),
-                if (_unread > 0)
-                  Positioned(
-                    top: 9,
-                    right: 9,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: ThimarTheme.goldLight,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        _unread > 9 ? '9+' : '$_unread',
-                        style: const TextStyle(
-                          color: ThimarTheme.emeraldDeep,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.language_rounded, size: 15, color: Colors.white),
+                    const SizedBox(width: 4),
+                    Text(
+                      widget.isAr ? 'EN' : 'ع',
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
                     ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
+          const SizedBox(width: 2),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                tooltip: widget.isAr ? 'التنبيهات' : 'Notifications',
+                onPressed: _openNotifications,
+                icon: const Icon(Icons.notifications_outlined, size: 24),
+              ),
+              if (_unread > 0)
+                Positioned(
+                  top: 10,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: ThimarTheme.goldLight,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      _unread > 9 ? '9+' : '$_unread',
+                      style: const TextStyle(color: ThimarTheme.emeraldDeep, fontSize: 10, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 4),
         ],
       ),
       body: RefreshIndicator(
@@ -227,16 +274,16 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            // Curved emerald hero banner
+            // Executive emerald hero banner
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 22),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   colors: [ThimarTheme.emeraldDeep, ThimarTheme.emerald, ThimarTheme.emeraldBright],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
                 ),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,32 +294,27 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: Colors.white.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.auto_awesome, color: ThimarTheme.goldLight, size: 15),
-                        SizedBox(width: 5),
+                        const Icon(Icons.auto_awesome, color: ThimarTheme.goldLight, size: 14),
+                        const SizedBox(width: 5),
                         Text(
-                          'ذكاء اصطناعي + استشارة مهندسين معتمدين',
-                          style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                          l10n.heroPill,
+                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'تشخيص أدق. قرار أسرع.\nمحصول أكبر.',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      height: 1.32,
-                    ),
+                  Text(
+                    l10n.heroTitle,
+                    style: const TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800, height: 1.3),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'صوّر ورقة النبات وخد خطة علاج ورعاية كاملة ومسموعة بصوت مصري طبيعي في ثوانٍ.',
-                    style: TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.5),
+                  Text(
+                    l10n.heroSub,
+                    style: const TextStyle(color: Colors.white70, fontSize: 13.3, height: 1.5),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -282,7 +324,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: ElevatedButton.icon(
                           onPressed: () => widget.onNavigate(1),
                           icon: const Icon(Icons.document_scanner_rounded, size: 20),
-                          label: const Text('افحص ورقة الآن'),
+                          label: Text(l10n.heroScan),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: ThimarTheme.goldLight,
                             foregroundColor: ThimarTheme.emeraldDeep,
@@ -296,7 +338,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: OutlinedButton.icon(
                           onPressed: () => widget.onNavigate(2),
                           icon: const Icon(Icons.smart_toy_outlined, size: 19, color: Colors.white),
-                          label: const Text('اسأل ثمار', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                          label: Text(l10n.heroAsk, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                           style: OutlinedButton.styleFrom(
                             backgroundColor: Colors.white.withValues(alpha: 0.12),
                             foregroundColor: Colors.white,
@@ -322,7 +364,53 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: LinearProgressIndicator(minHeight: 2.5, borderRadius: BorderRadius.all(Radius.circular(4))),
                     ),
 
-                  // 4 live stat tiles
+                  // Role-specific quick access banner for Engineer / Admin
+                  if (role == 'engineer' || role == 'admin') ...[
+                    Card(
+                      color: isDark ? const Color(0xFF173127) : ThimarTheme.emeraldSoft,
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: ThimarTheme.emerald,
+                          child: Icon(
+                            role == 'admin' ? Icons.admin_panel_settings_rounded : Icons.engineering_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        title: Text(
+                          role == 'admin'
+                              ? (widget.isAr ? 'لوحة تحكم الإدارة جاهزة' : 'Admin Dashboard Ready')
+                              : (widget.isAr ? 'لوحة المهندس الزراعي جاهزة' : 'Engineer Workbench Ready'),
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                        ),
+                        subtitle: Text(
+                          role == 'admin'
+                              ? (widget.isAr ? 'اعتماد المهندسين، الاستشارات والرسائل' : 'Approve engineers, review cases & messages')
+                              : (widget.isAr ? 'استلام الاستشارات، الشات، والقرار النهائي' : 'Claim cases, chat & submit verdicts'),
+                          style: TextStyle(fontSize: 12, color: muted),
+                        ),
+                        trailing: const Icon(Icons.chevron_left_rounded),
+                        onTap: () => widget.onNavigate(4),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+
+                  // 3-step onboarding strip
+                  Text(l10n.howItWorks, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      _stepPill('1', l10n.step1, Icons.camera_alt_rounded, isDark),
+                      const SizedBox(width: 8),
+                      _stepPill('2', l10n.step2, Icons.hearing_rounded, isDark),
+                      const SizedBox(width: 8),
+                      _stepPill('3', l10n.step3, Icons.support_agent_rounded, isDark),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+
+                  // 4 live stats
                   GridView.count(
                     crossAxisCount: 2,
                     mainAxisSpacing: 10,
@@ -331,27 +419,27 @@ class _HomeScreenState extends State<HomeScreen> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     children: [
-                      _statCard('$_classes', 'مرض وحالة مدعومة', Icons.biotech_rounded, ThimarTheme.emeraldBright, isDark),
-                      _statCard('$_supplies', 'سماد وتقاوي ومنفذ', Icons.storefront_rounded, ThimarTheme.gold, isDark),
-                      _statCard('$_jobs', 'فرصة عمل زراعية', Icons.work_rounded, ThimarTheme.info, isDark),
-                      _statCard('$_market', 'عرض في السوق', Icons.shopping_bag_rounded, const Color(0xFF7B4B94), isDark),
+                      _statCard('$_classes', widget.isAr ? 'حالة ومرض مدعوم' : 'Supported Cases', Icons.biotech_rounded, ThimarTheme.emeraldBright, isDark),
+                      _statCard('$_supplies', widget.isAr ? 'سماد وتقاوي ومنفذ' : 'Supplies & Outlets', Icons.storefront_rounded, ThimarTheme.gold, isDark),
+                      _statCard('$_jobs', widget.isAr ? 'فرصة عمل زراعية' : 'Farm Jobs', Icons.work_rounded, ThimarTheme.info, isDark),
+                      _statCard('$_market', widget.isAr ? 'عرض في السوق' : 'Market Listings', Icons.shopping_bag_rounded, const Color(0xFF7B4B94), isDark),
                     ],
                   ),
+                  const SizedBox(height: 20),
 
-                  const SizedBox(height: 22),
+                  // Services section header
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('جميع خدمات المنصة', style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800)),
+                      Text(l10n.allServices, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                       TextButton(
-                        onPressed: () => widget.onNavigate(3, serviceIndex: 0),
-                        child: const Text('عرض الكل'),
+                        onPressed: () => widget.onNavigate(3),
+                        child: Text(l10n.seeAll),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
 
-                  // Complete 2x3 Super-App Services Grid
                   GridView.count(
                     crossAxisCount: 2,
                     mainAxisSpacing: 10,
@@ -361,58 +449,58 @@ class _HomeScreenState extends State<HomeScreen> {
                     physics: const NeverScrollableScrollPhysics(),
                     children: [
                       _serviceTile(
-                        title: 'تشخيص النبات',
-                        sub: 'صورة + صوت مصري',
+                        title: widget.isAr ? 'تشخيص الورقة' : 'Leaf Diagnosis',
+                        sub: widget.isAr ? 'صورة + صوت مصري' : 'AI + audio plan',
                         icon: Icons.camera_alt_rounded,
                         color: ThimarTheme.emerald,
                         bg: ThimarTheme.emeraldSoft,
                         onTap: () => widget.onNavigate(1),
                       ),
                       _serviceTile(
-                        title: 'مستشار التربة',
-                        sub: 'تحليل NPK والحموضة',
+                        title: widget.isAr ? 'مستشار التربة' : 'Soil Advisor',
+                        sub: widget.isAr ? 'أنسب 3 محاصيل' : 'Top 3 crops (NPK)',
                         icon: Icons.grass_rounded,
-                        color: const Color(0xFF8A5A12),
+                        color: ThimarTheme.gold,
                         bg: ThimarTheme.goldSoft,
-                        onTap: () => widget.onNavigate(3, serviceIndex: 1),
+                        onTap: () => _openServicePage(1, widget.isAr ? 'مستشار التربة والمحاصيل' : 'Soil Advisor'),
                       ),
                       _serviceTile(
-                        title: 'الطقس الحي',
-                        sub: 'توقعات وتوصيات رش',
+                        title: widget.isAr ? 'الطقس الحي' : 'Live Weather',
+                        sub: widget.isAr ? 'مؤشر الرش والري' : 'Spray & irrigation',
                         icon: Icons.wb_sunny_rounded,
                         color: ThimarTheme.info,
                         bg: ThimarTheme.infoSoft,
-                        onTap: () => widget.onNavigate(3, serviceIndex: 2),
+                        onTap: () => _openServicePage(2, widget.isAr ? 'الطقس الحي للرش والري' : 'Live Weather'),
                       ),
                       _serviceTile(
-                        title: 'التقويم الزراعي',
-                        sub: 'مواسم الزراعة بمصر',
+                        title: widget.isAr ? 'التقويم الزراعي' : 'Crop Calendar',
+                        sub: widget.isAr ? 'مواسم مصر كاملة' : 'Egypt seasons',
                         icon: Icons.calendar_month_rounded,
                         color: const Color(0xFF6B3E8E),
                         bg: const Color(0xFFF3ECF8),
-                        onTap: () => widget.onNavigate(3, serviceIndex: 3),
+                        onTap: () => _openServicePage(3, widget.isAr ? 'التقويم الزراعي المصري' : 'Crop Calendar'),
                       ),
                       _serviceTile(
-                        title: 'الأسمدة والتقاوي',
-                        sub: 'منافذ بأرقام مباشرة',
-                        icon: Icons.local_shipping_rounded,
+                        title: widget.isAr ? 'الأسمدة والتقاوي' : 'Supplies & Outlets',
+                        sub: widget.isAr ? 'اتصال مباشر بالمنافذ' : 'Direct phone dial',
+                        icon: Icons.storefront_rounded,
                         color: const Color(0xFF1A6B4A),
                         bg: ThimarTheme.emeraldSoft,
-                        onTap: () => widget.onNavigate(3, serviceIndex: 0),
+                        onTap: () => _openServicePage(0, widget.isAr ? 'الأسمدة والتقاوي والمنافذ' : 'Supplies & Outlets'),
                       ),
                       _serviceTile(
-                        title: 'السوق والوظائف',
-                        sub: 'بيع مباشر وفرص عمل',
+                        title: widget.isAr ? 'السوق والوظائف' : 'Market & Jobs',
+                        sub: widget.isAr ? 'بيع مباشر وفرص عمل' : 'Direct farm trade',
                         icon: Icons.handshake_rounded,
                         color: const Color(0xFF9C4B33),
                         bg: ThimarTheme.dangerSoft,
-                        onTap: () => widget.onNavigate(3, serviceIndex: 4),
+                        onTap: () => widget.onNavigate(3),
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 16),
-                  // Promo banner for free engineer consultation
+
+                  // Free consultation promo
                   InkWell(
                     onTap: () => widget.onNavigate(4),
                     borderRadius: BorderRadius.circular(16),
@@ -421,7 +509,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       decoration: BoxDecoration(
                         color: isDark ? const Color(0xFF282112) : ThimarTheme.goldSoft,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: ThimarTheme.goldLight.withValues(alpha: 0.7)),
+                        border: Border.all(color: ThimarTheme.goldLight.withValues(alpha: 0.75)),
                       ),
                       child: Row(
                         children: [
@@ -432,7 +520,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: ThimarTheme.goldLight.withValues(alpha: 0.25),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Icon(Icons.support_agent_rounded, color: ThimarTheme.gold, size: 24),
+                            child: Icon(Icons.support_agent_rounded, color: isDark ? ThimarTheme.goldLight : ThimarTheme.gold, size: 24),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -440,7 +528,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'استشارة مهندس زراعي مجانية مؤقتاً',
+                                  l10n.freePromoTitle,
                                   style: TextStyle(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 13.5,
@@ -448,7 +536,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 ),
                                 Text(
-                                  'ارسل صورتك لمهندس معتمد وتابع الرد في محادثة مباشرة.',
+                                  l10n.freePromoSub,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: isDark ? Colors.white70 : const Color(0xFF70521B),
@@ -457,7 +545,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ],
                             ),
                           ),
-                          const Icon(Icons.chevron_left_rounded, color: ThimarTheme.gold),
+                          Icon(Icons.chevron_left_rounded, color: isDark ? ThimarTheme.goldLight : ThimarTheme.gold),
                         ],
                       ),
                     ),
@@ -466,6 +554,39 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _stepPill(String num, String text, IconData icon, bool isDark) {
+    return Expanded(
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircleAvatar(
+                    radius: 10,
+                    backgroundColor: ThimarTheme.emerald,
+                    child: Text(num, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800)),
+                  ),
+                  const SizedBox(width: 5),
+                  Icon(icon, size: 18, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
+                ],
+              ),
+              const SizedBox(height: 5),
+              Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.8, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -481,10 +602,10 @@ class _HomeScreenState extends State<HomeScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: accent.withValues(alpha: isDark ? 0.2 : 0.12),
+                color: accent.withValues(alpha: isDark ? 0.22 : 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, color: accent, size: 19),
+              child: Icon(icon, color: isDark ? Colors.white : accent, size: 19),
             ),
             const SizedBox(width: 9),
             Expanded(
@@ -497,7 +618,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: isDark ? Colors.white60 : ThimarTheme.mutedLight),
+                    style: TextStyle(fontSize: 11, color: isDark ? ThimarTheme.mutedDark : ThimarTheme.mutedLight),
                   ),
                 ],
               ),
@@ -531,7 +652,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: isDark ? color.withValues(alpha: 0.22) : bg,
+                  color: isDark ? color.withValues(alpha: 0.24) : bg,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: isDark ? Colors.white : color, size: 22),
@@ -539,13 +660,13 @@ class _HomeScreenState extends State<HomeScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, height: 1.2)),
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.2, height: 1.2)),
                   const SizedBox(height: 2),
                   Text(
                     sub,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11.5, color: isDark ? Colors.white60 : ThimarTheme.mutedLight),
+                    style: TextStyle(fontSize: 11.2, color: isDark ? ThimarTheme.mutedDark : ThimarTheme.mutedLight),
                   ),
                 ],
               ),
