@@ -1,5 +1,5 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../helpers/ai_parse.dart';
 import '../services/api.dart';
 import '../theme.dart';
 import 'consult_detail_screen.dart';
@@ -50,14 +50,36 @@ class _EngineerPanelState extends State<EngineerPanel> {
     }
   }
 
-  Map<String, dynamic> _parseAi(dynamic raw) {
-    if (raw is Map<String, dynamic>) return raw;
-    if (raw is String && raw.isNotEmpty) {
-      try {
-        return jsonDecode(raw) as Map<String, dynamic>;
-      } catch (_) {}
-    }
-    return {};
+  void _zoomLeaf(int cid) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: const EdgeInsets.all(10),
+        child: Stack(
+          children: [
+            InteractiveViewer(
+              minScale: 1,
+              maxScale: 5,
+              child: Image.network(
+                ThimarApi.instance.consultImageUrl(cid),
+                headers: ThimarApi.instance.authHeaders,
+                fit: BoxFit.contain,
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),
+                onPressed: () => Navigator.pop(ctx),
+                icon: const Icon(Icons.close),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -91,8 +113,8 @@ class _EngineerPanelState extends State<EngineerPanel> {
               const SizedBox(height: 8),
               Text(
                 ar
-                    ? 'إدارة ثمار تراجع بيانات اعتمادك الآن. الاستشارات مجانية لفترة محدودة وبعدها ستكون برسوم للمهندس.'
-                    : 'Admin is reviewing your credentials. Consultations are free for a limited time, then paid per engineer.',
+                    ? 'إدارة ثمار تراجع بيانات اعتمادك وصورة الكارنيه الآن. الاستشارات مجانية لفترة محدودة وبعدها ستكون برسوم للمهندس.'
+                    : 'Admin is reviewing your credentials and ID card. Consultations are free for a limited time, then paid per engineer.',
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.5,
@@ -128,8 +150,8 @@ class _EngineerPanelState extends State<EngineerPanel> {
           ),
           child: Text(
             ar
-                ? 'اضغط على أي استشارة لعرض صورة الورقة وتشخيص الذكاء الاصطناعي وإرسال طلب استلام للمزارع.'
-                : 'Tap any case to inspect the leaf photo, AI diagnosis, and send a claim request.',
+                ? 'اضغط على الصورة لتكبيرها، أو اضغط على الكارت لفتح التفاصيل وإرسال طلب استلام للمزارع.'
+                : 'Tap any photo to zoom, or tap the card to view details and send a claim request.',
             style: TextStyle(
               fontSize: 12.2,
               fontWeight: FontWeight.w700,
@@ -140,26 +162,10 @@ class _EngineerPanelState extends State<EngineerPanel> {
         const SizedBox(height: 12),
         Row(
           children: [
-            Expanded(
-              child: _segBtn(
-                '${ar ? 'متاحة' : 'Open'} (${openCases.length})',
-                _tab == 0,
-                () => setState(() => _tab = 0),
-              ),
-            ),
+            Expanded(child: _segBtn('${ar ? 'متاحة' : 'Open'} (${openCases.length})', _tab == 0, () => setState(() => _tab = 0))),
             const SizedBox(width: 8),
-            Expanded(
-              child: _segBtn(
-                '${ar ? 'حالاتي المقبولة' : 'My Cases'} (${myCases.length})',
-                _tab == 1,
-                () => setState(() => _tab = 1),
-              ),
-            ),
-            IconButton(
-              tooltip: ar ? 'تحديث' : 'Refresh',
-              onPressed: _loadCases,
-              icon: const Icon(Icons.refresh_rounded),
-            ),
+            Expanded(child: _segBtn('${ar ? 'حالاتي المقبولة' : 'My Cases'} (${myCases.length})', _tab == 1, () => setState(() => _tab = 1))),
+            IconButton(tooltip: ar ? 'تحديث' : 'Refresh', onPressed: _loadCases, icon: const Icon(Icons.refresh_rounded)),
           ],
         ),
         const SizedBox(height: 10),
@@ -182,9 +188,10 @@ class _EngineerPanelState extends State<EngineerPanel> {
             final cid = (m['id'] as num?)?.toInt() ?? 0;
             final status = (m['status'] ?? '').toString();
             final note = (m['farmer_note'] ?? '').toString();
-            final ai = _parseAi(m['ai_result_json']);
-            final aiLabel = (ai['predicted_label'] ?? '').toString();
-            final aiConf = ((ai['confidence'] as num?)?.toDouble() ?? 0).clamp(0.0, 1.0);
+            // Fixed: reads backend `ai_result` directly (no longer "غير محدد"!)
+            final ai = extractAiResult(m);
+            final aiLabel = extractPredictedLabel(ai);
+            final aiConf = extractConfidence(ai);
             final isMine = m['engineer_id'] == myId;
 
             return Padding(
@@ -211,20 +218,36 @@ class _EngineerPanelState extends State<EngineerPanel> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.network(
-                                ThimarApi.instance.consultImageUrl(cid),
-                                headers: ThimarApi.instance.authHeaders,
-                                width: 68,
-                                height: 68,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Container(
-                                  width: 68,
-                                  height: 68,
-                                  color: isDark ? ThimarTheme.surfaceDarkElevated : ThimarTheme.emeraldSoft,
-                                  child: const Icon(Icons.eco_outlined, color: ThimarTheme.emerald),
-                                ),
+                            GestureDetector(
+                              onTap: () => _zoomLeaf(cid),
+                              child: Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: Image.network(
+                                      ThimarApi.instance.consultImageUrl(cid),
+                                      headers: ThimarApi.instance.authHeaders,
+                                      width: 78,
+                                      height: 78,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Container(
+                                        width: 78,
+                                        height: 78,
+                                        color: isDark ? ThimarTheme.surfaceDarkElevated : ThimarTheme.emeraldSoft,
+                                        child: const Icon(Icons.eco_outlined, color: ThimarTheme.emerald),
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    bottom: 3,
+                                    left: 3,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(3),
+                                      decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
+                                      child: const Icon(Icons.zoom_in, color: Colors.white, size: 13),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -264,7 +287,7 @@ class _EngineerPanelState extends State<EngineerPanel> {
                                     'AI: ${aiLabel.isNotEmpty ? ThimarApi.instance.displayLabel(aiLabel) : (ar ? 'غير محدد' : 'Unknown')}'
                                     '${aiConf > 0 ? ' (${(aiConf * 100).round()}%)' : ''}',
                                     style: TextStyle(
-                                      fontSize: 12.5,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w800,
                                       color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald,
                                     ),

@@ -1,7 +1,7 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import '../helpers/ai_parse.dart';
 import '../helpers/tr_maps.dart';
 import '../services/api.dart';
 import '../theme.dart';
@@ -42,16 +42,7 @@ class _ConsultDetailScreenState extends State<ConsultDetailScreen> {
   bool get _isAssignedEngineer => _me?['id'] != null && _case['engineer_id'] == _me!['id'];
   String get _status => (_case['status'] ?? 'open').toString();
 
-  Map<String, dynamic> get _aiResult {
-    final raw = _case['ai_result_json'];
-    if (raw is Map<String, dynamic>) return raw;
-    if (raw is String && raw.isNotEmpty) {
-      try {
-        return jsonDecode(raw) as Map<String, dynamic>;
-      } catch (_) {}
-    }
-    return {};
-  }
+  Map<String, dynamic> get _aiResult => extractAiResult(_case);
 
   @override
   void initState() {
@@ -345,9 +336,9 @@ class _ConsultDetailScreenState extends State<ConsultDetailScreen> {
     final ar = widget.isAr;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final ai = _aiResult;
-    final aiLabel = (ai['predicted_label'] ?? '').toString();
-    final aiConf = ((ai['confidence'] as num?)?.toDouble() ?? 0).clamp(0.0, 1.0);
-    final aiTop3 = (ai['top3'] as List<dynamic>?) ?? (ai['top_k'] as List<dynamic>?) ?? [];
+    final aiLabel = extractPredictedLabel(ai);
+    final aiConf = extractConfidence(ai);
+    final aiTop3 = extractAiTopK(ai);
     final aiStatus = (ai['status'] ?? 'ok').toString();
     final note = (_case['farmer_note'] ?? '').toString();
     final verdict = (_case['verdict_label'] ?? '').toString();
@@ -619,6 +610,9 @@ class _ConsultDetailScreenState extends State<ConsultDetailScreen> {
                       final gov = ThimarTr.govName((rm['engineer_governorate'] ?? '').toString(), isAr: ar);
                       final msg = (rm['message'] ?? '').toString();
                       final avg = rm['engineer_avg_rating'];
+                      final engAvatar = (rm['engineer_avatar'] ?? '').toString();
+                      final engBio = (rm['engineer_bio'] ?? '').toString();
+                      final engCount = (rm['engineer_rating_count'] as num?)?.toInt() ?? 0;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Card(
@@ -628,21 +622,44 @@ class _ConsultDetailScreenState extends State<ConsultDetailScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const CircleAvatar(
+                                    CircleAvatar(
+                                      radius: 26,
                                       backgroundColor: ThimarTheme.emeraldSoft,
-                                      child: Icon(Icons.engineering_rounded, color: ThimarTheme.emerald),
+                                      backgroundImage: engAvatar.isNotEmpty
+                                          ? NetworkImage(
+                                              ThimarApi.instance.avatarUrl(engAvatar),
+                                              headers: ThimarApi.instance.authHeaders,
+                                            )
+                                          : null,
+                                      child: engAvatar.isEmpty
+                                          ? const Icon(Icons.engineering_rounded, color: ThimarTheme.emerald, size: 26)
+                                          : null,
                                     ),
-                                    const SizedBox(width: 10),
+                                    const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text(engName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                                          Text(engName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                                          const SizedBox(height: 2),
                                           Text(
-                                            '$spec${gov.isNotEmpty ? ' • $gov' : ''}${avg != null ? ' • ⭐ $avg' : ''}',
-                                            style: TextStyle(fontSize: 12, color: isDark ? ThimarTheme.mutedDark : ThimarTheme.mutedLight),
+                                            '$spec${gov.isNotEmpty ? ' • $gov' : ''}',
+                                            style: TextStyle(fontSize: 12.2, fontWeight: FontWeight.w700, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
                                           ),
+                                          if (avg != null)
+                                            Text(
+                                              '⭐ $avg${engCount > 0 ? ' ($engCount ${ar ? 'تقييم' : 'reviews'})' : ''}',
+                                              style: TextStyle(fontSize: 12, color: isDark ? ThimarTheme.goldLight : ThimarTheme.gold, fontWeight: FontWeight.w700),
+                                            ),
+                                          if (engBio.isNotEmpty) ...[
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              engBio,
+                                              style: TextStyle(fontSize: 12.2, height: 1.4, color: isDark ? ThimarTheme.mutedDark : ThimarTheme.mutedLight),
+                                            ),
+                                          ],
                                         ],
                                       ),
                                     ),
@@ -650,7 +667,18 @@ class _ConsultDetailScreenState extends State<ConsultDetailScreen> {
                                 ),
                                 if (msg.isNotEmpty) ...[
                                   const SizedBox(height: 8),
-                                  Text(msg, style: const TextStyle(fontSize: 13)),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: isDark ? ThimarTheme.surfaceDarkElevated : ThimarTheme.bgLight,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      '«$msg»',
+                                      style: const TextStyle(fontSize: 13, height: 1.4),
+                                    ),
+                                  ),
                                 ],
                                 const SizedBox(height: 10),
                                 ElevatedButton.icon(

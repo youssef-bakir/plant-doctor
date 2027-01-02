@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'l10n.dart';
 import 'screens/account_screen.dart';
 import 'screens/chat_screen.dart';
+import 'screens/consultations_screen.dart';
 import 'screens/diagnose_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/services_hub_screen.dart';
@@ -115,6 +116,12 @@ class _ThimarShellState extends State<ThimarShell> {
 
   void _go(int i) => setState(() => _index = i);
 
+  void _openAssistant() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = ThimarL10n(widget.isAr);
@@ -139,7 +146,7 @@ class _ThimarShellState extends State<ThimarShell> {
     final pages = [
       HomeScreen(isAr: widget.isAr, onToggleLang: widget.onToggleLang, onNavigate: _go),
       const DiagnoseScreen(),
-      const ChatScreen(),
+      ConsultationsScreen(isAr: widget.isAr, onNavigate: _go),
       ServicesHubScreen(isAr: widget.isAr, onSwitchTab: _go),
       AccountScreen(
         isDark: widget.isDark,
@@ -152,6 +159,15 @@ class _ThimarShellState extends State<ThimarShell> {
 
     return Scaffold(
       body: IndexedStack(index: _index, children: pages),
+      floatingActionButton: _index == 0
+          ? FloatingActionButton.extended(
+              backgroundColor: ThimarTheme.emerald,
+              foregroundColor: Colors.white,
+              onPressed: _openAssistant,
+              icon: const Icon(Icons.smart_toy_rounded),
+              label: Text(widget.isAr ? 'اسأل ثمار' : 'Ask AI', style: const TextStyle(fontWeight: FontWeight.w700)),
+            )
+          : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _go,
@@ -167,9 +183,9 @@ class _ThimarShellState extends State<ThimarShell> {
             label: l10n.navDiagnose,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.smart_toy_outlined),
-            selectedIcon: const Icon(Icons.smart_toy_rounded),
-            label: l10n.navAssistant,
+            icon: const Icon(Icons.support_agent_outlined),
+            selectedIcon: const Icon(Icons.support_agent_rounded),
+            label: widget.isAr ? 'الاستشارات' : 'Consults',
           ),
           NavigationDestination(
             icon: const Icon(Icons.grid_view_outlined),

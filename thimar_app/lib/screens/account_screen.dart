@@ -1,6 +1,8 @@
-import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:image_picker/image_picker.dart';
+import '../helpers/ai_parse.dart';
 import '../helpers/tr_maps.dart';
 import '../services/api.dart';
 import '../theme.dart';
@@ -30,10 +32,14 @@ class AccountScreen extends StatefulWidget {
 
 class _AccountScreenState extends State<AccountScreen> {
   bool _registerMode = false;
+  bool _registerAsEngineer = false;
+  File? _idCardFile;
+  final ImagePicker _picker = ImagePicker();
   final TextEditingController _userCtrl = TextEditingController();
   final TextEditingController _passCtrl = TextEditingController();
   final TextEditingController _nameCtrl = TextEditingController();
   final TextEditingController _phoneCtrl = TextEditingController();
+  final TextEditingController _credCtrl = TextEditingController();
   bool _busy = false;
   bool _loadingConsults = false;
   String? _error;
@@ -51,7 +57,74 @@ class _AccountScreenState extends State<AccountScreen> {
     _passCtrl.dispose();
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
+    _credCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickIdCard() async {
+    final xf = await _picker.pickImage(source: ImageSource.gallery, maxWidth: 1400, imageQuality: 88);
+    if (xf != null) setState(() => _idCardFile = File(xf.path));
+  }
+
+  Future<void> _openSupportTicketSheet() async {
+    final ar = widget.isAr;
+    final subjC = TextEditingController();
+    final descC = TextEditingController();
+    String cat = 'complaint';
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.of(ctx).viewInsets.bottom + 20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(ar ? 'تقديم شكوى أو طلب دعم فني' : 'Submit Support Ticket', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: cat,
+                    decoration: InputDecoration(labelText: ar ? 'النوع' : 'Category'),
+                    items: [
+                      DropdownMenuItem(value: 'complaint', child: Text(ar ? 'شكوى' : 'Complaint')),
+                      DropdownMenuItem(value: 'bug', child: Text(ar ? 'مشكلة تقنية' : 'Bug')),
+                      DropdownMenuItem(value: 'suggestion', child: Text(ar ? 'اقتراح تحسين' : 'Suggestion')),
+                    ],
+                    onChanged: (v) => setSheet(() => cat = v ?? cat),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(controller: subjC, decoration: InputDecoration(labelText: ar ? 'العنوان' : 'Subject')),
+                  const SizedBox(height: 10),
+                  TextField(controller: descC, maxLines: 3, decoration: InputDecoration(labelText: ar ? 'التفاصيل' : 'Description')),
+                  const SizedBox(height: 14),
+                  ElevatedButton(
+                    onPressed: () async {
+                      if (subjC.text.trim().isEmpty || descC.text.trim().isEmpty) return;
+                      final ok = await ThimarApi.instance.createTicket(
+                        category: cat,
+                        subject: subjC.text.trim(),
+                        description: descC.text.trim(),
+                      );
+                      if (ctx.mounted) Navigator.pop(ctx);
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(ok ? (ar ? 'تم إرسال تذكرة الدعم بنجاح!' : 'Ticket submitted!') : (ar ? 'تعذر الإرسال.' : 'Failed.'))),
+                        );
+                      }
+                    },
+                    child: Text(ar ? 'إرسال الطلب' : 'Submit'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _loadConsults() async {
@@ -76,18 +149,31 @@ class _AccountScreenState extends State<AccountScreen> {
       setState(() => _error = widget.isAr ? 'من فضلك أكمل البيانات المطلوبة' : 'Please fill all required fields');
       return;
     }
+    if (_registerMode && _registerAsEngineer && _idCardFile == null) {
+      setState(() => _error = widget.isAr ? 'يرجى رفع صورة كارنيه النقابة لإتمام تسجيل المهندس' : 'ID card photo is required for engineer accounts');
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
       final res = _registerMode
-          ? await ThimarApi.instance.register(
-              username: u,
-              password: p,
-              fullName: nm,
-              phone: _phoneCtrl.text.trim(),
-            )
+          ? (_registerAsEngineer
+              ? await ThimarApi.instance.registerEngineer(
+                  username: u,
+                  password: p,
+                  fullName: nm,
+                  phone: _phoneCtrl.text.trim(),
+                  credentialNote: _credCtrl.text.trim(),
+                  idCardFile: _idCardFile!,
+                )
+              : await ThimarApi.instance.register(
+                  username: u,
+                  password: p,
+                  fullName: nm,
+                  phone: _phoneCtrl.text.trim(),
+                ))
           : await ThimarApi.instance.login(u, p);
       if (!mounted) return;
       if (res['ok'] == true) {
@@ -176,16 +262,6 @@ class _AccountScreenState extends State<AccountScreen> {
         ),
       ),
     );
-  }
-
-  Map<String, dynamic> _parseAi(dynamic raw) {
-    if (raw is Map<String, dynamic>) return raw;
-    if (raw is String && raw.isNotEmpty) {
-      try {
-        return jsonDecode(raw) as Map<String, dynamic>;
-      } catch (_) {}
-    }
-    return {};
   }
 
   @override
@@ -284,8 +360,14 @@ class _AccountScreenState extends State<AccountScreen> {
                     icon: const Icon(Icons.mail_outline_rounded, size: 16),
                     label: Text(ar ? 'تواصل مع المطوّر' : 'Contact Developer'),
                   ),
+                  if (user != null)
+                    TextButton.icon(
+                      onPressed: _openSupportTicketSheet,
+                      icon: const Icon(Icons.support_agent_outlined, size: 16),
+                      label: Text(ar ? 'شكوى أو دعم فني' : 'Support Ticket'),
+                    ),
                   Text(
-                    ar ? 'الإصدار 4.0.0' : 'v4.0.0',
+                    ar ? 'الإصدار 5.0.0' : 'v5.0.0',
                     style: TextStyle(fontSize: 11.5, color: isDark ? ThimarTheme.mutedDark : ThimarTheme.mutedLight),
                   ),
                 ],
@@ -364,10 +446,88 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
             const SizedBox(height: 14),
             if (_registerMode) ...[
+              // Role selector: Farmer vs Certified Agronomist
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => setState(() => _registerAsEngineer = false),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        decoration: BoxDecoration(
+                          color: !_registerAsEngineer ? ThimarTheme.emeraldSoft : (isDark ? ThimarTheme.surfaceDarkElevated : Colors.white),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: !_registerAsEngineer ? ThimarTheme.emerald : (isDark ? ThimarTheme.borderDark : ThimarTheme.borderLight)),
+                        ),
+                        child: Text(
+                          ar ? 'حساب مزارع' : 'Farmer',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12.8, fontWeight: FontWeight.w800, color: !_registerAsEngineer ? ThimarTheme.emeraldDeep : (isDark ? ThimarTheme.inkDark : ThimarTheme.inkLight)),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => setState(() => _registerAsEngineer = true),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        decoration: BoxDecoration(
+                          color: _registerAsEngineer ? ThimarTheme.goldSoft : (isDark ? ThimarTheme.surfaceDarkElevated : Colors.white),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: _registerAsEngineer ? ThimarTheme.gold : (isDark ? ThimarTheme.borderDark : ThimarTheme.borderLight)),
+                        ),
+                        child: Text(
+                          ar ? 'مهندس زراعي' : 'Agronomist',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12.8, fontWeight: FontWeight.w800, color: _registerAsEngineer ? const Color(0xFF5D3D07) : (isDark ? ThimarTheme.inkDark : ThimarTheme.inkLight)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
               TextField(controller: _nameCtrl, decoration: InputDecoration(labelText: ar ? 'الاسم الكامل' : 'Full Name', prefixIcon: const Icon(Icons.badge_outlined))),
               const SizedBox(height: 10),
-              TextField(controller: _phoneCtrl, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: ar ? 'رقم الموبايل (اختياري)' : 'Phone (optional)', prefixIcon: const Icon(Icons.phone_outlined))),
+              TextField(controller: _phoneCtrl, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: ar ? 'رقم الموبايل' : 'Phone', prefixIcon: const Icon(Icons.phone_outlined))),
               const SizedBox(height: 10),
+              if (_registerAsEngineer) ...[
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF2B2210) : ThimarTheme.goldSoft,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: ThimarTheme.goldLight.withValues(alpha: 0.6)),
+                  ),
+                  child: Text(
+                    ar
+                        ? 'يراجع الأدمن بياناتك وصورة الكارنيه قبل التفعيل. الاستشارات مجانية مؤقتاً ثم ستكون برسوم للمهندس.'
+                        : 'Admin reviews your ID card before activation. Consultations are free temporarily.',
+                    style: TextStyle(fontSize: 11.8, fontWeight: FontWeight.w700, color: isDark ? ThimarTheme.goldLight : const Color(0xFF5D3D07)),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _credCtrl,
+                  decoration: InputDecoration(
+                    labelText: ar ? 'رقم القيد / الجامعة / التخصص' : 'License / University / Specialty',
+                    prefixIcon: const Icon(Icons.verified_user_outlined),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: _pickIdCard,
+                  icon: Icon(_idCardFile != null ? Icons.check_circle_rounded : Icons.upload_file_rounded),
+                  label: Text(_idCardFile != null
+                      ? (ar ? 'تم اختيار صورة الكارنيه ✓ (تغيير)' : 'ID Card Selected ✓')
+                      : (ar ? 'رفع صورة كارنيه النقابة (إجباري)' : 'Upload Syndicate ID Card (Required)')),
+                ),
+                const SizedBox(height: 10),
+              ],
             ],
             TextField(controller: _userCtrl, textDirection: TextDirection.ltr, decoration: InputDecoration(labelText: ar ? 'اسم المستخدم' : 'Username', prefixIcon: const Icon(Icons.person_outline))),
             const SizedBox(height: 10),
@@ -484,8 +644,8 @@ class _AccountScreenState extends State<AccountScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final id = (c['id'] as num?)?.toInt() ?? 0;
     final status = (c['status'] ?? '').toString();
-    final ai = _parseAi(c['ai_result_json']);
-    final aiLabel = (ai['predicted_label'] ?? '').toString();
+    final ai = extractAiResult(c);
+    final aiLabel = extractPredictedLabel(ai);
     final note = (c['farmer_note'] ?? '').toString();
 
     return Padding(

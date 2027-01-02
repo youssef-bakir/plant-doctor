@@ -455,6 +455,112 @@ class ThimarApi {
     return {'ok': false, 'error': d['error_code'] ?? 'INVALID_CREDENTIALS'};
   }
 
+  /// Register a new Engineer account with required ID card image (multipart/form-data).
+  Future<Map<String, dynamic>> registerEngineer({
+    required String username,
+    required String password,
+    required String fullName,
+    required String phone,
+    required String credentialNote,
+    required File idCardFile,
+  }) async {
+    final req = http.MultipartRequest('POST', Uri.parse('$baseUrl/api/auth/register'));
+    req.headers.addAll(_headers());
+    req.fields['username'] = username;
+    req.fields['password'] = password;
+    req.fields['full_name'] = fullName;
+    req.fields['phone'] = phone;
+    req.fields['language'] = 'ar';
+    req.fields['role'] = 'engineer';
+    req.fields['credential_note'] = credentialNote;
+    req.files.add(await http.MultipartFile.fromPath('id_card', idCardFile.path));
+    final streamed = await req.send().timeout(const Duration(seconds: 30));
+    final resp = await http.Response.fromStream(streamed);
+    await _saveCookieFrom(resp);
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {}
+    if ((resp.statusCode == 200 || resp.statusCode == 201) && d['user'] != null) {
+      currentUser = d['user'] as Map<String, dynamic>;
+      return {'ok': true, 'user': currentUser};
+    }
+    return {'ok': false, 'error': d['error_code'] ?? 'REGISTER_FAILED'};
+  }
+
+  /// Fetch a single consultation record (used when tapping notifications).
+  Future<Map<String, dynamic>?> getConsultationById(int cid) async {
+    try {
+      final r = await http
+          .get(Uri.parse('$baseUrl/api/consults/$cid'), headers: _headers())
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) {
+        final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+        return d['consultation'] as Map<String, dynamic>?;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  String engineerIdCardUrl(int uid) => '$baseUrl/api/admin/engineers/$uid/id-card';
+
+  /// Support / Complaint Tickets
+  Future<List<dynamic>> getMyTickets() async {
+    try {
+      final r = await http
+          .get(Uri.parse('$baseUrl/api/tickets'), headers: _headers())
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) {
+        final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+        return (d['tickets'] as List<dynamic>?) ?? [];
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  Future<bool> createTicket({
+    required String category,
+    required String subject,
+    required String description,
+  }) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/tickets'),
+          headers: _headers(json: true),
+          body: jsonEncode({
+            'category': category,
+            'subject': subject,
+            'description': description,
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+    return r.statusCode == 200 || r.statusCode == 201;
+  }
+
+  Future<List<dynamic>> getAdminTickets() async {
+    try {
+      final r = await http
+          .get(Uri.parse('$baseUrl/api/admin/tickets'), headers: _headers())
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) {
+        final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+        return (d['tickets'] as List<dynamic>?) ?? [];
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  Future<bool> resolveAdminTicket(int tid, String status, String adminNote) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/admin/tickets/$tid'),
+          headers: _headers(json: true),
+          body: jsonEncode({'status': status, 'admin_note': adminNote}),
+        )
+        .timeout(const Duration(seconds: 15));
+    return r.statusCode == 200;
+  }
+
   Future<Map<String, dynamic>> register({
     required String username,
     required String password,

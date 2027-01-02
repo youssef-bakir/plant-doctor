@@ -5,6 +5,8 @@ import '../helpers/tr_maps.dart';
 import '../l10n.dart';
 import '../services/api.dart';
 import '../theme.dart';
+import 'chat_screen.dart';
+import 'consult_detail_screen.dart';
 import 'services_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -101,9 +103,15 @@ class _HomeScreenState extends State<HomeScreen> {
       case 'notif_consult_claimed':
         return ar ? 'استلم مهندس زراعي استشارتك' : 'Engineer claimed your case';
       case 'notif_consult_closed':
+      case 'notif_verdict':
         return ar ? 'تم الرد النهائي على استشارتك' : 'Final verdict received';
       case 'notif_claim_request':
+      case 'notif_new_request':
         return ar ? 'طلب مراجعة من مهندس زراعي' : 'Engineer requested to review';
+      case 'notif_accepted':
+        return ar ? 'وافق المزارع على طلبك للاستشارة!' : 'Farmer accepted your claim request!';
+      case 'notif_rejected':
+        return ar ? 'تم اختيار مهندس آخر للاستشارة' : 'Another engineer was selected';
       case 'notif_engineer_approved':
         return ar ? 'تم اعتماد حسابك كمهندس زراعي' : 'Your engineer account is approved';
       default:
@@ -119,6 +127,14 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       return;
     }
+    // Always fetch fresh notifications when bell is tapped!
+    final nd = await ThimarApi.instance.getNotifications();
+    if (!mounted) return;
+    setState(() {
+      _notifs = (nd['notifications'] as List<dynamic>?) ?? [];
+      _unread = (nd['unread_count'] as num?)?.toInt() ?? 0;
+    });
+
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -155,14 +171,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 )
               else
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 360),
+                  constraints: const BoxConstraints(maxHeight: 380),
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: _notifs.length,
                     separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (_, i) {
                       final n = _notifs[i] as Map<String, dynamic>;
+                      final nid = (n['id'] as num?)?.toInt();
                       final isRead = n['is_read'] == true || n['is_read'] == 1;
+                      final link = (n['link'] ?? '').toString();
                       return ListTile(
                         contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                         leading: CircleAvatar(
@@ -177,7 +195,41 @@ class _HomeScreenState extends State<HomeScreen> {
                           _notifTitle((n['title'] ?? n['message'] ?? '').toString()),
                           style: TextStyle(fontSize: 13.5, fontWeight: isRead ? FontWeight.w600 : FontWeight.w800),
                         ),
-                        subtitle: n['body'] != null ? Text(n['body'].toString(), style: const TextStyle(fontSize: 12)) : null,
+                        subtitle: (n['body'] ?? '').toString().isNotEmpty
+                            ? Text(n['body'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12))
+                            : null,
+                        onTap: () async {
+                          if (!isRead && nid != null) {
+                            await ThimarApi.instance.markNotificationsRead(id: nid);
+                            if (mounted) {
+                              setState(() {
+                                _unread = (_unread - 1).clamp(0, 999);
+                              });
+                            }
+                          }
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          // Deep-link straight to the consultation if link has `?id=123`
+                          final m = RegExp(r'id=(\d+)').firstMatch(link);
+                          if (m != null) {
+                            final cid = int.tryParse(m.group(1)!);
+                            if (cid != null) {
+                              final c = await ThimarApi.instance.getConsultationById(cid);
+                              if (c != null && mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => ConsultDetailScreen(
+                                      initialCase: c,
+                                      isAr: ar,
+                                      onChanged: _loadData,
+                                    ),
+                                  ),
+                                );
+                                return;
+                              }
+                            }
+                          }
+                          widget.onNavigate(2);
+                        },
                       );
                     },
                   ),
@@ -350,7 +402,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       Expanded(
                         flex: 2,
                         child: OutlinedButton.icon(
-                          onPressed: () => widget.onNavigate(2),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
+                            );
+                          },
                           icon: const Icon(Icons.smart_toy_outlined, size: 19, color: Colors.white),
                           label: Text(l10n.heroAsk, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                           style: OutlinedButton.styleFrom(
