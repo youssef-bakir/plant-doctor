@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../helpers/location_helper.dart';
+import '../helpers/tr_maps.dart';
 import '../l10n.dart';
 import '../services/api.dart';
 import '../theme.dart';
@@ -28,11 +30,23 @@ class _HomeScreenState extends State<HomeScreen> {
   int _unread = 0;
   bool _loading = true;
   List<dynamic> _notifs = [];
+  Map<String, dynamic>? _liveWeather;
 
   @override
   void initState() {
     super.initState();
     _loadData();
+    _loadGpsWeather();
+  }
+
+  Future<void> _loadGpsWeather() async {
+    try {
+      final pos = await LocationHelper.tryGetPosition();
+      final w = pos != null
+          ? await ThimarApi.instance.getWeatherByCoords(pos.latitude, pos.longitude)
+          : await ThimarApi.instance.getWeather('cairo');
+      if (mounted) setState(() => _liveWeather = w);
+    } catch (_) {}
   }
 
   Future<void> _loadData() async {
@@ -364,6 +378,55 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: LinearProgressIndicator(minHeight: 2.5, borderRadius: BorderRadius.all(Radius.circular(4))),
                     ),
 
+                  // Auto-GPS Live Weather Mini-Card
+                  if (_liveWeather != null) ...[
+                    Card(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => _openServicePage(2, widget.isAr ? 'الطقس الحي للرش والري' : 'Live Weather'),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: isDark ? const Color(0xFF1A3344) : ThimarTheme.infoSoft,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  _liveWeather!['location_source'] == 'gps' ? Icons.my_location_rounded : Icons.wb_sunny_rounded,
+                                  color: isDark ? const Color(0xFF7EC5F0) : ThimarTheme.info,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${ThimarTr.govName((_liveWeather!['gov'] ?? '').toString(), isAr: widget.isAr)} • ${_liveWeather!['temperature_c'] ?? '--'}° م',
+                                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                                    ),
+                                    Text(
+                                      widget.isAr
+                                          ? 'مؤشر الرش: ${_liveWeather!['spray_score'] ?? '--'}/100  •  رطوبة ${_liveWeather!['humidity_pct'] ?? '--'}%'
+                                          : 'Spray Score: ${_liveWeather!['spray_score'] ?? '--'}/100  •  RH ${_liveWeather!['humidity_pct'] ?? '--'}%',
+                                      style: TextStyle(fontSize: 12, color: muted, fontWeight: FontWeight.w600),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.chevron_left_rounded),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+
                   // Role-specific quick access banner for Engineer / Admin
                   if (role == 'engineer' || role == 'admin') ...[
                     Card(
@@ -547,6 +610,17 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           Icon(Icons.chevron_left_rounded, color: isDark ? ThimarTheme.goldLight : ThimarTheme.gold),
                         ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  Center(
+                    child: Text(
+                      widget.isAr ? 'تم تطوير منصة ثمار بواسطة يوسف بكير' : 'Developed by Youssef Bakir',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: muted,
                       ),
                     ),
                   ),

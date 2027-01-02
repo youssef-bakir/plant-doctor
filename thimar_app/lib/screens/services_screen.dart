@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../helpers/location_helper.dart';
+import '../helpers/tr_maps.dart';
 import '../services/api.dart';
 import '../theme.dart';
 import 'service_guide_card.dart';
@@ -180,12 +182,60 @@ class _ServicesScreenState extends State<ServicesScreen> {
     {'label': 'دليل الأمراض', 'icon': Icons.menu_book_rounded},
   ];
 
+  double? _gpsLat;
+  double? _gpsLon;
+  bool _usingGps = false;
+
   @override
   void initState() {
     super.initState();
     _section = widget.initialSection.clamp(0, _sections.length - 1);
     _loadAll();
-    _loadWeather();
+    _autoLocateAndLoadWeather();
+  }
+
+  /// Automatically locates user via GPS (default behavior) and updates both Weather & Soil temp/humidity.
+  Future<void> _autoLocateAndLoadWeather({bool forceGps = true}) async {
+    setState(() {
+      _loadingWeather = true;
+      _weatherError = null;
+    });
+    if (forceGps) {
+      final pos = await LocationHelper.tryGetPosition();
+      if (pos != null) {
+        _gpsLat = pos.latitude;
+        _gpsLon = pos.longitude;
+        _usingGps = true;
+      } else {
+        _usingGps = false;
+      }
+    }
+    try {
+      final w = (_usingGps && _gpsLat != null && _gpsLon != null)
+          ? await ThimarApi.instance.getWeatherByCoords(_gpsLat!, _gpsLon!, crop: _selectedCropKey, soil: _selectedSoilKey)
+          : await ThimarApi.instance.getWeather(_selectedGovKey, crop: _selectedCropKey, soil: _selectedSoilKey);
+      if (!mounted) return;
+      final detectedGov = (w['gov'] ?? '').toString();
+      final liveTemp = (w['temperature_c'] as num?)?.toDouble();
+      final liveHum = (w['humidity_pct'] as num?)?.toDouble();
+      setState(() {
+        _weather = w;
+        if (_usingGps && _govs.any((g) => g['key'] == detectedGov)) {
+          _selectedGovKey = detectedGov;
+        }
+        // Pre-fill Soil Advisor temperature & humidity automatically from live GPS weather!
+        if (liveTemp != null) _temp = liveTemp.clamp(8.0, 46.0);
+        if (liveHum != null) _hum = liveHum.clamp(15.0, 100.0);
+        _loadingWeather = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _weather = null;
+        _weatherError = 'تعذر تحميل بيانات الطقس الآن. تأكد من الإنترنت وجرب التحديث.';
+        _loadingWeather = false;
+      });
+    }
   }
 
   @override
@@ -223,30 +273,173 @@ class _ServicesScreenState extends State<ServicesScreen> {
     }
   }
 
-  Future<void> _loadWeather() async {
-    setState(() {
-      _loadingWeather = true;
-      _weatherError = null;
-    });
-    try {
-      final w = await ThimarApi.instance.getWeather(
-        _selectedGovKey,
-        crop: _selectedCropKey,
-        soil: _selectedSoilKey,
+  Future<void> _loadWeather() => _autoLocateAndLoadWeather(forceGps: false);
+
+  Future<void> _openAddJobSheet() async {
+    final ar = widget.isAr;
+    if (ThimarApi.instance.currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ar ? 'سجّل دخولك أولاً من تبويب «حسابي» لإضافة فرصة عمل.' : 'Please sign in first to post a job.')),
       );
-      if (!mounted) return;
-      setState(() {
-        _weather = w;
-        _loadingWeather = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _weather = null;
-        _weatherError = 'تعذر تحميل بيانات الطقس الآن. تأكد من الإنترنت وجرب التحديث.';
-        _loadingWeather = false;
-      });
+      return;
     }
+    final titleC = TextEditingController();
+    final wageC = TextEditingController();
+    final workersC = TextEditingController(text: '1');
+    final phoneC = TextEditingController(text: (ThimarApi.instance.currentUser?['phone'] ?? '').toString());
+    final notesC = TextEditingController();
+    String gov = 'beheira';
+    String jobType = 'general';
+
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.of(ctx).viewInsets.bottom + 18),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(ar ? 'إضافة فرصة عمل جديدة' : 'Post a New Job', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 12),
+                  TextField(controller: titleC, decoration: InputDecoration(labelText: ar ? 'المسمى الوظيفي' : 'Job Title')),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: gov,
+                    decoration: InputDecoration(labelText: ar ? 'المحافظة' : 'Governorate'),
+                    items: ThimarTr.govList.map((g) => DropdownMenuItem(value: g['key'], child: Text(ar ? g['ar']! : g['en']!))).toList(),
+                    onChanged: (v) => setSheet(() => gov = v ?? gov),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: jobType,
+                    decoration: InputDecoration(labelText: ar ? 'نوع الوظيفة' : 'Job Type'),
+                    items: ThimarTr.jobTypes.map((t) => DropdownMenuItem(value: t['key'], child: Text(ar ? t['ar']! : t['key']!))).toList(),
+                    onChanged: (v) => setSheet(() => jobType = v ?? jobType),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(child: TextField(controller: workersC, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: ar ? 'العدد المطلوب' : 'Needed'))),
+                      const SizedBox(width: 10),
+                      Expanded(child: TextField(controller: wageC, decoration: InputDecoration(labelText: ar ? 'الأجر / الراتب' : 'Wage'))),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(controller: phoneC, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: ar ? 'رقم التواصل' : 'Contact Phone')),
+                  const SizedBox(height: 10),
+                  TextField(controller: notesC, maxLines: 2, decoration: InputDecoration(labelText: ar ? 'تفاصيل وملاحظات' : 'Notes')),
+                  const SizedBox(height: 14),
+                  ElevatedButton.icon(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    icon: const Icon(Icons.publish_rounded),
+                    label: Text(ar ? 'نشر فرصة العمل' : 'Publish Job'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (ok != true || titleC.text.trim().isEmpty) return;
+    final res = await ThimarApi.instance.createJob(
+      title: titleC.text.trim(),
+      governorate: gov,
+      jobType: jobType,
+      workersNeeded: int.tryParse(workersC.text.trim()) ?? 1,
+      dailyWage: wageC.text.trim(),
+      contactPhone: phoneC.text.trim(),
+      notes: notesC.text.trim(),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(res['ok'] == true ? (ar ? 'تم نشر فرصة العمل بنجاح!' : 'Job posted!') : (ar ? 'تعذر النشر (${res['error']}).' : 'Failed.'))),
+    );
+    if (res['ok'] == true) _loadAll();
+  }
+
+  Future<void> _openAddMarketSheet() async {
+    final ar = widget.isAr;
+    if (ThimarApi.instance.currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ar ? 'سجّل دخولك أولاً من تبويب «حسابي» لإضافة محصول للبيع.' : 'Please sign in first to add a listing.')),
+      );
+      return;
+    }
+    final cropC = TextEditingController();
+    final qtyC = TextEditingController();
+    final priceC = TextEditingController();
+    final phoneC = TextEditingController(text: (ThimarApi.instance.currentUser?['phone'] ?? '').toString());
+    final notesC = TextEditingController();
+    String gov = 'beheira';
+
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.of(ctx).viewInsets.bottom + 18),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(ar ? 'إضافة محصول للبيع في السوق' : 'Add Crop Listing', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 12),
+                  TextField(controller: cropC, decoration: InputDecoration(labelText: ar ? 'اسم المحصول (مثال: طماطم / بطاطس)' : 'Crop Name')),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(child: TextField(controller: qtyC, decoration: InputDecoration(labelText: ar ? 'الكمية' : 'Quantity'))),
+                      const SizedBox(width: 10),
+                      Expanded(child: TextField(controller: priceC, decoration: InputDecoration(labelText: ar ? 'السعر' : 'Price'))),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: gov,
+                    decoration: InputDecoration(labelText: ar ? 'المحافظة' : 'Governorate'),
+                    items: ThimarTr.govList.map((g) => DropdownMenuItem(value: g['key'], child: Text(ar ? g['ar']! : g['en']!))).toList(),
+                    onChanged: (v) => setSheet(() => gov = v ?? gov),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(controller: phoneC, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: ar ? 'رقم التواصل' : 'Contact Phone')),
+                  const SizedBox(height: 10),
+                  TextField(controller: notesC, maxLines: 2, decoration: InputDecoration(labelText: ar ? 'تفاصيل الجودة والتسليم' : 'Notes')),
+                  const SizedBox(height: 14),
+                  ElevatedButton.icon(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    icon: const Icon(Icons.publish_rounded),
+                    label: Text(ar ? 'نشر العرض في السوق' : 'Publish Listing'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (ok != true || cropC.text.trim().isEmpty) return;
+    final res = await ThimarApi.instance.createMarket(
+      crop: cropC.text.trim(),
+      quantityText: qtyC.text.trim(),
+      priceText: priceC.text.trim(),
+      governorate: gov,
+      contactPhone: phoneC.text.trim(),
+      notes: notesC.text.trim(),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(res['ok'] == true ? (ar ? 'تم نشر العرض في السوق بنجاح!' : 'Listing published!') : (ar ? 'تعذر النشر (${res['error']}).' : 'Failed.'))),
+    );
+    if (res['ok'] == true) _loadAll();
   }
 
   Future<void> _runSoil() async {
@@ -395,7 +588,34 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
     if (widget.standalone) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.standaloneTitle ?? (_sections[_section]['label'] as String))),
+        appBar: AppBar(
+          title: Text(widget.standaloneTitle ?? (_sections[_section]['label'] as String)),
+          actions: [
+            if (_section == 1 || _section == 2)
+              IconButton(
+                tooltip: widget.isAr ? 'تحديث تلقائي عبر GPS' : 'Update via GPS',
+                onPressed: () => _autoLocateAndLoadWeather(forceGps: true),
+                icon: const Icon(Icons.my_location_rounded),
+              ),
+          ],
+        ),
+        floatingActionButton: _section == 4
+            ? FloatingActionButton.extended(
+                backgroundColor: ThimarTheme.emerald,
+                foregroundColor: Colors.white,
+                onPressed: _openAddJobSheet,
+                icon: const Icon(Icons.add),
+                label: Text(widget.isAr ? 'إضافة وظيفة' : 'Post Job'),
+              )
+            : _section == 5
+                ? FloatingActionButton.extended(
+                    backgroundColor: ThimarTheme.emerald,
+                    foregroundColor: Colors.white,
+                    onPressed: _openAddMarketSheet,
+                    icon: const Icon(Icons.add),
+                    label: Text(widget.isAr ? 'أضف محصولاً' : 'Add Listing'),
+                  )
+                : null,
         body: Column(
           children: [
             Padding(
@@ -568,7 +788,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                       if ((m['governorate'] ?? '').toString().isNotEmpty) ...[
                                         const SizedBox(width: 8),
                                         Text(
-                                          m['governorate'].toString(),
+                                          ThimarTr.govName(m['governorate'].toString(), isAr: widget.isAr),
                                           style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _muted(context)),
                                         ),
                                       ],
@@ -648,6 +868,30 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   'اضبط المؤشرات أو اختر نموذجاً جاهزاً ثم اضغط اقتراح أنسب المحاصيل.',
                   style: TextStyle(fontSize: 12.5, color: _muted(context)),
                 ),
+                if (_usingGps) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF173127) : ThimarTheme.emeraldSoft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.my_location_rounded, size: 15, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            widget.isAr
+                                ? 'تم ضبط الحرارة والرطوبة تلقائياً عبر GPS (${_govNameAr(_selectedGovKey)})'
+                                : 'Temperature & humidity auto-filled via GPS (${ThimarTr.govName(_selectedGovKey, isAr: false)})',
+                            style: TextStyle(fontSize: 11.8, fontWeight: FontWeight.w700, color: isDark ? const Color(0xFF9DEBC9) : ThimarTheme.emeraldDeep),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -849,6 +1093,30 @@ class _ServicesScreenState extends State<ServicesScreen> {
       child: ListView(
         padding: const EdgeInsets.all(14),
         children: [
+          if (_usingGps) ...[
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF173127) : ThimarTheme.emeraldSoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.my_location_rounded, size: 16, color: isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      widget.isAr
+                          ? 'تم تحديد موقعك تلقائياً عبر GPS (${_govNameAr(_selectedGovKey)})'
+                          : 'Auto-located via GPS (${ThimarTr.govName(_selectedGovKey, isAr: false)})',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? const Color(0xFF9DEBC9) : ThimarTheme.emeraldDeep),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           DropdownButtonFormField<String>(
             value: _selectedGovKey,
             dropdownColor: isDark ? ThimarTheme.surfaceDarkElevated : Colors.white,
@@ -856,7 +1124,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
             items: _govs.map((g) => DropdownMenuItem(value: g['key'], child: Text(g['ar']!))).toList(),
             onChanged: (v) {
               if (v == null) return;
-              setState(() => _selectedGovKey = v);
+              setState(() {
+                _selectedGovKey = v;
+                _usingGps = false;
+              });
               _loadWeather();
             },
           ),
@@ -1195,25 +1466,41 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (_, i) {
                     final m = _jobs[i] as Map<String, dynamic>;
+                    final jid = (m['id'] as num?)?.toInt() ?? 0;
                     final phone = _extractPhone((m['contact_phone'] ?? '').toString());
+                    final me = ThimarApi.instance.currentUser;
+                    final canDelete = me != null && (me['role'] == 'admin' || me['id'] == m['user_id']);
                     return Card(
                       child: Padding(
                         padding: const EdgeInsets.all(14),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text((m['title'] ?? '').toString(), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+                            Row(
+                              children: [
+                                Expanded(child: Text((m['title'] ?? '').toString(), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800))),
+                                if (canDelete)
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline, color: ThimarTheme.danger, size: 20),
+                                    onPressed: () async {
+                                      if (await ThimarApi.instance.deleteJob(jid)) _loadAll();
+                                    },
+                                  ),
+                              ],
+                            ),
                             const SizedBox(height: 8),
                             Wrap(
                               spacing: 8,
                               runSpacing: 6,
                               children: [
+                                if ((m['job_type'] ?? '').toString().isNotEmpty)
+                                  _pill(ThimarTr.jobTypeName(m['job_type'].toString(), isAr: widget.isAr), isDark ? const Color(0xFF9DEBC9) : ThimarTheme.emeraldDeep),
                                 if ((m['governorate'] ?? '').toString().isNotEmpty)
-                                  _pill(m['governorate'].toString(), isDark ? const Color(0xFF7EC5F0) : ThimarTheme.info),
+                                  _pill(ThimarTr.govName(m['governorate'].toString(), isAr: widget.isAr), isDark ? const Color(0xFF7EC5F0) : ThimarTheme.info),
                                 if ((m['daily_wage'] ?? '').toString().isNotEmpty)
                                   _pill(m['daily_wage'].toString(), isDark ? ThimarTheme.goldLight : ThimarTheme.gold),
                                 if (m['workers_needed'] != null)
-                                  _pill('مطلوب: ${m['workers_needed']}', isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
+                                  _pill('${widget.isAr ? 'مطلوب' : 'Needed'}: ${m['workers_needed']}', isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
                               ],
                             ),
                             if ((m['notes'] ?? '').toString().isNotEmpty) ...[
@@ -1252,7 +1539,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (_, i) {
                     final m = _market[i] as Map<String, dynamic>;
+                    final mid = (m['id'] as num?)?.toInt() ?? 0;
                     final phone = _extractPhone((m['contact_phone'] ?? '').toString());
+                    final me = ThimarApi.instance.currentUser;
+                    final canDelete = me != null && (me['role'] == 'admin' || me['id'] == m['user_id']);
                     return Card(
                       child: Padding(
                         padding: const EdgeInsets.all(14),
@@ -1262,7 +1552,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Expanded(child: Text((m['crop'] ?? '').toString(), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
+                                Expanded(child: Text(ThimarTr.cropName((m['crop'] ?? '').toString(), isAr: widget.isAr), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
                                 if ((m['price_text'] ?? '').toString().isNotEmpty)
                                   Text(
                                     m['price_text'].toString(),
@@ -1271,6 +1561,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                       fontWeight: FontWeight.w800,
                                       fontSize: 14.5,
                                     ),
+                                  ),
+                                if (canDelete)
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline, color: ThimarTheme.danger, size: 20),
+                                    onPressed: () async {
+                                      if (await ThimarApi.instance.deleteMarket(mid)) _loadAll();
+                                    },
                                   ),
                               ],
                             ),
@@ -1282,7 +1579,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                 if ((m['quantity_text'] ?? '').toString().isNotEmpty)
                                   _pill(m['quantity_text'].toString(), isDark ? const Color(0xFF7BE0B5) : ThimarTheme.emerald),
                                 if ((m['governorate'] ?? '').toString().isNotEmpty)
-                                  _pill(m['governorate'].toString(), isDark ? const Color(0xFF7EC5F0) : ThimarTheme.info),
+                                  _pill(ThimarTr.govName(m['governorate'].toString(), isAr: widget.isAr), isDark ? const Color(0xFF7EC5F0) : ThimarTheme.info),
                               ],
                             ),
                             if ((m['notes'] ?? '').toString().isNotEmpty) ...[

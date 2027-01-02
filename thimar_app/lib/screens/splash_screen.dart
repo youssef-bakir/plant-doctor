@@ -125,12 +125,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               ),
               const SizedBox(height: 16),
               const Text(
-                'Thimar Smart Agriculture Platform',
+                'تم تطوير منصة ثمار بواسطة يوسف بكير',
                 style: TextStyle(
                   fontFamily: ThimarTheme.fontFamily,
-                  color: Colors.white54,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w500,
+                  color: Colors.white70,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 36),

@@ -187,6 +187,223 @@ class ThimarApi {
     return [];
   }
 
+  /// Fetch weather using exact GPS coordinates (auto default).
+  Future<Map<String, dynamic>> getWeatherByCoords(
+    double lat,
+    double lon, {
+    String crop = 'general',
+    String soil = 'loamy',
+  }) async {
+    final uri = Uri.parse(
+      '$baseUrl/api/weather?lat=${lat.toStringAsFixed(4)}&lon=${lon.toStringAsFixed(4)}'
+      '&crop=${Uri.encodeQueryComponent(crop)}'
+      '&soil=${Uri.encodeQueryComponent(soil)}',
+    );
+    final r = await http.get(uri, headers: _headers()).timeout(const Duration(seconds: 25));
+    final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    if (r.statusCode != 200) {
+      throw Exception(d['error_code'] ?? 'WEATHER_HTTP_${r.statusCode}');
+    }
+    return d;
+  }
+
+  /// Create a job posting (requires login).
+  Future<Map<String, dynamic>> createJob({
+    required String title,
+    required String governorate,
+    required String jobType,
+    required int workersNeeded,
+    required String dailyWage,
+    required String contactPhone,
+    required String notes,
+  }) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/jobs'),
+          headers: _headers(json: true),
+          body: jsonEncode({
+            'title': title,
+            'governorate': governorate,
+            'job_type': jobType,
+            'workers_needed': workersNeeded,
+            'daily_wage': dailyWage,
+            'contact_phone': contactPhone,
+            'notes': notes,
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {}
+    return {'ok': r.statusCode == 200 || r.statusCode == 201, 'error': d['error_code'] ?? 'HTTP_${r.statusCode}'};
+  }
+
+  Future<bool> deleteJob(int jid) async {
+    final r = await http
+        .delete(Uri.parse('$baseUrl/api/jobs/$jid'), headers: _headers())
+        .timeout(const Duration(seconds: 15));
+    return r.statusCode == 200;
+  }
+
+  /// Create a direct market listing (requires login).
+  Future<Map<String, dynamic>> createMarket({
+    required String crop,
+    required String quantityText,
+    required String priceText,
+    required String governorate,
+    required String contactPhone,
+    required String notes,
+  }) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/market'),
+          headers: _headers(json: true),
+          body: jsonEncode({
+            'crop': crop,
+            'quantity_text': quantityText,
+            'price_text': priceText,
+            'governorate': governorate,
+            'contact_phone': contactPhone,
+            'notes': notes,
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {}
+    return {'ok': r.statusCode == 200 || r.statusCode == 201, 'error': d['error_code'] ?? 'HTTP_${r.statusCode}'};
+  }
+
+  Future<bool> deleteMarket(int mid) async {
+    final r = await http
+        .delete(Uri.parse('$baseUrl/api/market/$mid'), headers: _headers())
+        .timeout(const Duration(seconds: 15));
+    return r.statusCode == 200;
+  }
+
+  /// Profile, Avatar & Password APIs
+  Future<Map<String, dynamic>> updateProfile({
+    required String fullName,
+    required String phone,
+    String? governorate,
+    String? bio,
+    String? specialty,
+  }) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/auth/profile'),
+          headers: _headers(json: true),
+          body: jsonEncode({
+            'full_name': fullName,
+            'phone': phone,
+            if (governorate != null) 'governorate': governorate,
+            if (bio != null) 'bio': bio,
+            if (specialty != null) 'specialty': specialty,
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {}
+    if (r.statusCode == 200) {
+      await refreshMe();
+      return {'ok': true};
+    }
+    return {'ok': false, 'error': d['error_code'] ?? 'HTTP_${r.statusCode}'};
+  }
+
+  Future<Map<String, dynamic>> changePassword(String oldPassword, String newPassword) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/auth/password'),
+          headers: _headers(json: true),
+          body: jsonEncode({'old_password': oldPassword, 'new_password': newPassword}),
+        )
+        .timeout(const Duration(seconds: 20));
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {}
+    return {'ok': r.statusCode == 200, 'error': d['error_code'] ?? 'HTTP_${r.statusCode}'};
+  }
+
+  Future<Map<String, dynamic>> uploadAvatar(File file) async {
+    final req = http.MultipartRequest('POST', Uri.parse('$baseUrl/api/auth/avatar'));
+    req.headers.addAll(_headers());
+    req.files.add(await http.MultipartFile.fromPath('file', file.path));
+    final streamed = await req.send().timeout(const Duration(seconds: 30));
+    final body = await streamed.stream.bytesToString();
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(body) as Map<String, dynamic>;
+    } catch (_) {}
+    if (streamed.statusCode == 200 && d['user'] != null) {
+      currentUser = d['user'] as Map<String, dynamic>;
+      return {'ok': true};
+    }
+    return {'ok': false, 'error': d['error_code'] ?? 'HTTP_${streamed.statusCode}'};
+  }
+
+  String avatarUrl(String fname) => '$baseUrl/api/auth/avatar/$fname';
+  String chatImageUrl(int cid, String fname) => '$baseUrl/api/consults/$cid/chat-image/$fname';
+
+  /// Consultation Requests (Farmer accepts Engineer before verdict/chat!)
+  Future<List<dynamic>> getConsultRequests(int cid) async {
+    final r = await http
+        .get(Uri.parse('$baseUrl/api/consults/$cid/requests'), headers: _headers())
+        .timeout(const Duration(seconds: 20));
+    if (r.statusCode == 200) {
+      final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+      return (d['requests'] as List<dynamic>?) ?? [];
+    }
+    return [];
+  }
+
+  Future<Map<String, dynamic>> acceptConsultRequest(int cid, int reqId) async {
+    final r = await http
+        .post(Uri.parse('$baseUrl/api/consults/$cid/accept-request/$reqId'), headers: _headers())
+        .timeout(const Duration(seconds: 20));
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {}
+    return {'ok': r.statusCode == 200, 'error': d['error_code'] ?? 'HTTP_${r.statusCode}'};
+  }
+
+  Future<Map<String, dynamic>> rateConsult(int cid, int rating, String note) async {
+    final r = await http
+        .post(
+          Uri.parse('$baseUrl/api/consults/$cid/rate'),
+          headers: _headers(json: true),
+          body: jsonEncode({'rating': rating, 'rating_note': note}),
+        )
+        .timeout(const Duration(seconds: 20));
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {}
+    return {'ok': r.statusCode == 200, 'error': d['error_code'] ?? 'HTTP_${r.statusCode}'};
+  }
+
+  /// Send message with optional photo attachment.
+  Future<Map<String, dynamic>> sendConsultMessageWithImage(int cid, String text, File? image) async {
+    if (image == null) return sendConsultMessage(cid, text);
+    final req = http.MultipartRequest('POST', Uri.parse('$baseUrl/api/consults/$cid/messages'));
+    req.headers.addAll(_headers());
+    req.fields['text'] = text;
+    req.files.add(await http.MultipartFile.fromPath('files', image.path));
+    final streamed = await req.send().timeout(const Duration(seconds: 30));
+    final body = await streamed.stream.bytesToString();
+    Map<String, dynamic> d = {};
+    try {
+      d = jsonDecode(body) as Map<String, dynamic>;
+    } catch (_) {}
+    return {'ok': streamed.statusCode == 200 || streamed.statusCode == 201, 'error': d['error_code'] ?? 'HTTP_${streamed.statusCode}'};
+  }
+
   /// Backend requires English governorate keys (e.g. "beheira", "cairo", "giza").
   Future<Map<String, dynamic>> getWeather(
     String govKey, {

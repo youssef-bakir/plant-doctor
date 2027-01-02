@@ -1,7 +1,7 @@
 name: thimar_app
 description: Native Flutter Android app for Thimar (ثمار) agricultural platform
 publish_to: "none"
-version: 3.0.0+4
+version: 4.0.0+5
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -17,6 +17,7 @@ dependencies:
   shared_preferences: ^2.3.3
   url_launcher: ^6.3.1
   flutter_svg: ^2.0.10+1
+  geolocator: ^13.0.1
 
 dev_dependencies:
   flutter_test:
